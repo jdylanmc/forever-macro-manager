@@ -1,7 +1,10 @@
 local Wow = {}
 
 function Wow.new()
-	local world = { frames = {}, named = {}, namespace = {}, errors = {} }
+	local world = {
+		frames = {}, named = {}, namespace = {}, errors = {}, spells = {},
+		now = 0, messages = {}, chat = {}, secrets = {},
+	}
 	local function letters(text)
 		local _, count = text:gsub("[^\128-\193]", "")
 		return count
@@ -158,7 +161,14 @@ function Wow.new()
 		self.selectionStart, self.selectionEnd = first or 0, last or #self.text
 	end
 	function methods:SetFocus() self.focused = true end
-	function methods:ClearFocus() self.focused = false end
+	function methods:ClearFocus()
+		if self.focused then
+			self.focused = false
+			self:Fire("OnEditFocusLost")
+		end
+	end
+	function methods:SetChecked(value) self.checked = value end
+	function methods:GetChecked() return self.checked end
 	function methods:SetAutoFocus(value) self.autoFocus = value end
 	function methods:SetMaxLetters(value) self.maxLetters = value end
 	function methods:SetupMenu(callback)
@@ -184,7 +194,10 @@ function Wow.new()
 		self.cursor, self.selectionStart, self.selectionEnd = #before + #text, nil, nil
 		self:Fire("OnTextChanged", false)
 	end
-	function methods:Click() self:Fire("OnClick", "LeftButton") end
+	function methods:Click()
+		if self.kind == "CheckButton" then self.checked = not self.checked end
+		self:Fire("OnClick", "LeftButton")
+	end
 	function methods:GetStringHeight()
 		local lines = 0
 		for line in (self.text .. "\n"):gmatch("(.-)\n") do
@@ -201,6 +214,31 @@ function Wow.new()
 
 	world.env = setmetatable({
 		CreateFrame = frame,
+		SlashCmdList = {},
+		GetTime = function() return world.now end,
+		issecretvalue = function(value) return world.secrets[value] == true end,
+		DEFAULT_CHAT_FRAME = {
+			AddMessage = function(_, message) table.insert(world.messages, message) end,
+		},
+		IsInRaid = function() return world.raid or false end,
+		IsInGroup = function() return world.party or world.raid or false end,
+		C_ChatInfo = {
+			SendChatMessage = function(message, channel)
+				if world.chatRestricted then error("Chat requires a hardware action") end
+				table.insert(world.chat, { message = message, channel = channel })
+			end,
+		},
+		Settings = {
+			RegisterCanvasLayoutCategory = function(panel, name)
+				world.settings = { panel = panel, name = name, GetID = function() return 42 end }
+				return world.settings
+			end,
+			RegisterAddOnCategory = function(category) category.registered = true end,
+			OpenToCategory = function(id)
+				world.openedCategory = id
+				world.settings.panel:Show()
+			end,
+		},
 		InCombatLockdown = function() return world.combat or false end,
 		UIErrorsFrame = {
 			AddMessage = function(_, message) world.errors[#world.errors + 1] = message end,

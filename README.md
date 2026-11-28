@@ -16,7 +16,8 @@ Insertion changes only the current native draft. The addon never creates,
 deletes, executes, or directly saves a macro. Blizzard's **Save** button saves
 the draft, and its normal editor also saves when closing or switching macros/tabs.
 Review your changes before those actions; insertion does not add a separate
-save/confirmation step. There are no saved variables, configuration, or custom editor.
+save/confirmation step. The macro editor stays native; announcement preferences
+are the addon's only account-wide saved settings.
 
 Insertion reports an error without changing the draft/cursor/selection if no
 editable macro is selected, the name/icon picker is open, text composition is
@@ -73,8 +74,63 @@ Opening the popup indexes bounded player spellbook,
 equipment, and carried bag slots; relevant events refresh that metadata while
 open. Missing item/spell data loads asynchronously without blocking or retry loops.
 Typing searches the existing index, not item/spell ID spaces. Closing and
-reopening resets search, filter and sort. The addon saves no settings or metadata
+reopening resets search, filter and sort. The picker saves no settings or metadata
 and downloads no external catalogue; the client owns its normal data cache.
+
+## Success-only cast announcements
+
+Put `/fmmannounce <spell>` immediately before `/cast` in a macro:
+
+```text
+#showtooltip Innervate
+/fmmannounce Innervate
+/cast [@mouseover,help,nodead][help,nodead][@player] Innervate
+```
+
+Use your client's localized spell name (names match learned ranks), or a spell
+ID for an exact rank. This is generic, not an Innervate-only feature. The addon
+does not cast, pick a target, or alter the macro. Native `/announce` is untouched.
+The announcement uses the actual recipient reported by the player's
+`UNIT_SPELLCAST_SENT`, **not** whichever unit is selected when the cast finishes.
+It sends only after `UNIT_SPELLCAST_SUCCEEDED` matches that cast's GUID and spell
+ID. It works with the macro editor closed.
+
+Open **Esc → Options → AddOns → Forever Macro Manager**, or `/fmm settings`:
+
+- **Enable cast announcements:** on by default; only macros with `/fmmannounce`
+  arm an announcement. Turning it off cancels any pending announcement.
+- **Output:** **Auto** chooses raid, otherwise party; solo is silent.
+  **Raid only** never sends party chat. **Party only** never sends raid chat
+  (including a raid subgroup). **Local preview** writes only to your chat frame,
+  even with SAY fallback enabled.
+- **Message template:** editable, account-wide, with `{spell}` and `{target}`.
+  Default: `{spell} on {target}!`. Press Enter or leave the field to save.
+  The local preview button uses sample values; preview output mode uses actual
+  successful casts. Other text is literal. Templates must contain 1–200 bytes,
+  no control characters or `|` markup. Rendered messages over 255 bytes are
+  skipped, not truncated or split.
+- **Best-effort SAY fallback:** **off by default**. When enabled, SAY is attempted
+  if there is no group eligible for the selected output, including a party in
+  Raid-only mode or a raid in Party-only mode. **Event-driven SAY can fail
+  outdoors because Blizzard requires a hardware action.** Enabling this does
+  not bypass that restriction or guarantee delivery. Group chat is also subject
+  to Blizzard's restrictions. Failed sends are never retried or queued.
+
+An arm lasts **2 seconds** waiting for the next matching player SENT event; that
+cast then has at most **15 seconds** to succeed. A new arm replaces the old one,
+except repeated presses for the same in-flight spell do not reset its timer.
+Failures, interruptions, cooldown attempts, duplicate events, other units and
+unrelated spells do not announce. A matching success without SENT cannot supply
+a target. Empty, missing or secret targets/identities/metadata are skipped;
+there is no target/focus/mouseover guessing or secret-value workaround.
+Targetless spells therefore cannot produce an announcement. No automatic chat
+runs later from a timer: output is attempted only inside the matching success
+event. Group-roster changes, leaving/entering the world, settings edits and expiration
+discard pending work rather than carrying it into another context.
+
+Only preferences persist in `ForeverMacroManagerDB`, shared by characters on the
+account. Arms, GUIDs and captured targets are session-only. This is best-effort
+notification of cast success, not proof of an aura landing or a heal's effect.
 
 ## Compatibility and placement
 
@@ -116,6 +172,9 @@ associated names/IDs/paths, all filters, stable sorting, missing/asynchronous
 metadata, hidden selections, native confirmation/Cancel, and fixed popup bounds.
 Keyword tests cover color/object and multiword literal search, uncertainty
 exclusion, unchanged provider membership, live names and name-sort separation.
+Announcement tests cover GUID/target correlation, failure and timeout handling,
+duplicate suppression, secret-value rejection, routing, restricted sends, and
+account-wide Settings persistence without loading the editor.
 `docs/icon-keywords.json` preserves the original annotations, image hashes,
 mapping/review provenance, confidence and uncertainty. To revise the original
 text data, edit that file, run `node scripts/build-icon-keywords.mjs`, then run
@@ -155,6 +214,14 @@ On the supported client, with no account macro-file edits:
    names refresh, including delayed item metadata, without typing stalls.
 7. Reopen the popup, verify default order/reset, then recheck cyan **+**
    insertion with the picker closed and its non-destructive refusal while open.
+8. When safe to test, open `/fmm settings`, select Local preview, and use an
+   announcement macro with mouseover, selected-target and self-cast fallbacks.
+   Confirm only actual successful casts print, using their actual recipients;
+   failed/cooldown/interrupted attempts and repeated presses do not spam.
+   Verify each output and account-wide persistence after a later manual reload.
+   Test group chat only with consent; SAY remains best-effort, especially outdoors.
+   The operator confirmed the custom Innervate macro works in game. Settings,
+   account-wide persistence and other routing scenarios still need manual verification.
 
 ## Releases
 

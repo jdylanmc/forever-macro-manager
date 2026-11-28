@@ -83,14 +83,15 @@ test('release uses actual Changesets action v2 inputs/output and custom generato
   assert.doesNotMatch(workflow, /--approve|pr merge/);
 });
 
-test('package contains all namespace modules in load order, without client configuration', () => {
+test('package loads standalone announcements and declares only account-wide configuration', () => {
   const toc = read('ForeverMacroManager.toc');
   assert.match(toc, /## Interface: 16001/);
   assert.match(toc, /## Version: @project-version@/);
-  assert.doesNotMatch(toc, /SavedVariables|OptionalDeps|LoadOnDemand/i);
+  assert.match(toc, /^## SavedVariables: ForeverMacroManagerDB$/m);
+  assert.doesNotMatch(toc, /SavedVariablesPerCharacter|OptionalDeps|LoadOnDemand/i);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Changelog.lua', 'Reference.lua', 'Panel.lua',
+    'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);
