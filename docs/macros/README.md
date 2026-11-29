@@ -22,6 +22,20 @@ Fishing. Coverage/names were checked against Classic WoW Forever's
 [Skinning](https://classicwowforever.com/professions/skinning/) and
 [Fishing](https://classicwowforever.com/professions/fishing/) guides.
 
+Evidence checked on 2026-11-29 (Classic WoW Forever, CC BY 4.0):
+
+- Camping's introduction identifies a shared campsite system, with Cooking
+  building the fire; its "Solo questing" setup names Basic Campfire.
+  The Camping group therefore offers Basic Campfire, not an invented
+  `/cast Camping` profession window.
+- Skinning's "What changed from Classic" section identifies Tanning as the
+  crafting window supplied with Skinning.
+- Fishing's "What changed from Classic" section identifies Bait and Tackle as
+  its crafting window, and Find Fish as minimap pool tracking.
+
+These guide statements establish the names and grouping; the independently
+authored `/cast` samples have not been exercised in game.
+
 ## Coverage and generation
 
 ```text

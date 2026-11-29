@@ -25,8 +25,11 @@ function Wow.new()
 			end
 			object.scripts.OnMouseWheel = function(self, delta)
 				self.nativeWheelCalls = (self.nativeWheelCalls or 0) + 1
+				-- Contract model only: native wheel uses the sign and half the scrollbar height.
+				-- The template reserves 16 units at each end; slider/event plumbing is not emulated.
+				local step = (self:GetHeight() - 32) / 2
 				self:SetVerticalScroll(math.max(0,
-					math.min(self:GetVerticalScrollRange(), self:GetVerticalScroll() - delta * 36)))
+					math.min(self:GetVerticalScrollRange(), self:GetVerticalScroll() + (delta > 0 and -step or step))))
 			end
 			object.scripts.OnVerticalScroll = function(self)
 				self.nativeVerticalCalls = (self.nativeVerticalCalls or 0) + 1

@@ -1,2 +1,6 @@
 Changelog.lua text eol=lf
 IconKeywords.lua text eol=lf
+MacroLibrary.lua text eol=lf
+MACRO-LIBRARY-CREDITS.md text eol=lf
+docs/macros/catalog.json text eol=lf
+docs/macros/coverage.json text eol=lf

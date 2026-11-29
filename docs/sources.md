@@ -35,6 +35,15 @@ Source pinned to installed client build **1.60.1.70959**:
 - [SecureScrollTemplates](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_SharedXML/SecureScrollTemplates.xml):
   the inherited `UIPanelScrollFrameTemplate` supplies its scrollbar and native
   scroll-range/vertical-scroll handlers. The companion retains those handlers.
+  Its `UIPanelScrollFrameCodeTemplate` also binds `OnMouseWheel` to
+  `ScrollFrameTemplate_OnMouseWheel` in the
+  [pinned Lua implementation](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_SharedXML/SecureScrollTemplates.lua).
+  That handler changes `self.ScrollBar` by its configured `scrollStep`, or half
+  its height, using the wheel direction rather than delta magnitude; the
+  scrollbar value-change handler sets the frame's vertical scroll.
+  The companion hooks a clamp after the native handler instead of replacing it.
+  The test double models that direction/step contract, not Blizzard's slider
+  event plumbing or a running client.
 - [UIParentPanelManager](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua):
   normal panel placement updates points before showing the panel. The companion
   is anchored to the editor so later editor movement carries it along.
