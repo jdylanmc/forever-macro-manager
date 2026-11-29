@@ -2,110 +2,135 @@ local _, ns = ...
 
 ns.REFERENCE = {
 	{
-		title = "Macro basics",
-		text = [[One slash command per line. Long lines wrap in this sheet; keep each command on one line in the editor. Blizzard's editor allows 255 characters, including line breaks.
-
-/cast Spell Name
-Cast a known spell. Use your client's localized spell name; specify a rank explicitly when downranking.
-
+		title = "Commands",
+		text = [[/cast Spell Name
+Cast a spell.
 /use Item Name
-Use an item. /use 13 and /use 14 refer to equipped trinket slots, not bag slots.
-
+Use an item; 13 and 14 select equipped trinkets.
 #showtooltip Spell Name
-Choose a tooltip/icon hint; this does not cast the spell.
-
+Set the tooltip and icon hint.
 /stopcasting
-Interrupt your own current cast. Include only when you intend to lose that cast.
-
+Interrupt your current cast.
 /cancelform
-Leave your current shapeshift form.
-
+Leave your current form.
 /dismount
-Dismount; this does not leave a druid form.]],
+Dismount.
+/castsequence reset=target Spell A, Spell B
+Advance one step per press; reset when the target changes.
+/startattack
+Start auto-attacking.
+/stopattack
+Stop auto-attacking.
+/petattack
+Send your pet to attack.
+/petfollow
+Recall your pet.
+/equip Item Name
+Equip an item.
+/fmmannounce Spell Name
+Arm a success-only cast announcement.]],
 	},
 	{
-		title = "Conditions and priority",
+		title = "Conditions",
 		text = [[/cast [condition] Spell A; Spell B
-The first matching option wins, not the first usable spell. A failed cast does not try the next option.
+Use the first matching option.
+[help,nodead]
+Friendly and alive.
+[harm,nodead]
+Hostile and alive.
+[mod:shift]
+Shift held.
+[mod:ctrl/alt]
+Ctrl or Alt held.
+[nomod]
+No modifier held.
+[combat]
+In combat.
+[nocombat]
+Out of combat.
+[form:n]
+In form n.
+[noform:n]
+Not in form n.
+[stealth]
+Stealthed.
+[nostealth]
+Not stealthed.
+[group:party]
+In a party.
+[group:raid]
+In a raid.
+[]
+Unconditional fallback.
 
-[help,nodead] means friendly AND alive.
-[mod:shift] means Shift is held.
-[mod:ctrl/alt] means Ctrl OR Alt.
-[nomod] means no modifier is held.
-[combat] / [nocombat] test your combat state.
-[form:n] / [noform:n] test a form index.
-
-[group1][group2] are alternative groups (OR).
-[] is an unconditional fallback: normal targeting and self-cast settings apply.
-The "no" prefix negates a condition, e.g. [nodead].
-
-Form indices depend on the forms your character knows. Do not copy a number without checking it.]],
+Commas mean AND; adjacent bracket groups mean OR. A "no" prefix negates a condition.]],
 	},
 	{
-		title = "Targeting and modifiers",
-		text = [[@mouseover: the unit under your pointer, including unit frames.
-@focus: your previously assigned focus.
-@player: yourself.
-@target: your selected target.
-
-An @unit option affects only that command; it does not change your selected target. help/harm also require the unit to exist. nodead alone does not mean friendly.
-
+		title = "Targeting",
+		text = [[[@mouseover,help,nodead]
+Living friendly unit under the pointer.
+[@focus,help,nodead]
+Living friendly focus.
+[@player]
+Your character.
+[@target]
+Your selected target.
 /focus
 Set your current target as focus.
 /clearfocus
-Clear it.
+Clear focus.
 /targetexact Name
-Change your selected target by exact name.
+Select a target by exact name.
 
-Modifier keybinds can intercept Shift/Ctrl/Alt before the macro runs. Check your bindings if a modifier example does nothing.]],
+An @unit option targets only its command.]],
 	},
-	{
-		title = "Druid: mouseover healing",
-		text = [[#showtooltip Rejuvenation
-/cast [@mouseover,help,nodead][help,nodead][@player] Rejuvenation
+}
 
-Use a living friendly mouseover first, then a living friendly target, otherwise yourself. These are condition fallbacks, not range/cooldown fallbacks.
-
-To leave a form before healing, add this line before /cast:
-/cancelform [form]
-
-Form cancellation is deliberate: this can leave you exposed. The spell must be learned and usable in your resulting form; a global cooldown may require another press.
-
-Healing Touch can replace Rejuvenation. Choose a rank yourself; the macro cannot choose one from the target's missing health.]],
-	},
-	{
-		title = "Druid: focus dispel",
-		text = [[#showtooltip Remove Curse
-/cast [@focus,help,nodead][help,nodead] Remove Curse
-
-Try a living friendly focus, otherwise a living friendly selected target. No friendly unit means no cast. A valid focus out of range does not fall back to your target.
-
-This does not test whether a curse is present. Learn the spell and leave any form that prevents casting it; add /cancelform [form] only if you want to leave that form.]],
-	},
-	{
-		title = "Druid: Cat Form pattern",
-		text = [[/dismount
-/cancelform [noform:3]
-/cast [noform:3] Cat Form
-
-Operator-specific example: this pattern was used with Cat Form at index 3. That is NOT a universal index. Replace both 3s with your character's Cat Form index.
-
-If already in that form, the form lines do nothing. Entering Cat Form can trigger the global cooldown. A later ability such as Cower may need a separate press; adding it does not bypass that cooldown.]],
-	},
-	{
-		title = "Limits: player input still required",
-		text = [[Macros cannot wait, delay a cast, or choose spells/ranks based on health or mana. Addon Lua cannot bypass protected casting rules.
-
-Multiple /cast lines do not queue a rotation. Global cooldowns and cast times still apply; /castsequence also requires repeated player input and can stall on an unusable step.
-
-Conditions do not test spell readiness, range, or whether a heal/cleanse is needed. You decide when to press.
-
-The + beside each blue example inserts that exact line at the native editor's cursor, replacing selected text when space permits. It adds no line breaks. Review the result before using it. No macro is created, deleted, or executed.
-
-Insertion needs enough room for the entire example without subtracting any selected text: the client exposes no selection-range getter. Shorten a near-limit draft first. Native Save, closing the editor, and switching macros/tabs can save your changes.
-
-Examples were source-reviewed for Forever build 1.60.1.70959, not tested in game by this addon.
-
-English spell names shown. Adapt names/ranks to your spellbook.]],
-	},
+ns.PROFESSIONS = {
+	{ title = "Alchemy", macros = {
+		{ title = "Open Alchemy", body = "#showtooltip Alchemy\n/cast Alchemy" },
+	} },
+	{ title = "Blacksmithing", macros = {
+		{ title = "Open Blacksmithing", body = "#showtooltip Blacksmithing\n/cast Blacksmithing" },
+	} },
+	{ title = "Enchanting", macros = {
+		{ title = "Open Enchanting", body = "#showtooltip Enchanting\n/cast Enchanting" },
+		{ title = "Disenchant", body = "#showtooltip Disenchant\n/cast Disenchant" },
+	} },
+	{ title = "Engineering", macros = {
+		{ title = "Open Engineering", body = "#showtooltip Engineering\n/cast Engineering" },
+	} },
+	{ title = "Herbalism", macros = {
+		{ title = "Find Herbs", body = "#showtooltip Find Herbs\n/cast Find Herbs" },
+	} },
+	{ title = "Leatherworking", macros = {
+		{ title = "Open Leatherworking", body = "#showtooltip Leatherworking\n/cast Leatherworking" },
+	} },
+	{ title = "Mining", macros = {
+		{ title = "Find Minerals", body = "#showtooltip Find Minerals\n/cast Find Minerals" },
+		{ title = "Open Smelting", body = "#showtooltip Smelting\n/cast Smelting" },
+	} },
+	{ title = "Skinning", macros = {
+		{ title = "Skinning", body = "#showtooltip Skinning\n/cast Skinning" },
+		{ title = "Open Tanning", body = "#showtooltip Tanning\n/cast Tanning" },
+	} },
+	{ title = "Tailoring", macros = {
+		{ title = "Open Tailoring", body = "#showtooltip Tailoring\n/cast Tailoring" },
+	} },
+	{ title = "Cooking", macros = {
+		{ title = "Open Cooking", body = "#showtooltip Cooking\n/cast Cooking" },
+		{ title = "Basic Campfire", body = "#showtooltip Basic Campfire\n/cast Basic Campfire" },
+	} },
+	{ title = "First Aid", macros = {
+		{ title = "Open First Aid", body = "#showtooltip First Aid\n/cast First Aid" },
+		{ title = "Self bandage", body = "#showtooltip Heavy Runecloth Bandage\n/use [@player] Heavy Runecloth Bandage" },
+	} },
+	{ title = "Fishing", macros = {
+		{ title = "Cast Fishing", body = "#showtooltip Fishing\n/cast Fishing" },
+		{ title = "Find Fish", body = "#showtooltip Find Fish\n/cast Find Fish" },
+		{ title = "Open Bait and Tackle", body = "#showtooltip Bait and Tackle\n/cast Bait and Tackle" },
+	} },
+	{ title = "Camping", macros = {
+		{ title = "Build Basic Campfire", body = "#showtooltip Basic Campfire\n/cast Basic Campfire" },
+	} },
 }

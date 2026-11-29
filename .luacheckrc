@@ -11,7 +11,7 @@ read_globals = {
 	"Enum", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED", "NUM_TOTAL_EQUIPPED_BAG_SLOTS",
 	"GetInventoryItemID", "IconDataProviderIconType", "hooksecurefunc",
 	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",
-	"C_ChatInfo", "Settings",
+	"C_ChatInfo", "Settings", "UnitClass",
 }
 
 globals = {

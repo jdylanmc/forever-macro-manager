@@ -2,15 +2,29 @@
 
 A macro-editor companion for World of Warcraft: Forever.
 
-Open Blizzard's standard macro editor (`/macro`). A scrolling cheat sheet
-automatically accompanies it, including general commands, conditions, targeting,
-modifiers, limitations, and druid/healer examples. Closing the editor hides the
-companion; reopening it retains your scroll position.
+Open Blizzard's standard macro editor (`/macro`). The companion has three tabs:
 
-Each standalone example is light blue, with a **+** control at the far right.
-Select an existing macro, place its editor cursor (or select text), then click
-**+** to insert that exact line, like typing/pasting. No line breaks are added.
-Prose and condition explanations are not insertable commands.
+- **General:** individual slash commands, conditions, targeting and modifiers.
+  Each blue example has a **+** button to insert that exact line.
+- **Class Specific:** choose any of the nine classes; your character's class is
+  selected initially. Browse **730 named, complete macros**, preserving every
+  entry from [Classic WoW Forever](https://classicwowforever.com/macros/),
+  including source entries that share the same body.
+- **Professions:** complete samples grouped under all professions:
+  Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Leatherworking,
+  Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's
+  Camping system. Fishing also includes Find Fish/Bait and Tackle; Skinning
+  includes Tanning.
+
+Class and profession cards have **Add macro** for the complete body and **+**
+beside each individual line. Select an existing macro, place its editor cursor
+(or select text), then click either control. Whole bodies retain their internal
+line breaks; neither control adds leading/trailing line breaks. **Add macro**
+inserts into the current draft; it does not create a new macro.
+
+Changing tab or class resets the sheet's scroll position. Closing and reopening
+the editor retains the current view and scroll position. Rows are reused across
+views rather than creating more controls on every switch.
 
 Insertion changes only the current native draft. The addon never creates,
 deletes, executes, or directly saves a macro. Blizzard's **Save** button saves
@@ -139,6 +153,20 @@ client build **1.60.1.70959**. English examples require localized spell names an
 appropriate learned ranks. Form numbers are character-specific, not universal.
 Examples are source-reviewed, not claimed to be tested in game.
 
+The Druid **Dismount, Cat Form and Prowl** sample enters Cat Form on the first
+press and uses Prowl on the next press after the global cooldown. Its
+`[noform:3]` guard prevents casting Cat Form again while already in form 3;
+`[form:3,nostealth,nocombat]` restricts Prowl to that form, out of combat and not
+already stealthed. Repeated presses while stealthed do not toggle either off.
+This source sample assumes **Cat Form is index 3**. Check your character's
+form ordering and replace both indices if different. This is source semantics,
+not an in-game test or a way around cooldowns, combat or spell requirements.
+
+Source samples retain editable equipment-name placeholders. Three Rogue
+poison/stone samples also retain `/click StaticPopup1Button1`; that popup-click
+behavior is **unverified** on the target client. No entry was silently dropped
+or advertised as verified gameplay. See [catalog compatibility notes](docs/macros/README.md).
+
 The companion prefers the editor's right side, moves past its icon popup when
 space permits, then tries the left, below, or above. It stays screen-clamped.
 Extremely small viewports may not fit both windows without overlap; move the
@@ -156,6 +184,7 @@ npm ci
 npm run test:scripts
 npm run changelog:check
 node scripts/build-icon-keywords.mjs --check --require-native
+npm run library:check
 luacheck .
 busted
 ```
@@ -167,6 +196,16 @@ popup placement, scroll bounds, and screen/scale changes.
 They also cover per-line controls, plain insert-at-cursor payloads, native
 selection replacement, dynamic macro selection, limit failures, multibyte
 drafts, unavailable/combat targets, and wrapped examples' button gutter.
+Library tests cover tab visibility, player-class defaults/all-class filtering,
+all profession groups, exact whole-body and individual-line insertion, whole-body
+selection/limit refusals, scroll reset/clamping, native scroll handlers, escaped
+display markup and bounded row reuse across repeated class/tab switches.
+`docs/macros/catalog.json` is the complete offline class-source snapshot.
+After an intentional corpus update, run `npm run library:build` to regenerate
+`MacroLibrary.lua`, the per-entry coverage ledger and packaged credits.
+Generation validates all nine class counts and source identities without
+executing any macro text. Node tests reject missing/duplicate identities,
+lost attribution, changed bodies during generation and stale generated files.
 Picker tests exercise native lifecycle/provider lookup, duplicate order,
 associated names/IDs/paths, all filters, stable sorting, missing/asynchronous
 metadata, hidden selections, native confirmation/Cancel, and fixed popup bounds.
@@ -270,4 +309,6 @@ and inherited MIT release tooling.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Addon code, General reference and profession samples: MIT; see [LICENSE](LICENSE).
+Imported class macro catalog: CC BY 4.0, credited to Classic WoW Forever;
+see [packaged credits](MACRO-LIBRARY-CREDITS.md). No artwork is included.

@@ -62,48 +62,73 @@ function ns.CreatePanel(editor)
 
 	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 14, -14)
-	title:SetText("Macro cheat sheet")
+	title:SetText("Macro library")
+
+	local tabs = {}
+	local selectedTab, selectedClass = "General", nil
+	local _, playerClass = UnitClass("player")
+	for _, class in ipairs(ns.MACRO_LIBRARY.classes) do
+		if class.id == playerClass then selectedClass = class.id end
+	end
+	selectedClass = selectedClass or ns.MACRO_LIBRARY.classes[1].id
+	local classSelector = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+	classSelector:SetSize(180, 22)
+	classSelector:SetPoint("TOPLEFT", 14, -66)
 
 	local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 14, -42)
 	scroll:SetPoint("BOTTOMRIGHT", -32, 14)
 	local content = CreateFrame("Frame", nil, scroll)
 	scroll:SetScrollChild(content)
 	local rows = {}
-	local function addRow(line, heading)
+	local activeRows = 0
+	local function createRow()
 		local frame = CreateFrame("Frame", nil, content)
-		local text = frame:CreateFontString(nil, "OVERLAY", heading and "GameFontNormal" or "GameFontHighlight")
+		local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 		text:SetPoint("TOPLEFT")
 		text:SetJustifyH("LEFT")
 		text:SetJustifyV("TOP")
-		text:SetText(line)
-		local row = { frame = frame, text = text, blank = line == "" }
-		if heading then
-			text:SetTextColor(1, 0.82, 0)
-		elseif line:match("^[/#]") then
-			text:SetTextColor(0.35, 0.85, 1)
-			text:SetNonSpaceWrap(true)
-			local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-			button:SetSize(22, 22)
-			button:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
-			button:SetText("+")
-			button:SetScript("OnEnter", function(self)
-				GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-				GameTooltip:SetText("Add to current macro")
-				GameTooltip:AddLine("Insert this exact line at the cursor. No line break is added.", 1, 1, 1, true)
-				GameTooltip:Show()
-			end)
-			button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-			button:SetScript("OnClick", function() insertExample(editor, line) end)
-			row.button = button
-		end
-		rows[#rows + 1] = row
+		text:SetNonSpaceWrap(true)
+		local button = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+		button:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+		local row = { frame = frame, text = text, button = button }
+		button:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+			GameTooltip:SetText("Add to current macro")
+			GameTooltip:AddLine(row.whole and "Insert the complete macro at the cursor."
+				or "Insert this exact line at the cursor. No line break is added.", 1, 1, 1, true)
+			GameTooltip:Show()
+		end)
+		button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+		button:SetScript("OnClick", function()
+			if row.sample then insertExample(editor, row.sample) end
+		end)
+		return row
 	end
-	for index, section in ipairs(ns.REFERENCE) do
-		if index > 1 then addRow("") end
-		addRow(section.title, true)
+	local function addRow(line, heading, sample, whole)
+		activeRows = activeRows + 1
+		local row = rows[activeRows]
+		if not row then
+			row = createRow()
+			rows[activeRows] = row
+		end
+		row.blank, row.sample, row.whole = line == "", sample, whole
+		-- Imported macro text is data, including any WoW display markup.
+		row.text:SetText((line:gsub("|", "||")))
+		if heading then row.text:SetTextColor(1, 0.82, 0)
+		elseif sample then row.text:SetTextColor(0.35, 0.85, 1)
+		else row.text:SetTextColor(1, 1, 1) end
+		row.button:SetShown(sample ~= nil)
+		row.button:SetSize(whole and 82 or 22, 22)
+		row.button:SetText(whole and "Add macro" or "+")
+		row.frame:Show()
+	end
+	local function addMacro(macro)
+		addRow(macro.title, true, macro.body, true)
+		if macro.description then addRow(macro.description) end
+		for line in (macro.body .. "\n"):gmatch("(.-)\n") do
+			addRow(line, false, line ~= "" and line or nil)
+		end
 		addRow("")
-		for line in (section.text .. "\n"):gmatch("(.-)\n") do addRow(line) end
 	end
 
 	local function clampScroll()
@@ -113,22 +138,75 @@ function ns.CreatePanel(editor)
 		local width = math.max(1, scroll:GetWidth())
 		content:SetWidth(width)
 		local offset = 0
-		for _, row in ipairs(rows) do
+		for index = 1, activeRows do
+			local row = rows[index]
 			row.frame:SetWidth(width)
 			row.frame:ClearAllPoints()
 			row.frame:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -offset)
-			row.text:SetWidth(math.max(1, width - (row.button and 30 or 0)))
-			local height = row.blank and 8 or math.max(row.text:GetStringHeight(), row.button and 22 or 0) + 4
+			row.text:SetWidth(math.max(1, width - (row.sample and row.button:GetWidth() + 8 or 0)))
+			local height = row.blank and 8 or math.max(row.text:GetStringHeight(), row.sample and 22 or 0) + 4
 			row.frame:SetHeight(height)
 			offset = offset + height
 		end
 		content:SetHeight(offset + 8)
 		clampScroll()
 	end
-	scroll:EnableMouseWheel(true)
-	scroll:SetScript("OnMouseWheel", function(_, delta)
-		scroll:SetVerticalScroll(clamp(scroll:GetVerticalScroll() - delta * 36, 0, scroll:GetVerticalScrollRange()))
+	local function render()
+		activeRows = 0
+		if selectedTab == "General" then
+			for _, section in ipairs(ns.REFERENCE) do
+				addRow(section.title, true)
+				for line in (section.text .. "\n"):gmatch("(.-)\n") do
+					addRow(line, false, line:match("^[/#%[]") and line or nil)
+				end
+				addRow("")
+			end
+		elseif selectedTab == "Class Specific" then
+			for _, macro in ipairs(ns.MACRO_LIBRARY.classMacros[selectedClass]) do addMacro(macro) end
+		else
+			for _, profession in ipairs(ns.MACRO_LIBRARY.professions) do
+				addRow(profession.title, true)
+				addRow("")
+				for _, macro in ipairs(profession.macros) do addMacro(macro) end
+			end
+		end
+		for index = activeRows + 1, #rows do
+			rows[index].sample = nil
+			rows[index].frame:Hide()
+		end
+		classSelector:SetShown(selectedTab == "Class Specific")
+		for _, tab in ipairs(tabs) do
+			if tab:GetText() == selectedTab then tab:Disable() else tab:Enable() end
+		end
+		scroll:ClearAllPoints()
+		scroll:SetPoint("TOPLEFT", 14, selectedTab == "Class Specific" and -96 or -68)
+		scroll:SetPoint("BOTTOMRIGHT", -32, 14)
+		scroll:SetVerticalScroll(0)
+		resizeContent()
+	end
+	for _, label in ipairs({ "General", "Class Specific", "Professions" }) do
+		local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+		tab:SetText(label)
+		tab:SetScript("OnClick", function()
+			if selectedTab == label then return end
+			selectedTab = label
+			render()
+		end)
+		tabs[#tabs + 1] = tab
+	end
+	classSelector:SetupMenu(function(_, root)
+		for _, class in ipairs(ns.MACRO_LIBRARY.classes) do
+			local id = class.id
+			root:CreateRadio(class.name, function() return selectedClass == id end, function()
+				if selectedClass == id then return end
+				selectedClass = id
+				render()
+			end)
+		end
 	end)
+	render()
+	scroll:EnableMouseWheel(true)
+	scroll:HookScript("OnMouseWheel", clampScroll)
 	scroll:HookScript("OnSizeChanged", resizeContent)
 	scroll:HookScript("OnScrollRangeChanged", clampScroll)
 
@@ -174,6 +252,15 @@ function ns.CreatePanel(editor)
 		end
 		width = math.min(width, screenWidth - 2 * MARGIN)
 		self:SetSize(width, height)
+		classSelector:SetWidth(math.max(1, math.min(180, width - 28)))
+		local tabLeft = 14
+		for index, tab in ipairs(tabs) do
+			local tabWidth = (width - 28) * ({ 0.26, 0.40, 0.34 })[index]
+			tab:SetSize(tabWidth, 22)
+			tab:ClearAllPoints()
+			tab:SetPoint("TOPLEFT", tabLeft, -38)
+			tabLeft = tabLeft + tabWidth
+		end
 		self:ClearAllPoints()
 		self:SetPoint("BOTTOMLEFT", editor, "BOTTOMLEFT",
 			clamp(left, MARGIN, screenWidth - width - MARGIN) - bounds.left,

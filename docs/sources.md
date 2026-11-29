@@ -49,9 +49,15 @@ General command/conditional semantics were cross-checked against:
 - [Secure command options](https://warcraft.wiki.gg/wiki/Secure_command_options):
   first matching group/option, rather than first castable spell.
 
-The wiki includes other WoW versions. This reference deliberately omits
-retail-only conditions/spells and does not infer a Classic Era form ordering.
-Cat Form index 3 is an operator-supplied pattern, labeled character-specific.
+The wiki includes other WoW versions. The General reference does not infer a
+Classic Era form ordering. The separate
+class catalog preserves all 730 Classic WoW Forever source entries, rather than
+silently filtering or certifying them. Its Cat Form/Prowl source sample assumes
+form index 3, which remains character-specific. See the
+[offline catalog and compatibility notes](macros/README.md) for all nine class
+counts, exact-body/source coverage, duplicate retention, equipment placeholders,
+unverified popup-click samples and the inaccessible Reddit discussion.
+[CC BY 4.0 attribution](../MACRO-LIBRARY-CREDITS.md) ships with the addon.
 The addon has not been run in game; source compatibility is not gameplay proof.
 
 ## Success-only cast announcements
