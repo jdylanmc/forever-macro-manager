@@ -49,8 +49,12 @@ all imported strings as Lua data; it never evaluates source bodies or performs
 network requests. The runtime only renders those strings and passes an explicit
 user-selected insertion payload to Blizzard's native editbox.
 
-`coverage.json` records the source snapshot hash, per-class counts, every source
+`coverage.json` records the catalog hash, per-class counts, every source
 identity/body hash, duplicate groups, size audit and constructs needing attention.
+The catalog hash uses UTF-8 JSON with physical CRLF line endings normalized to
+LF, matching Git's stored catalog on every checkout platform. This does not
+normalize the parsed macro bodies: their per-entry hashes retain exact bytes.
+Source HTML hashes retain the original retrieved bytes.
 Generated Lua preserves all entries in source order. The seven exact-body
 duplicate groups account for fifteen additional source entries; **none are
 deduplicated**. All source bodies are within 255 UTF-8 bytes. Insertion still

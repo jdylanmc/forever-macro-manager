@@ -89,7 +89,7 @@ export function buildCoverage(catalog, original) {
   }
   const duplicates = [...bodies.values()].filter(entries => entries.length > 1);
   return JSON.stringify({
-    catalogSha256: digest(original),
+    catalogSha256: digest(original.replace(/\r\n/g, '\n')),
     entries: catalog.macros.length,
     classes: Object.fromEntries(CLASSES.map(([id, , count]) => [id, count])),
     duplicateGroups: duplicates.length,

@@ -47,6 +47,19 @@ test('generation rejects missing entries, repeated source identities and lost at
   }
 });
 
+test('coverage digest is checkout-portable without ignoring catalog content changes', () => {
+  const lf = original.replace(/\r\n/g, '\n');
+  const crlf = lf.replace(/\n/g, '\r\n');
+  assert.ok(buildCoverage(JSON.parse(lf), lf) === buildCoverage(JSON.parse(crlf), crlf),
+    'LF and CRLF checkouts must generate identical coverage');
+  const changed = structuredClone(catalog);
+  changed.macros[0].body += '\n/say changed';
+  const before = JSON.parse(buildCoverage(catalog, lf));
+  const after = JSON.parse(buildCoverage(changed, JSON.stringify(changed)));
+  assert.notEqual(after.catalogSha256, before.catalogSha256);
+  assert.notEqual(after.sourceEntries[0].bodySha256, before.sourceEntries[0].bodySha256);
+});
+
 test('source strings stay quoted data, including Lua delimiters, markup and slashes', () => {
   const copy = structuredClone(catalog);
   const sample = '/say "quoted" \\\\ ]] ]=] |Hlink|h\n/say literal';
