@@ -150,6 +150,43 @@ function Wow.new()
 		return math.max(0, self.scrollChild:GetHeight() - self:GetHeight())
 	end
 	function methods:CreateFontString() return frame("FontString", nil, self) end
+	function methods:CreateTexture(name, layer)
+		local texture = frame("Texture", name, self)
+		texture.layer = layer
+		return texture
+	end
+	function methods:GetObjectType() return self.kind end
+	function methods:GetChildren()
+		local children = {}
+		for _, child in ipairs(self.children) do
+			if child.kind ~= "Texture" and child.kind ~= "FontString" then children[#children + 1] = child end
+		end
+		return unpack(children)
+	end
+	function methods:GetRegions()
+		local regions = {}
+		for _, child in ipairs(self.children) do
+			if child.kind == "Texture" or child.kind == "FontString" then regions[#regions + 1] = child end
+		end
+		return unpack(regions)
+	end
+	function methods:GetDrawLayer() return self.layer end
+	function methods:SetAllPoints(relative)
+		self:SetPoint("TOPLEFT", relative, "TOPLEFT", 0, 0)
+		self:SetPoint("BOTTOMRIGHT", relative, "BOTTOMRIGHT", 0, 0)
+	end
+	function methods:SetTexture(value) self.texture = value end
+	function methods:GetTexture() return self.texture end
+	function methods:GetNormalTexture() return self.normalTexture end
+	function methods:SetColorTexture(...) self.fill = { ... } end
+	function methods:SetVertexColor(...) self.tint = { ... } end
+	function methods:GetVertexColor() return unpack(self.tint or { 1, 1, 1, 1 }) end
+	function methods:SetDesaturated(value) self.desaturated = value end
+	function methods:IsDesaturated() return self.desaturated or false end
+	function methods:SetAlpha(value) self.alpha = value end
+	function methods:GetAlpha() return self.alpha or 1 end
+	function methods:GetFont() return unpack(self.font or { "native.ttf", 14, "" }) end
+	function methods:SetFont(...) self.font = { ... }; return true end
 	function methods:SetText(text)
 		self.text = text
 		if self.kind == "EditBox" then
@@ -158,7 +195,9 @@ function Wow.new()
 		end
 	end
 	function methods:GetText() return self.text end
+	function methods:OverrideText(text) self.text = text end
 	function methods:SetTextColor(...) self.color = { ... } end
+	function methods:GetTextColor() return unpack(self.color or { 1, 1, 1, 1 }) end
 	function methods:SetNonSpaceWrap(value) self.nonSpaceWrap = value end
 	function methods:IsEnabled() return self.enabled end
 	function methods:Enable() self.enabled = true end
@@ -216,7 +255,9 @@ function Wow.new()
 	function methods:GetStringHeight()
 		local lines = 0
 		for line in (self.text .. "\n"):gmatch("(.-)\n") do
-			lines = lines + math.max(1, math.ceil(#line * 7 / math.max(self.width, 1)))
+			local font = self:GetFont()
+			local factor = (world.fontWidths or {})[font] or 1
+			lines = lines + math.max(1, math.ceil(#line * 7 * factor / math.max(self.width, 1)))
 		end
 		return lines * 14
 	end

@@ -88,10 +88,11 @@ test('package loads standalone announcements and declares only account-wide conf
   assert.match(toc, /## Interface: 16001/);
   assert.match(toc, /## Version: @project-version@/);
   assert.match(toc, /^## SavedVariables: ForeverMacroManagerDB$/m);
-  assert.doesNotMatch(toc, /SavedVariablesPerCharacter|OptionalDeps|LoadOnDemand/i);
+  assert.doesNotMatch(toc, /SavedVariablesPerCharacter|LoadOnDemand|^## (?:Dependencies|RequiredDeps):/im);
+  assert.match(toc, /^## OptionalDeps: ForeverThemes$/m);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Themes.lua', 'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);

@@ -59,8 +59,7 @@ export function buildCoverage(entries = recipes) {
   const rows = entries.map(entry => {
     const links = [entry.line, ...(entry.alsoLines || [])].map(line =>
       `[L${line}](${source.repository}/blob/${source.commit}/README.md#L${line})`);
-    const tab = entry.group === 'GENERAL' ? 'General'
-      : classes.has(entry.group) ? `Class Specific / ${entry.group}` : `Professions / ${entry.group}`;
+    const tab = `Custom / ${entry.group === 'GENERAL' ? 'General' : entry.group}`;
     return `| ${links.join(', ')} | ${tab} | \`${entry.id}\` — ${entry.title} |`;
   });
   return `# Original recipe coverage

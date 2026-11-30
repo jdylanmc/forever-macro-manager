@@ -14,6 +14,7 @@ local function loadLibrary(class)
 	for line in io.lines("ForeverMacroManager.toc") do
 		if line:match("%.lua$") then world:load(line) end
 	end
+	world:event("ADDON_LOADED", "ForeverMacroManager")
 	return world
 end
 
@@ -54,18 +55,19 @@ local function countButtons(world, label)
 end
 
 describe("tabbed macro library", function()
-	it("shows exactly three tabs and keeps class/profession cards out of General", function()
+	it("shows four tabs and keeps addon cards and help out of the native reference", function()
 		local world = loadLibrary()
 		local labels = {}
 		for _, frame in ipairs(world:panel().children) do
 			if frame.kind == "Button" then labels[#labels + 1] = frame:GetText() end
 		end
-		assert.same({ "General", "Class Specific", "Professions" }, labels)
+		assert.same({ "General", "Class Specific", "Professions", "Custom" }, labels)
 		assert.is_false(controls(world):IsVisible())
 		assert.is_true(visibleText(world, "/cast Spell Name"))
 		assert.is_false(visibleText(world, "Dismount, Cat Form and Prowl"))
 		assert.is_false(visibleText(world, "Alchemy"))
-		assert.equals(14, countButtons(world, "Add macro"))
+		assert.is_false(visibleText(world, "/fmmannounce Spell Name"))
+		assert.equals(0, countButtons(world, "Add macro"))
 		button(world, "+", "[help,nodead]"):Click()
 		assert.equals("[help,nodead]", world.env.MacroFrameText:GetText())
 	end)
@@ -77,12 +79,12 @@ describe("tabbed macro library", function()
 		assert.is_true(selector:IsVisible())
 		assert.equals(9, #selector.menu)
 		assert.is_true(selector.menu[6].selected())
-		assert.equals(98, countButtons(world, "Add macro"))
+		assert.equals(83, countButtons(world, "Add macro"))
 		assert.is_false(visibleText(world, "Dismount, Cat Form and Prowl"))
 		selector.menu[1].action()
 		assert.is_true(selector.menu[1].selected())
 		assert.is_false(selector.menu[6].selected())
-		assert.equals(97, countButtons(world, "Add macro"))
+		assert.equals(78, countButtons(world, "Add macro"))
 		assert.is_true(visibleText(world, "Dismount, Cat Form and Prowl"))
 		assert.is_false(visibleText(world, "/cast Spell Name"))
 		button(world, "General"):Click()
@@ -106,27 +108,49 @@ describe("tabbed macro library", function()
 		assert.equals("/cast Alchemy", world.env.MacroFrameText:GetText())
 	end)
 
-	it("keeps the original General cards after the reference and out of class/profession tabs", function()
+	it("keeps all 730 imported class entries in their original tab without addon cards", function()
 		local world = loadLibrary()
-		local reference, original
-		for index, frame in ipairs(world.frames) do
-			if frame.kind == "FontString" and frame:IsVisible() then
-				if frame:GetText() == "/cast Spell Name" then reference = index end
-				if frame:GetText() == "Party control notice" then original = index end
-			end
+		button(world, "Class Specific"):Click()
+		local selector = controls(world)
+		for index, count in ipairs({ 78, 85, 83, 80, 81, 83, 78, 82, 80 }) do
+			selector.menu[index].action()
+			assert.equals(count, countButtons(world, "Add macro"), selector.menu[index].label)
+			assert.is_false(visibleText(world, "Party control notice"))
+			assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
 		end
-		assert.is_true(reference < original)
+	end)
+
+	it("groups original examples and addon help in Custom, sharing the class choice", function()
+		local world = loadLibrary()
+		assert.is_false(visibleText(world, "Party control notice"))
 		button(world, "Class Specific"):Click()
 		assert.is_false(visibleText(world, "Party control notice"))
+		assert.is_false(visibleText(world, "Bear stun preparation"))
 		button(world, "Professions"):Click()
 		assert.is_false(visibleText(world, "Party control notice"))
+		assert.is_false(visibleText(world, "Build a fire or sit"))
+		button(world, "Custom"):Click()
+		assert.is_true(visibleText(world, "General examples"))
+		assert.is_true(visibleText(world, "Druid examples"))
+		assert.is_true(visibleText(world, "Party control notice"))
+		assert.is_true(visibleText(world, "Bear stun preparation"))
 		assert.is_true(visibleText(world, "Build a fire or sit"))
+		assert.is_true(visibleText(world, "/fmmannounce Spell Name"))
+		assert.is_false(visibleText(world, "/cast Spell Name"))
+		assert.equals(40, countButtons(world, "Add macro"))
+		controls(world).menu[9].action()
+		assert.is_false(visibleText(world, "Bear stun preparation"))
+		assert.is_true(visibleText(world, "Eureka! + Heroic Strike"))
+		button(world, "Class Specific"):Click()
+		assert.is_true(controls(world).menu[9].selected())
+		assert.equals(80, countButtons(world, "Add macro"))
 	end)
 
 	it("inserts the guarded literal focus-follow macro and its individual lines natively", function()
 		local world = loadLibrary()
 		local edit = world.env.MacroFrameText
 		local body = "#showtooltip\n/stopmacro [@focus,noexists][@focus,nohelp][@focus,dead]\n/follow focus"
+		button(world, "Custom"):Click()
 		button(world, "Add macro", "Follow a chosen ally"):Click()
 		assert.equals(body, edit:GetText())
 		assert.equals(1, edit.insertCalls)
@@ -146,7 +170,7 @@ describe("tabbed macro library", function()
 		local world = loadLibrary("DRUID")
 		local edit = world.env.MacroFrameText
 		local options = "[form:3] !Cat Form; [form:1] !Dire Bear Form"
-		button(world, "Class Specific"):Click()
+		button(world, "Custom"):Click()
 		button(world, "Add macro", "Deliberate feral re-shift"):Click()
 		assert.equals("#showtooltip " .. options .. "\n/cast " .. options, edit:GetText())
 		assert.equals(1, edit.insertCalls)
@@ -161,37 +185,37 @@ describe("tabbed macro library", function()
 	end)
 
 	for _, category in ipairs({
-		{ group = "GENERAL", tab = "General", title = "Party control notice",
+		{ group = "GENERAL", title = "Party control notice",
 			body = "#showtooltip\n/party Holding %t for control; choose another target." },
-		{ group = "DRUID", tab = "Class Specific", title = "Bear stun preparation",
+		{ group = "DRUID", title = "Bear stun preparation",
 			body = "#showtooltip\n/cast [noform:1] Dire Bear Form\n/cast [form:1] Bash" },
-		{ group = "HUNTER", tab = "Class Specific", title = "Keep ranged fire active",
+		{ group = "HUNTER", title = "Keep ranged fire active",
 			body = "#showtooltip\n/cast [nodead,harm] !Auto Shot" },
-		{ group = "MAGE", tab = "Class Specific", title = "Channel-safe Arcane Blast",
+		{ group = "MAGE", title = "Channel-safe Arcane Blast",
 			body = "#showtooltip\n/cast [nochanneling] Arcane Blast" },
-		{ group = "PALADIN", tab = "Class Specific", title = "Vigil on a friendly focus",
+		{ group = "PALADIN", title = "Vigil on a friendly focus",
 			body = "#showtooltip\n/cast [@focus,nodead,help][nodead,help] Light's Vigil" },
-		{ group = "PRIEST", tab = "Class Specific", title = "Target chooses damage or heal",
+		{ group = "PRIEST", title = "Target chooses damage or heal",
 			body = "#showtooltip [harm] Smite; Flash Heal\n/cast [harm] Smite; Flash Heal" },
-		{ group = "ROGUE", tab = "Class Specific", title = "Choose a poison hand",
+		{ group = "ROGUE", title = "Choose a poison hand",
 			body = "#showtooltip\n/use POISON ITEM\n/use [mod:shift] 17; 16" },
-		{ group = "SHAMAN", tab = "Class Specific", title = "Offensive pointer dispel",
+		{ group = "SHAMAN", title = "Offensive pointer dispel",
 			body = "#showtooltip\n/cast [@mouseover,nodead,harm][nodead,harm] Purge" },
-		{ group = "WARLOCK", tab = "Class Specific", title = "Channel-safe Drain Life",
+		{ group = "WARLOCK", title = "Channel-safe Drain Life",
 			body = "#showtooltip\n/cast [nochanneling] Drain Life" },
-		{ group = "WARRIOR", tab = "Class Specific", title = "Equip a two-hander",
+		{ group = "WARRIOR", title = "Equip a two-hander",
 			body = "#showtooltip\n/equipslot 16 TWO HAND WEAPON" },
-		{ group = "Fishing", tab = "Professions", title = "Prepare a pole lure",
+		{ group = "Fishing", title = "Prepare a pole lure",
 			body = "#showtooltip\n/stopmacro [channeling][combat]\n/equipslot 16 POLE ITEM\n/stopmacro [noequipped:Fishing Pole]\n/use LURE ITEM\n/use 16" },
-		{ group = "Herbalism", tab = "Professions", title = "Choose gathering tracking",
+		{ group = "Herbalism", title = "Choose gathering tracking",
 			body = "#showtooltip\n/cast [nomod:shift] Find Herbs; Find Minerals" },
-		{ group = "Camping", tab = "Professions", title = "Place Reagent Bot",
+		{ group = "Camping", title = "Place Reagent Bot",
 			body = "#showtooltip\n/stopmacro [combat]\n/use Reagent Bot" },
 	}) do
 		it("inserts full and individual original payloads through native selection in " .. category.group, function()
 			local world = loadLibrary(category.group)
 			local edit = world.env.MacroFrameText
-			button(world, category.tab):Click()
+			button(world, "Custom"):Click()
 			edit:SetText("a OLD b")
 			edit:HighlightText(2, 5)
 			button(world, "Add macro", category.title):Click()
@@ -213,7 +237,7 @@ describe("tabbed macro library", function()
 				for _, state in ipairs({ "unavailable", "unselected", "disabled", "hidden", "popup", "composing", "combat", "letters", "bytes" }) do
 					local world = loadLibrary(category.group)
 					local edit = world.env.MacroFrameText
-					button(world, category.tab):Click()
+					button(world, "Custom"):Click()
 					local payload = whole and category.body or category.body:match("[^\n]+$")
 					local add = button(world, whole and "Add macro" or "+", whole and category.title or payload)
 					edit:SetText("keep")
@@ -242,16 +266,19 @@ describe("tabbed macro library", function()
 		end)
 	end
 
-	it("shows the curated sample only for Warrior without replacing its imported macros", function()
+	it("shows the curated sample only in Warrior's Custom group", function()
 		local world = loadLibrary("WARRIOR")
 		assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
 		button(world, "Class Specific"):Click()
+		assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
+		assert.equals(80, countButtons(world, "Add macro"))
+		button(world, "Custom"):Click()
 		assert.is_true(visibleText(world, "Eureka! + Heroic Strike"))
-		assert.equals(108, countButtons(world, "Add macro"))
+		assert.equals(49, countButtons(world, "Add macro"))
 		local selector = controls(world)
 		selector.menu[1].action()
 		assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
-		assert.equals(97, countButtons(world, "Add macro"))
+		assert.equals(40, countButtons(world, "Add macro"))
 		selector.menu[9].action()
 		assert.is_true(visibleText(world, "Eureka! + Heroic Strike"))
 	end)
@@ -266,7 +293,7 @@ describe("tabbed macro library", function()
 				edit:SetCursorPosition(8)
 				edit:HighlightText(2, 8)
 			end
-			button(world, "Class Specific"):Click()
+			button(world, "Custom"):Click()
 			local changes = edit.nativeTextChanges
 			button(world, "Add macro", "Eureka! + Heroic Strike"):Click()
 			assert.equals(selected and "a " .. EUREKA .. " b" or EUREKA, edit:GetText())
@@ -281,7 +308,7 @@ describe("tabbed macro library", function()
 
 	it("defers spoken-error restoration until one second after the last Warrior sample press", function()
 		local world = loadLibrary("WARRIOR")
-		button(world, "Class Specific"):Click()
+		button(world, "Custom"):Click()
 		button(world, "Add macro", "Eureka! + Heroic Strike"):Click()
 		local script = world.env.MacroFrameText:GetText():match("\n/run ([^\n]+)")
 		local now, speech, timers, changes = 0, 1, {}, {}
@@ -455,6 +482,8 @@ describe("tabbed macro library", function()
 		local function visit()
 			button(world, "Class Specific"):Click()
 			for _, option in ipairs(selector.menu) do option.action() end
+			button(world, "Custom"):Click()
+			for _, option in ipairs(selector.menu) do option.action() end
 			button(world, "Professions"):Click()
 			button(world, "General"):Click()
 		end
@@ -463,7 +492,7 @@ describe("tabbed macro library", function()
 		visit()
 		visit()
 		assert.equals(frames, #world.frames)
-		assert.equals(14, countButtons(world, "Add macro"))
+		assert.equals(0, countButtons(world, "Add macro"))
 		button(world, "+", "/dismount"):Click()
 		assert.equals("/dismount", world.env.MacroFrameText:GetText())
 	end)
@@ -476,11 +505,13 @@ describe("tabbed macro library", function()
 		local panel = world:panel()
 		local selector, scroll = controls(world)
 		local previous
-		for _, label in ipairs({ "General", "Class Specific", "Professions" }) do
+		for _, label in ipairs({ "General", "Class Specific", "Professions", "Custom" }) do
 			local tab = button(world, label)
 			assert.is_true(tab:GetLeft() >= panel:GetLeft(), label)
 			assert.is_true(tab:GetRight() <= panel:GetRight(), label)
-			if previous then assert.equals(previous:GetRight(), tab:GetLeft()) end
+			if previous and previous:GetTop() == tab:GetTop() then
+				assert.equals(previous:GetRight(), tab:GetLeft())
+			end
 			previous = tab
 		end
 		assert.is_true(selector:GetRight() <= panel:GetRight())
@@ -488,6 +519,20 @@ describe("tabbed macro library", function()
 		assert.is_true(scroll:GetHeight() > 0)
 		assert.is_true(panel:GetRight() <= 280)
 		assert.is_true(panel:GetBottom() >= 0)
+		button(world, "Custom"):Click()
+		local prefix = "ForeverMacroManagerCustomAnnounce"
+		for _, suffix in ipairs({ "Enabled", "Say", "Output", "Template", "Preview" }) do
+			local control = world.named[prefix .. suffix]
+			assert.is_true(control:GetLeft() >= scroll.scrollChild:GetLeft(), suffix)
+			assert.is_true(control:GetRight() <= scroll.scrollChild:GetRight(), suffix)
+			assert.is_true(control:GetTop() <= scroll.scrollChild:GetTop(), suffix)
+			assert.is_true(control:GetBottom() >= scroll.scrollChild:GetBottom(), suffix)
+		end
+		local fallback = world.named[prefix .. "Say"]
+		local caption = fallback.children[1]
+		assert.is_true(caption:GetTop() <= fallback:GetTop())
+		assert.is_true(caption:GetRight() <= scroll.scrollChild:GetRight())
+		assert.is_true(scroll:GetHeight() >= 32)
 	end)
 
 	it("escapes imported display markup without changing whole or line insertion payloads", function()

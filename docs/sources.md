@@ -1,5 +1,27 @@
 # Source notes
 
+## Optional Forever Themes adapter
+
+Reviewed against installed **Forever Themes 1.3.2**, **LibForeverThemes minor 13**.
+No implementation, skins or assets from that package are redistributed:
+
+- `Libs/LibForeverThemes/LibForeverThemes.lua`: public `THEMES`, `Back`, `Tint`,
+  `Texture`, `Accent`, `Rim`, `WedgeColor`, `LatinClient` and `FontPath` supply
+  runtime styling; `Register` (line 639) supplies the cross-addon entry.
+- `Hub.lua:283–290` exposes `Theme`, `Color`, `Follows` and `Sync` through
+  `LibForeverThemes.Hub()`. Live changes arrive at registry `Switch`/`SetColor`;
+  there is no public hub change-listener API.
+- `Core.lua:43–62` owns the global Blizzard-text preference. The adapter does
+  not set native fonts, preserving that option's ownership.
+- `Skins/Skin.lua` documents the client constraint against frame-method hooks.
+  This adapter uses only script hooks and reversible alpha/colour changes on
+  native decoration, with its own background textures. It does not move, resize,
+  show/hide native frames, replace methods or change macro/icon payloads.
+
+The optional dependency establishes normal load order; addon-load events also
+support a hub that appears later. Tests use an original public-contract double,
+not the installed package or a live game.
+
 ## Forever client evidence
 
 API evidence only; no Blizzard implementation is copied into this addon.
