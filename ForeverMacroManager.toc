@@ -5,7 +5,9 @@
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1819592
 ## SavedVariables: ForeverMacroManagerDB
+## OptionalDeps: ForeverThemes
 
+Themes.lua
 Settings.lua
 Announcements.lua
 Changelog.lua

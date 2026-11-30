@@ -1,7 +1,7 @@
 local _, ns = ...
 
 local GAP, MARGIN = 8, 8
-local WIDTH, MIN_WIDTH, MIN_HEIGHT = 360, 280, 160
+local WIDTH, HEIGHT, MIN_WIDTH, MIN_HEIGHT = 480, 560, 280, 192
 
 local function rect(frame)
 	local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
@@ -63,6 +63,7 @@ function ns.CreatePanel(editor)
 	local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 14, -14)
 	title:SetText("Macro library")
+	ns.ThemeText(title, "heading")
 
 	local tabs = {}
 	local selectedTab, selectedClass = "General", nil
@@ -80,6 +81,7 @@ function ns.CreatePanel(editor)
 	local content = CreateFrame("Frame", nil, scroll)
 	scroll:SetScrollChild(content)
 	local rows = {}
+	local settings
 	local activeRows = 0
 	local function createRow()
 		local frame = CreateFrame("Frame", nil, content)
@@ -117,6 +119,7 @@ function ns.CreatePanel(editor)
 		if heading then row.text:SetTextColor(1, 0.82, 0)
 		elseif sample then row.text:SetTextColor(0.35, 0.85, 1)
 		else row.text:SetTextColor(1, 1, 1) end
+		ns.ThemeText(row.text, heading and "heading" or (sample and "code" or "body"))
 		row.button:SetShown(sample ~= nil)
 		row.button:SetSize(whole and 82 or 22, 22)
 		row.button:SetText(whole and "Add macro" or "+")
@@ -138,6 +141,10 @@ function ns.CreatePanel(editor)
 		local width = math.max(1, scroll:GetWidth())
 		content:SetWidth(width)
 		local offset = 0
+		if settings and selectedTab == "Custom" then
+			settings:Layout(width)
+			offset = settings:GetHeight() + 8
+		end
 		for index = 1, activeRows do
 			local row = rows[index]
 			row.frame:SetWidth(width)
@@ -151,8 +158,32 @@ function ns.CreatePanel(editor)
 		content:SetHeight(offset + 8)
 		clampScroll()
 	end
+	local function layoutHeader(width)
+		local columns = width < 400 and 2 or 4
+		local tabWidth = (width - 28) / columns
+		for index, tab in ipairs(tabs) do
+			tab:SetSize(tabWidth, 22)
+			tab:ClearAllPoints()
+			tab:SetPoint("TOPLEFT", 14 + ((index - 1) % columns) * tabWidth,
+				-38 - math.floor((index - 1) / columns) * 28)
+		end
+		local tabBottom = columns == 2 and -94 or -66
+		local hasClass = selectedTab == "Class Specific" or selectedTab == "Custom"
+		classSelector:SetShown(hasClass)
+		classSelector:SetWidth(math.max(1, math.min(180, width - 28)))
+		classSelector:ClearAllPoints()
+		classSelector:SetPoint("TOPLEFT", 14, tabBottom)
+		scroll:ClearAllPoints()
+		scroll:SetPoint("TOPLEFT", 14, tabBottom - (hasClass and 30 or 2))
+		scroll:SetPoint("BOTTOMRIGHT", -32, 14)
+	end
 	local function render()
 		activeRows = 0
+		if selectedTab == "Custom" and not settings and ns.AnnouncementConfig then
+			settings = ns.CreateAnnouncementSettings(content, ns.AnnouncementConfig, "ForeverMacroManagerCustomAnnounce")
+			settings:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+		end
+		if settings then settings:SetShown(selectedTab == "Custom") end
 		if selectedTab == "General" then
 			for _, section in ipairs(ns.REFERENCE) do
 				addRow(section.title, true)
@@ -161,34 +192,50 @@ function ns.CreatePanel(editor)
 				end
 				addRow("")
 			end
-			for _, macro in ipairs(ns.ORIGINAL_RECIPES.GENERAL) do addMacro(macro) end
 		elseif selectedTab == "Class Specific" then
-			for _, macro in ipairs(ns.CLASS_SAMPLES[selectedClass] or {}) do addMacro(macro) end
-			for _, macro in ipairs(ns.ORIGINAL_RECIPES[selectedClass]) do addMacro(macro) end
 			for _, macro in ipairs(ns.MACRO_LIBRARY.classMacros[selectedClass]) do addMacro(macro) end
-		else
+		elseif selectedTab == "Professions" then
 			for _, profession in ipairs(ns.MACRO_LIBRARY.professions) do
 				addRow(profession.title, true)
 				addRow("")
 				for _, macro in ipairs(profession.macros) do addMacro(macro) end
-				for _, macro in ipairs(ns.ORIGINAL_RECIPES[profession.title] or {}) do addMacro(macro) end
+			end
+		else
+			for _, section in ipairs(ns.CUSTOM_REFERENCE) do
+				addRow(section.title, true)
+				for line in (section.text .. "\n"):gmatch("(.-)\n") do
+					addRow(line, false, line:match("^/") and line or nil)
+				end
+				addRow("")
+			end
+			addRow("General examples", true)
+			for _, macro in ipairs(ns.ORIGINAL_RECIPES.GENERAL) do addMacro(macro) end
+			for _, class in ipairs(ns.MACRO_LIBRARY.classes) do
+				if class.id == selectedClass then addRow(class.name .. " examples", true) end
+			end
+			for _, macro in ipairs(ns.CLASS_SAMPLES[selectedClass] or {}) do addMacro(macro) end
+			for _, macro in ipairs(ns.ORIGINAL_RECIPES[selectedClass]) do addMacro(macro) end
+			for _, profession in ipairs(ns.MACRO_LIBRARY.professions) do
+				local recipes = ns.ORIGINAL_RECIPES[profession.title]
+				if recipes then
+					addRow(profession.title, true)
+					for _, macro in ipairs(recipes) do addMacro(macro) end
+				end
 			end
 		end
 		for index = activeRows + 1, #rows do
 			rows[index].sample = nil
 			rows[index].frame:Hide()
 		end
-		classSelector:SetShown(selectedTab == "Class Specific")
 		for _, tab in ipairs(tabs) do
 			if tab:GetText() == selectedTab then tab:Disable() else tab:Enable() end
 		end
-		scroll:ClearAllPoints()
-		scroll:SetPoint("TOPLEFT", 14, selectedTab == "Class Specific" and -96 or -68)
-		scroll:SetPoint("BOTTOMRIGHT", -32, 14)
+		layoutHeader(panel:GetWidth() > 0 and panel:GetWidth() or WIDTH)
 		scroll:SetVerticalScroll(0)
 		resizeContent()
+		ns.RefreshTheme()
 	end
-	for _, label in ipairs({ "General", "Class Specific", "Professions" }) do
+	for _, label in ipairs({ "General", "Class Specific", "Professions", "Custom" }) do
 		local tab = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
 		tab:SetText(label)
 		tab:SetScript("OnClick", function()
@@ -236,7 +283,7 @@ function ns.CreatePanel(editor)
 				bottomEdge = math.min(bottomEdge, popupBounds.bottom)
 			end
 		end
-		local width, height = WIDTH, math.min(424, screenHeight - 2 * MARGIN)
+		local width, height = WIDTH, math.min(HEIGHT, screenHeight - 2 * MARGIN)
 		local left, bottom
 		if screenWidth - rightEdge - GAP - MARGIN >= MIN_WIDTH then
 			width = math.min(width, screenWidth - rightEdge - GAP - MARGIN)
@@ -256,15 +303,7 @@ function ns.CreatePanel(editor)
 		end
 		width = math.min(width, screenWidth - 2 * MARGIN)
 		self:SetSize(width, height)
-		classSelector:SetWidth(math.max(1, math.min(180, width - 28)))
-		local tabLeft = 14
-		for index, tab in ipairs(tabs) do
-			local tabWidth = (width - 28) * ({ 0.26, 0.40, 0.34 })[index]
-			tab:SetSize(tabWidth, 22)
-			tab:ClearAllPoints()
-			tab:SetPoint("TOPLEFT", tabLeft, -38)
-			tabLeft = tabLeft + tabWidth
-		end
+		layoutHeader(width)
 		self:ClearAllPoints()
 		self:SetPoint("BOTTOMLEFT", editor, "BOTTOMLEFT",
 			clamp(left, MARGIN, screenWidth - width - MARGIN) - bounds.left,
@@ -273,6 +312,7 @@ function ns.CreatePanel(editor)
 	end
 
 	panel:HookScript("OnShow", function() panel:Layout() end)
+	ns.TrackTheme(panel, true, function() panel:Layout() end)
 	panel:Layout()
 	return panel
 end

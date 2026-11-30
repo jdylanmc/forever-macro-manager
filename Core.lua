@@ -18,10 +18,12 @@ local function attach()
 	MacroFrame:HookScript("OnDragStop", layout)
 	if MacroPopupFrame then
 		ns.AttachIconPicker(MacroPopupFrame)
+		ns.TrackTheme(MacroPopupFrame.BorderBox, true)
 		MacroPopupFrame:HookScript("OnShow", layout)
 		MacroPopupFrame:HookScript("OnHide", layout)
 		MacroPopupFrame:HookScript("OnDragStop", layout)
 	end
+	ns.TrackTheme(MacroFrame, true)
 	events:UnregisterEvent("ADDON_LOADED")
 end
 

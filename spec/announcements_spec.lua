@@ -401,4 +401,86 @@ describe("account-wide announcement Settings", function()
 		assert.same({}, world.chat)
 		assert.matches("Spell on Target!", world.messages[2])
 	end)
+
+	local function openCustom(world)
+		world:editor(true)
+		world:event("ADDON_LOADED", "Blizzard_MacroUI")
+		for _, child in ipairs(world:panel().children) do
+			if child.kind == "Button" and child:GetText() == "Custom" then child:Click(); return end
+		end
+		error("Missing Custom tab")
+	end
+
+	it("synchronizes every announcement preference between Custom and Blizzard Settings", function()
+		local world, config = setup()
+		openCustom(world)
+		world.env.SlashCmdList.FOREVERMACROMANAGER("settings")
+		local custom, native = "ForeverMacroManagerCustomAnnounce", "ForeverMacroManagerAnnounce"
+		world.named[custom .. "Enabled"]:Click()
+		world.named[custom .. "Say"]:Click()
+		world.named[custom .. "Output"].menu[3].action()
+		local template = world.named[custom .. "Template"]
+		template:SetText("{target} received {spell}")
+		template:Fire("OnEnterPressed")
+		assert.is_false(world.named[native .. "Enabled"]:GetChecked())
+		assert.is_true(world.named[native .. "Say"]:GetChecked())
+		assert.equals("Party only (not raid)", world.named[native .. "Output"]:GetText())
+		assert.equals(config.template, world.named[native .. "Template"]:GetText())
+		world.named[native .. "Enabled"]:Click()
+		world.named[native .. "Say"]:Click()
+		world.named[native .. "Output"].menu[4].action()
+		world.named[native .. "Template"]:SetText("{spell}: {target}")
+		world.settings.panel:OnCommit()
+		assert.is_true(world.named[custom .. "Enabled"]:GetChecked())
+		assert.is_false(world.named[custom .. "Say"]:GetChecked())
+		assert.equals("Local preview (no chat)", world.named[custom .. "Output"]:GetText())
+		assert.equals("{spell}: {target}", template:GetText())
+		world.env.MacroFrame:Hide()
+		world.env.MacroFrame:Show()
+		assert.equals(config.template, template:GetText())
+		local reloaded, restored = setup(config)
+		openCustom(reloaded)
+		assert.equals(restored.template, reloaded.named[custom .. "Template"]:GetText())
+		assert.same({}, world.chat)
+	end)
+
+	it("validates and saves the Custom template on tab/editor closure, with local-only preview", function()
+		local world, config = setup()
+		openCustom(world)
+		local prefix = "ForeverMacroManagerCustomAnnounce"
+		local template = world.named[prefix .. "Template"]
+		template:SetText("bad|Hmarkup")
+		template:Fire("OnEnterPressed")
+		assert.equals("{spell} on {target}!", template:GetText())
+		template:SetText("{target}: {spell}")
+		for _, child in ipairs(world:panel().children) do
+			if child.kind == "Button" and child:GetText() == "General" then child:Click() end
+		end
+		assert.equals("{target}: {spell}", config.template)
+		for _, child in ipairs(world:panel().children) do
+			if child.kind == "Button" and child:GetText() == "Custom" then child:Click() end
+		end
+		template:SetText("{spell} done")
+		world.env.MacroFrame:Hide()
+		assert.equals("{spell} done", config.template)
+		world.env.MacroFrame:Show()
+		world.named[prefix .. "Preview"]:Click()
+		assert.matches("Spell done", world.messages[#world.messages])
+		assert.same({}, world.chat)
+		assert.equals("", world.env.MacroFrameText:GetText())
+	end)
+
+	it("invalidates pending announcements for Custom edits without discarding unrelated draft text", function()
+		local world = setup()
+		openCustom(world)
+		local prefix = "ForeverMacroManagerCustomAnnounce"
+		local template = world.named[prefix .. "Template"]
+		template:SetText("{spell} draft")
+		arm(world)
+		sent(world)
+		world.named[prefix .. "Say"]:Click()
+		success(world)
+		assert.equals("{spell} draft", template:GetText())
+		assert.same({}, world.chat)
+	end)
 end)

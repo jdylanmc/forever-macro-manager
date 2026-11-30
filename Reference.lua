@@ -26,9 +26,7 @@ Send your pet to attack.
 /petfollow
 Recall your pet.
 /equip Item Name
-Equip an item.
-/fmmannounce Spell Name
-Arm a success-only cast announcement.]],
+Equip an item.]],
 	},
 	{
 		title = "Conditions",
@@ -83,6 +81,16 @@ Clear focus.
 Select a target by exact name.
 
 An @unit option targets only its command.]],
+	},
+}
+
+ns.CUSTOM_REFERENCE = {
+	{
+		title = "Addon commands",
+		text = [[/fmmannounce Spell Name
+Arm a success-only cast announcement; put it immediately before /cast.
+/fmm settings
+Open the same announcement preferences in Blizzard Settings.]],
 	},
 }
 

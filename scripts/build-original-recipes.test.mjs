@@ -63,7 +63,7 @@ for (const [scenario, focus, expectedCalls, expectedFollowing] of [
   });
 }
 
-test('every inventoried example reaches its intended tab with body and explanation preserved', () => {
+test('every inventoried example retains its Custom grouping, body and explanation', () => {
   const lua = buildRecipes();
   for (const [group, lines] of Object.entries(inventory)) {
     const entries = recipes.filter(entry => entry.group === group);
@@ -78,6 +78,7 @@ test('every inventoried example reaches its intended tab with body and explanati
     for (const entry of entries) {
       assert.ok(coverage.includes(`README.md#L${entry.line}`), entry.id);
       assert.ok(coverage.includes(`\`${entry.id}\``), entry.id);
+      assert.ok(coverage.includes(`| Custom / ${group === 'GENERAL' ? 'General' : group} |`), entry.id);
     }
   }
   assert.ok(buildCoverage().includes('README.md#L2093'), 'camping basics is explicitly mapped');

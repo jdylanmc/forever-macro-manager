@@ -2,28 +2,26 @@
 
 A macro-editor companion for World of Warcraft: Forever.
 
-Open Blizzard's standard macro editor (`/macro`). The companion has three tabs:
+Open Blizzard's standard macro editor (`/macro`). The companion has four tabs:
 
-- **General:** individual slash commands, conditions, targeting and modifiers,
-  followed by **14 original complete cards** for communication, focus, pets,
-  equipment and other shared actions.
+- **General:** native slash commands, conditions, targeting and modifiers.
 - **Class Specific:** choose any of the nine classes; your character's class is
   selected initially. Browse **730 named, complete macros**, preserving every
   entry from [Classic WoW Forever](https://classicwowforever.com/macros/),
-  including source entries that share the same body. **141 original class
-  cards** appear before that imported corpus, covering all nine classes.
-  Warrior also has a separate
-  curated **Eureka! + Heroic Strike** sample: start autoattack and attempt both
-  spells, with spoken errors silenced globally until one second after the last
-  press, then enabled. This enables speech even if it was previously disabled.
-  The sample has not been verified in gameplay.
+  including source entries that share the same body.
 - **Professions:** complete samples grouped under all professions:
   Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Leatherworking,
   Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's
   Camping system. Fishing also includes Find Fish/Bait and Tackle; Skinning
   includes Tanning.
-  **Seven additional original cards** cover fishing gear/lures, gathering
-  tracking and campfire/rest or camp-feature placement.
+- **Custom:** announcement settings and addon-command help, then **162 original
+  cards**: 14 general, 141 class-specific and seven profession/camping cards.
+  The class selector is shared with Class Specific; only the chosen class's
+  originals appear. General and profession groups remain available for every
+  class. Warrior also has the curated **Eureka! + Heroic Strike** sample:
+  start autoattack and attempt both spells, silencing spoken errors globally
+  until one second after the last press, then enabling them—even if previously
+  disabled. The sample has not been verified in gameplay.
 
 All complete cards have **Add macro** for the complete body and **+**
 beside each individual line. Select an existing macro, place its editor cursor
@@ -128,7 +126,10 @@ The announcement uses the actual recipient reported by the player's
 It sends only after `UNIT_SPELLCAST_SUCCEEDED` matches that cast's GUID and spell
 ID. It works with the macro editor closed.
 
-Open **Esc → Options → AddOns → Forever Macro Manager**, or `/fmm settings`:
+Use **Custom** in the companion, **Esc → Options → AddOns → Forever Macro
+Manager**, or `/fmm settings`. Both settings surfaces share the same controls,
+validation and account-wide preferences; changes stay synchronized.
+Leaving Custom or closing the editor also saves a valid template.
 
 - **Enable cast announcements:** on by default; only macros with `/fmmannounce`
   arm an announcement. Turning it off cancels any pending announcement.
@@ -167,6 +168,23 @@ notification of cast success, not proof of an aura landing or a heal's effect.
 
 ## Compatibility and placement
 
+### Optional Forever Themes
+
+With **Forever Themes 1.3.2 / LibForeverThemes minor 13 or newer** installed,
+the native macro window, icon popup, companion and its settings controls follow
+the hub's theme and colour. Change them or disable following in Forever Themes;
+there is no separate theme preference here. An unfollowed addon keeps its current
+appearance for the session and starts Classic on reload.
+Classic restores the original visuals; without the hub nothing is restyled.
+Assets and theme definitions are requested at runtime, never bundled.
+
+The adapter changes decoration only. Native text fonts remain the hub's
+Blizzard-text option's responsibility; macro code keeps its readable font and
+cyan library styling. Companion headings use the theme font where available,
+with wrapping recalculated on live changes. Gameplay appearance remains unverified.
+
+### Client and flyout
+
 Targets World of Warcraft: Forever, Interface **16001**; API source reviewed at
 client build **1.60.1.70959**. English examples require localized spell names and
 appropriate learned ranks. Form numbers are character-specific, not universal.
@@ -186,7 +204,9 @@ poison/stone samples also retain `/click StaticPopup1Button1`; that popup-click
 behavior is **unverified** on the target client. No entry was silently dropped
 or advertised as verified gameplay. See [catalog compatibility notes](docs/macros/README.md).
 
-The companion prefers the editor's right side, moves past its icon popup when
+The companion prefers **480×560** screen units, shrinking to available space
+without resizing the native windows. Narrow flyouts put tabs in two rows.
+It prefers the editor's right side, moves past its icon popup when
 space permits, then tries the left, below, or above. It stays screen-clamped.
 Extremely small viewports may not fit both windows without overlap; move the
 editor or increase available screen space. No Blizzard handlers are replaced.
@@ -220,6 +240,10 @@ Library tests cover tab visibility, player-class defaults/all-class filtering,
 all profession groups, exact whole-body and individual-line insertion, whole-body
 selection/limit refusals, scroll reset/clamping, native scroll handlers, escaped
 display markup and bounded row reuse across repeated class/tab switches.
+Custom settings tests cover bidirectional synchronization, validation, closure
+saves and local-only previews. Theme tests cover optional/late loading, registry
+theme/colour changes, unfollowing, Classic restoration, later pooled rows and
+font reflow without changing native macro interaction.
 `docs/macros/catalog.json` is the complete offline class-source snapshot.
 After an intentional corpus update, run `npm run library:build` to regenerate
 `MacroLibrary.lua`, the per-entry coverage ledger and packaged credits.

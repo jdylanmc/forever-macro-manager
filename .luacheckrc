@@ -12,6 +12,7 @@ read_globals = {
 	"GetInventoryItemID", "IconDataProviderIconType", "hooksecurefunc",
 	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",
 	"C_ChatInfo", "Settings", "UnitClass",
+	"LibForeverThemes",
 }
 
 globals = {
