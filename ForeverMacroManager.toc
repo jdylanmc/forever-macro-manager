@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Forever Macro Manager
-## Notes: Macro cheat sheet, native icon tools and success-only cast announcements.
+## Notes: Macro library, native icon tools and success-only cast announcements.
 ## Author: Dylan McCurry
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1819592
@@ -10,6 +10,7 @@ Settings.lua
 Announcements.lua
 Changelog.lua
 Reference.lua
+MacroLibrary.lua
 Panel.lua
 IconKeywords.lua
 IconMetadata.lua

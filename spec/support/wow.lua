@@ -23,6 +23,19 @@ function Wow.new()
 			object.scripts.OnScrollRangeChanged = function(self)
 				self.nativeRangeCalls = (self.nativeRangeCalls or 0) + 1
 			end
+			object.scripts.OnMouseWheel = function(self, delta)
+				self.nativeWheelCalls = (self.nativeWheelCalls or 0) + 1
+				-- Contract model only: native wheel uses the sign and half the scrollbar height.
+				-- The template reserves 16 units at each end; slider/event plumbing is not emulated.
+				local step = (self:GetHeight() - 32) / 2
+				self:SetVerticalScroll(math.max(0,
+					math.min(self:GetVerticalScrollRange(), self:GetVerticalScroll() + (delta > 0 and -step or step))))
+			end
+			object.scripts.OnVerticalScroll = function(self)
+				self.nativeVerticalCalls = (self.nativeVerticalCalls or 0) + 1
+			end
+			object.nativeScripts = {}
+			for script, handler in pairs(object.scripts) do object.nativeScripts[script] = handler end
 		end
 		return object
 	end
@@ -148,6 +161,8 @@ function Wow.new()
 	function methods:SetTextColor(...) self.color = { ... } end
 	function methods:SetNonSpaceWrap(value) self.nonSpaceWrap = value end
 	function methods:IsEnabled() return self.enabled end
+	function methods:Enable() self.enabled = true end
+	function methods:Disable() self.enabled = false end
 	function methods:GetSelectedIndex() return self.selectedIndex end
 	function methods:GetMaxLetters() return self.maxLetters or 0 end
 	function methods:GetMaxBytes() return self.maxBytes or 0 end
@@ -240,6 +255,7 @@ function Wow.new()
 			end,
 		},
 		InCombatLockdown = function() return world.combat or false end,
+		UnitClass = function() return world.playerClass or "Druid", world.playerClassID or "DRUID" end,
 		UIErrorsFrame = {
 			AddMessage = function(_, message) world.errors[#world.errors + 1] = message end,
 		},

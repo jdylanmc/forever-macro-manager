@@ -1,0 +1,2995 @@
+{
+  "catalogSha256": "84dc0fc2856690c3de983df14a2cf6d18afcd099e47cddd5f36d28dc14d2a3f8",
+  "entries": 730,
+  "classes": {
+    "DRUID": 78,
+    "HUNTER": 85,
+    "MAGE": 83,
+    "PALADIN": 80,
+    "PRIEST": 81,
+    "ROGUE": 83,
+    "SHAMAN": 78,
+    "WARLOCK": 82,
+    "WARRIOR": 80
+  },
+  "duplicateGroups": 7,
+  "duplicateExtraEntries": 15,
+  "duplicates": [
+    [
+      "https://classicwowforever.com/macros/druid/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/hunter/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/mage/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/paladin/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/priest/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/rogue/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/shaman/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/warlock/#class-wide-set-focus",
+      "https://classicwowforever.com/macros/warrior/#class-wide-set-focus"
+    ],
+    [
+      "https://classicwowforever.com/macros/druid/#feral-lacerate",
+      "https://classicwowforever.com/macros/hunter/#pvp-lacerate-mouseover"
+    ],
+    [
+      "https://classicwowforever.com/macros/druid/#feral-mark-skull",
+      "https://classicwowforever.com/macros/paladin/#protection-mark-skull",
+      "https://classicwowforever.com/macros/warrior/#protection-mark-skull"
+    ],
+    [
+      "https://classicwowforever.com/macros/druid/#pvp-potion-in-form",
+      "https://classicwowforever.com/macros/warrior/#pvp-free-action-potion"
+    ],
+    [
+      "https://classicwowforever.com/macros/hunter/#beast-mastery-pet-back",
+      "https://classicwowforever.com/macros/warlock/#class-wide-pet-back"
+    ],
+    [
+      "https://classicwowforever.com/macros/mage/#arcane-wand",
+      "https://classicwowforever.com/macros/priest/#class-wide-wand"
+    ],
+    [
+      "https://classicwowforever.com/macros/rogue/#class-wide-both-trinkets",
+      "https://classicwowforever.com/macros/warrior/#class-wide-trinkets"
+    ]
+  ],
+  "over255Bytes": [],
+  "clickCommands": [
+    "https://classicwowforever.com/macros/rogue/#class-wide-poison",
+    "https://classicwowforever.com/macros/rogue/#class-wide-sharpening-stones",
+    "https://classicwowforever.com/macros/rogue/#pvp-pvp-poisons"
+  ],
+  "equipmentPlaceholders": [
+    "https://classicwowforever.com/macros/rogue/#combat-sinister-weapon-swap",
+    "https://classicwowforever.com/macros/rogue/#subtlety-dagger-openers",
+    "https://classicwowforever.com/macros/shaman/#pvp-weapon-swap",
+    "https://classicwowforever.com/macros/warrior/#arms-two-hander-swap",
+    "https://classicwowforever.com/macros/warrior/#protection-shield-swap",
+    "https://classicwowforever.com/macros/warrior/#pvp-shield-wall-swap",
+    "https://classicwowforever.com/macros/warrior/#pvp-mortal-strike-two-hander",
+    "https://classicwowforever.com/macros/warrior/#pvp-shield-bash-swap",
+    "https://classicwowforever.com/macros/warrior/#pvp-off-hand-shield"
+  ],
+  "nonCommandLines": [],
+  "sourceEntries": [
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-rebirth",
+      "bodySha256": "22fd13da475c402a3bdd1d8d38fd6577372d01d35f0adecde86f494023a323a6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-remove-curse",
+      "bodySha256": "4d2626461d609c1b589f4969d1c8e209e307522d6937a4e32d6bdba13f3f76aa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-cure-poison",
+      "bodySha256": "d3dfa92d60cb322767ce759df7edf468f779bcd678bda7b47c1302103ad98d24"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-revive-rebirth",
+      "bodySha256": "104427b2658767ce6234533a4b737d6f7ec3193cad6ec84c953fcda26faafdc2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-innervate",
+      "bodySha256": "40a4604b4afa46c37a9e7df22ea7d1c2aad9fe89c742e85d75452ddab17be733"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-buffs",
+      "bodySha256": "261e7550ea2d12243a34d3ecc145c836a527a19465745605484e80b7ae487865"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-gift-of-the-wild",
+      "bodySha256": "eb076633b3a4c46643d51b3c19324c2bd291ded6582af05553f23537a8a018b2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-cat-or-bear",
+      "bodySha256": "b4a19c53850d4c99defdd387a7c24c58532b8188e04cf490bd09591a5d5f4798"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-travel-form",
+      "bodySha256": "d51bc5861eae1661cf43277b928aa64af189725cffdf9e81d895de692a4c7ed9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-emergency-heal",
+      "bodySha256": "5f89f7c05e4b3699b1b902b9df2db7df4373d8fe6c4ef036f0a9cf99db3c1db2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-drop-form",
+      "bodySha256": "1b1781f6670346fcdbf5dab421424a822cf00c1657ed727169626283172fd759"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-form-defensives",
+      "bodySha256": "a32e4e63354012ec0eae0ab883182f5eda2acfde74a085f4e7cf0f81de48fdc3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-moonfire",
+      "bodySha256": "195c6df93d0c319b6f79537732c8c1c01651efd84848e49b0d9ff3a35d678512"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-starfire-wrath",
+      "bodySha256": "b37a5d522e39d4ba3cdc14d1e2da84c5b61c56cc45923d88c4f01e4580e7e693"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-insect-swarm",
+      "bodySha256": "4fcf0a71669e5c7a7689017bec0dcbb36e605f52584ca585c65c5af629e67aba"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-dot-opener",
+      "bodySha256": "6813b39ba57c92c70aee39025012d3981b4596bd28d6cfccdba9322b7c07baa8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-eclipse",
+      "bodySha256": "1a5545e7166bf31806617bfe188f78d5acc5aac715816dcf4f8041a36190f786"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-entangling-roots",
+      "bodySha256": "3f9ac606e1982bef72de35c82343fd9ae9803cbb95a772cc67edf2eac8484d5f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-roots-focus",
+      "bodySha256": "6e1c8ab65407e072007d00f4818b348dde79c8823c0e067fa0f04a19c012e1ac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-hibernate",
+      "bodySha256": "bd2c4d4532c0bb941b2bc9f1a38b0321ba195f5d5bb3f97bc6d9b3c0cf2941ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-faerie-fire",
+      "bodySha256": "d1ce0821a13f347f280aa5e211bf6f42842829da5d6e5287161423575811a81b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#balance-hurricane",
+      "bodySha256": "7bbadaae7db94644cd253abf529cbb42d3a5bda408efcd470eeff04264765c01"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-primal-bite",
+      "bodySha256": "2e2699d12aae5f5754849afd50d8c292405d5da2e28a7665ea6ac51691d3c1e2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-growl",
+      "bodySha256": "407b23583fc1dc99e9b688a40235c7295ae280838f248c4501e9e724bee977ea"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-growl-challenging-roar",
+      "bodySha256": "6edb81fbbc10b316391f242b0bb4a6eaa26a310b0236f3cc93ae33ead9e3acf3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-powershift",
+      "bodySha256": "eee64bce77bb0b596e622692a51b7df38172040aced774635cebb1548b9aa9cb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-prowl",
+      "bodySha256": "2bcfe04e4dcf4b5d61e403c706197b2ec458d15eb5758b73eaf239eceba0b8c3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-ravage-shred",
+      "bodySha256": "0c43b619817c4ab192efb87e5a83b9658112f0210e4c0d30ec906df5499f5749"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-bite-or-rip",
+      "bodySha256": "aa14cbe211a4ed026c46dd49b50d5da1492e63c27818c3ad066a9a6afc07cbbf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-lacerate",
+      "bodySha256": "6950223ab3c76f4ac41b5a35357adff0ca6868cb045627238a4c3aad9e9abcff"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-enrage-regen",
+      "bodySha256": "95332fd1e08026039493b6bd4434cceee2405f83aec1bafde1597b444265a8c4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-swipe-roar",
+      "bodySha256": "35ab2e16db1d0346bea4d07f1f7077ef5cd219d4c6760bbb3d9f46f2b0006a68"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-cat-leap",
+      "bodySha256": "4e8971bbe98d885d62c6e774e569075ca7ab814dfeac78f650c392d43206e036"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-mark-skull",
+      "bodySha256": "f4e239d53389fd24415b4afe3b1222847b48f2142cd5df0512fa230940730367"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#feral-maul-swipe",
+      "bodySha256": "a2770cae01d2ff33c60629e34ed654ee0f34b5633587d0de86ead4fddae9c55e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-rejuvenation",
+      "bodySha256": "91d795a77198ee9fea4c077348a6ecf217452561764f4b1f1e94a8421d35477b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-wild-growth",
+      "bodySha256": "c4ea51f68d65da252926453a20113f48194dc917991a81c45186d49cf932a8f9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-regrowth",
+      "bodySha256": "2c58bacc1060dd3dd403d2cd61d9a4a9e2775f857dc8931e89acc03d280ee04a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-healing-touch-rank",
+      "bodySha256": "126b2d2e82366105187b9d9785640b00914c366359c9f6fc04f7b46130f47dcf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-swiftmend",
+      "bodySha256": "0f24d143dad64008d69048a0f5dab08de32039bff8ecac077fb4456dd51cb4fe"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-natures-swiftness",
+      "bodySha256": "7d817bae3e399ec790af1c40a1ba0cdb54fd5a2c639b9cb2a986c7a763329041"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-swiftness-wild-growth",
+      "bodySha256": "2470abecde158acc2710e4323c6412b5a706f9c57f6b87d42c5c3725e2c0162c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-rejuv-swiftmend",
+      "bodySha256": "1c1fddd28225762b77b7b2cce0a5e47fc819eeafee9e3e9fe84a30bef05d4ca3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-rejuv-party",
+      "bodySha256": "0d00e7c6d6f558c6aa3373b8016b471304675f4cad3a587c916840e2f5f5d07d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#restoration-tranquility-channel",
+      "bodySha256": "0b632054f3c89477ef369c2a95544d402941c58a4b3eb480b79f187f7179e7ef"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-bash-stun",
+      "bodySha256": "b8a66182729e7ee39e1d833a1b6de8a48f30489a48cb7d0dcad2e947029a2af5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-stealth-dance",
+      "bodySha256": "1771a1ee1cca02bf0d1e1ea56c840b0918e64476747a479158930973782a2cff"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-trinket-shift",
+      "bodySha256": "a7803b3fc62a7176b3989f03f9b11f13be3859e82f66148c9d3e90ceff97bba1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-roots-run",
+      "bodySha256": "8f217f7a7237c9829b2622607fd79e6e8cb45c750f3951c5a1ac5243e4fbf0d0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-panic-button",
+      "bodySha256": "74d1115ca3e6ff2bfe48aa72c26fd130c1d9e385352fac2f182995cd3b362b10"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-reveal",
+      "bodySha256": "fcb60a10c66805e9b8c82bd8389a3c3cc69c980a850925a9f444082c4a5d13a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-break-snare",
+      "bodySha256": "c9f071667f1a5614dbd2766f65b14b56fcf4f74f868ddeb81692c86a2112570f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-cleanse-self",
+      "bodySha256": "c45595e530b29bfb5d8d5594709c47e68dfc53876f79d81fe906de54896e0dcf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-totem-moonfire",
+      "bodySha256": "79bf0ccaa07cf6fd710c567f00a2a94c573d9983eb4687742b50d934d9db7b62"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-potion-in-form",
+      "bodySha256": "ee698cc42e62e28403543f0619fb1f144c878ea09f02625fef5fc24db4f44526"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-cast-cancel",
+      "bodySha256": "488e24d391f746fb903c5c5bfe1fb001dd52aca53b97db8c7e83589e3d563bdc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-moonkin-shift",
+      "bodySha256": "3f27b6c6527ef8ac407ae1acefe5d82d61d43f1f927c4d3aa7205b1191b2fdc1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-moonkin-support",
+      "bodySha256": "30ecf5ebd126a75605b541a4515bba094f562564074465fb85fc09906838534d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-moonkin-heal",
+      "bodySha256": "ff8e6f1ed3fb18c3cce00f89dcfe82b6dca8bb6a2f1f4d4b90ef59f1289bbdbf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-starfire-burst",
+      "bodySha256": "7888baf0b5890eb540709db7255a66ff1d60ba0b8c888ef4e9eb25fc9af12992"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-pounce-roots",
+      "bodySha256": "d3fc0bc521c2b05951e2155892d32a86a58267be41fd3ccb66b2ac7cae46aa1b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-peel-roots",
+      "bodySha256": "031d9656a61037ff7f268c71b98c02a7ab2574e564ee657c1d1b863d8789fc8e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-charge-bash",
+      "bodySha256": "1983fd80bcb4a77fb5a72c11c9417c0c97f6e482f7ed53f93f250c75461e442b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-pounce-opener",
+      "bodySha256": "0d542d99bae29fec25ef3dc5bc205a1e9c68a62c3211d0a5bb9ce2b0b1462813"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-charge-grasp",
+      "bodySha256": "937dca80ff5ff8af0bd280b1dc53d013511656f54fb1990d1197b02adc4d40c8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-cat-heal",
+      "bodySha256": "ea4846ef763493432ded459cead26c1d76b52657a3a97fa106fba2f8f9564d3b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-cat-escape",
+      "bodySha256": "c5c33dc1e13870604b09162b07b865ba2d9285a04173e67fb849fd74670eaa84"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-leap-reveal",
+      "bodySha256": "996dda22894d10f41e83bb981c39d4228cbf3707c50f3e5d38815aa5c4f93c39"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-bash-focus",
+      "bodySha256": "9f8086204729ce86c1f90c73a7cd60936d78386794d700cce8828a400c42c55a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-swiftness-pvp",
+      "bodySha256": "c73ca5aea69190b56a5bde412ffc995c4c0adf0a975bf580451eed94f47aebac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-moving-heals",
+      "bodySha256": "3a3f5bb10f42c349ee99d198d5fa3e2452ca0559743728fb7a8387e90a2900bc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-instant-hibernate",
+      "bodySha256": "88630e84373c9a381635f1aed1354e8c702ab0faf36d505b090a1358434b7517"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-instant-party-heal",
+      "bodySha256": "a902d64036915a6fc4847448233131bf9ad4319d14546e63ef538c2da199c133"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-swiftmend-party",
+      "bodySha256": "b204a9feb2a617a308f1d484a00248a80c9575a7630dada78db75c4c9032f63a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-victim-heal",
+      "bodySha256": "3d36ae2817364b460a3744bacf357c5044d1bd9a1ba82003c366c458de9dd5c3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-travel-heal",
+      "bodySha256": "0271249cfc1951c5a8decb3c5146b60d6c9f1d48104dc12b5733f3a92b59522b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/druid/#pvp-instant-rebirth",
+      "bodySha256": "1de196b5838f274ffc1ef845df6228721a0d9a45d64cb2e86ff00384da1babbd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-mark-pet",
+      "bodySha256": "db7023a1201a77a89f1f1d214007c2ecb2a4a585a0387e1f881a8e53e523340f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-mend-pet",
+      "bodySha256": "a69af5ffaa14a92ecbd106a9d0ce3ada799cae5afdadc0e6c30cbfc169eed9c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-pet-attack-mouseover",
+      "bodySha256": "e9f5834c9db94734638fedb1e0401db5bce7d2874e970b6cf5bc6f3c6f10c8c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-pet-attack-recall",
+      "bodySha256": "c9f5a62171511f9e8b8589683d639d6e882b6efecfeffa608a15e02f65838174"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-pet-call-revive",
+      "bodySha256": "a46e0dca7e32631b61e9a31691e42f8862ad9883f5a74ec972f61bd12038f85f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-feed-pet",
+      "bodySha256": "88cffb21bb01926a607c5f7933749271e0d3ea8d769df40a5c299ec871551fb5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-aspect-hawk",
+      "bodySha256": "13962d050846e4af932329e642d854d227f263ad99a4118de69eef5ec0d9edaa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-aspect-run",
+      "bodySha256": "7206a1f49388f52d3b98a14156f5422b26672c5220b828281def6b91a98cbd1d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-track",
+      "bodySha256": "1bdcb083eb9c4dba1c166604272aae79b1860e7870709772c6a7557dac741175"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-feign-death",
+      "bodySha256": "602854324e9d128e8f7f85d512c27f326a4266bc2b9d47f2bcbdcf57b7778b9c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-cancel-run-aspects",
+      "bodySha256": "132b13f05062507323a372c6a3b67060074e3ba4ea2e54358af3bb78e536acdd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-eagle-eye",
+      "bodySha256": "b1e0e7b8cf043499321bd7c9b1159645a42b71b22d64e2decea8c762f1ffb9cf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-eagle-eye-cursor",
+      "bodySha256": "c33fc6297d087508de5da9da40320a85ee19e6782bbc93e7354f24c00e6852bd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#class-wide-volley-cursor",
+      "bodySha256": "5a01d4a40ad83bf1cf13bed5582ba89ce799ab27153283d90c387619595e6fe3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-intimidation",
+      "bodySha256": "ab20aab2c1194be9f9585f9f99b8a4da58e83ce32e2b7a652c19059a404d89a4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-pet-back",
+      "bodySha256": "9a22f1d3bab73844aec1c110212d3864837139eee483616157ab43a15ff63f0f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-summon-hawk",
+      "bodySha256": "1e7cb2d94d06d4c8597d1c2292ea2774c0bfad64fda503d9e4ec1711ad89954b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-bestial-wrath",
+      "bodySha256": "bdab3b6843a3bff4207bad8a1d7b6131e1820dfbbcf0eedee686d867d44abdc4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-growl-group",
+      "bodySha256": "8d0893acf808018521b86ddf31001fd887e77478fba12ca72e381a701d55882d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-pet-stance",
+      "bodySha256": "f5d1e654fa09ad9e022901ea66eacac5519386169bf030be31c749d8d89b9e8e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-tame-beast",
+      "bodySha256": "7849f5f9af19e0251612665c17c75f4587d0abf80f4b7719d9b3607ffb9f8143"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-tranq-shot",
+      "bodySha256": "feca210479210edd7e398010b52366615486a5bb426b8cf9770dece4f67138ac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-eyes-scout",
+      "bodySha256": "11bfac945ce24f815beaf22ae366fee7f2ef835deb5f3a7854a3cc0946947e15"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-concussive-pull",
+      "bodySha256": "077fdc68fc12786f8c52d1bc0d08e60268484768ccd95d3aec5e527778ba8ede"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-scare-beast",
+      "bodySha256": "4351af81806729f9d4eea2df48300859ef0a5c6ed9819fe98a00b4798268ec5b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#beast-mastery-pet-gap-closer",
+      "bodySha256": "ad48810dbdc75747b5ed6f6e25ee7ed0ba0ba5908e8690d98dcb3319c381a9b2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-auto-shot",
+      "bodySha256": "bdefeb2f87d12154300cba70dd2ac471017b18c73e05b36c79bc9a79b53dbc39"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-aimed-shot",
+      "bodySha256": "ed8273104cae3f60424599a2a5ede6930156cc26f2299dea0b8c7adf5075576f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-aimed-multi",
+      "bodySha256": "20fa875ae4e081f3a6a053289684fc5d031e2e150c1f81236be635aa0ef35acb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-sniper-shot",
+      "bodySha256": "55fabfcba190c5c9e5019d907027a2770d2a9c8891b635a216f0050d76d9bb6d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-rapid-fire",
+      "bodySha256": "9f55d4dc4a4cdd1b146092ceddb8f558b3440e95c4973e2064e0ee351414d5bf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-lone-wolf-pet",
+      "bodySha256": "0acf5e31928f896d934184408f41fcef9fe3f8a6c5e286db950e1b296b981fb0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-serpent-spread",
+      "bodySha256": "b3af9b37ff39186aa9c650fd6bd6b0700a821b40c93365068ca78175a3d017f5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-distracting-shot",
+      "bodySha256": "5195a27c1b07fb46328f63d9a2e47472c797dde8227e342e7525e29e79ec03b3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-pull-sequence",
+      "bodySha256": "a6035ff268651baf008b108960bdbe710a2a9ba2cc0b031acc9cd872fe7ec04d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#marksmanship-shoot-after-melee",
+      "bodySha256": "a3bab769e5049762047f219eecf761cfbb597fa1fb1a8c394aefaf1c90e3041a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-lacerate",
+      "bodySha256": "945797c9aaa06ab88a523d9d11964977142fd36ada0bf960a4e93ca12ae3d075"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-strider-kick",
+      "bodySha256": "07003b701bc11e38c96e4d222495b3f7023ca2a326d5057c371806c253a49b76"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-melee-strikes",
+      "bodySha256": "478720fbfecc179cc690cf6686a7cb9a31f36bb72e9d1f60f1821500be4e7047"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-mark-melee",
+      "bodySha256": "9b9e1e9e198c7d46decf4316fae32f0f27fbeea221a5a02a70ea7c22d94d5e3f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-wing-clip-raptor",
+      "bodySha256": "d556daf827ea97f02fe4e97cfddbf5847c0b998cf404fce79b6cc78009aad959"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-fire-trap",
+      "bodySha256": "011aef11ef630555d30fc4fd2e045eb0d97005168692c067514907d38a5447c1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-trap-by-combat",
+      "bodySha256": "339997ace5e7ebfe88da4e1783c1c27412d2b0862b83b40791c93434d7b3a79d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-aspect-melee",
+      "bodySha256": "dc4c5ddf13e58a8e603644a07d1ce503f9182d9d7f7a657674a384b39cf5cd25"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#survival-deterrence-monkey",
+      "bodySha256": "3f97c54f0aedfc4213ae15651d7d4ce0fae1d452a93b189fe235312c421deedc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-freezing-trap",
+      "bodySha256": "3f95fd2e5d458333dff4e49512e614380b687afd59e1e7f7d61020620a7d106d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-trap-feign",
+      "bodySha256": "4377a01f023a3902d181ef32a521f0ecca0c3f0886d4d8fbee88d9155cda4429"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-concussive-wing-clip",
+      "bodySha256": "20411a0349eef88690eadb026e83cd9490d1b070c0ad765f68b61c310b904e1a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-black-arrow",
+      "bodySha256": "eae08a6300016dad7b499dd05b1164729691e9f95683a43f4bc730b501be2bf6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-viper-sting",
+      "bodySha256": "812d4390b2aa98dd5e5b84e2c7038f5a72c5d03368b09a84ab54eb25f39d1218"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-hunters-mark",
+      "bodySha256": "0685067f71d958f5e9940a04a78c2b02295e5ac3d1e248f41f8d0ed4e325cd42"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-pet-control",
+      "bodySha256": "09542ba107fb94e7953e42c3a0faaef2f69f8bc2dd125874c543f939d5932273"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-flare",
+      "bodySha256": "973c2523c2a6fb92c69ad6243835d7ce22567e5efa95138ea8b1d2d94fec157c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-aspect-dance",
+      "bodySha256": "464abee00239faebe7d44a0551b2bd3c095e3aaa9c6512b3daf006d88d0ceff0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scare-beast-pet-off",
+      "bodySha256": "09b97dd017724f34f208ff29a38bb7360bbdba5abf486952d21b33abb028a75f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-shadowmeld-hide",
+      "bodySha256": "a745141e0bfd66fdb7bbb7fa0eee10e07a17ee43652f940e30b2335b418d1ba8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-viper-sting-focus",
+      "bodySha256": "d11abb9fe714b93960d49e901b764c92b8b8613dc2b0eae977236276227ce0ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-flare-cursor",
+      "bodySha256": "8508a5f96a5668c47c20dd80cbe2f8d4e24474afb8dbcd26b53155e0ac6b20bc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-wrath-stun",
+      "bodySha256": "1fc4b8f1fcea1a54d3c66a50bd2a4f85f3a48c68c601e43581c87cfb96c7307e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-intimidation-pet-target",
+      "bodySha256": "4bc3e078a52a7c6dbc1211f4259df0806a8815c33b8c24e63e570867debcaf83"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-pet-assist-teammate",
+      "bodySha256": "66705b6d57c34738afa276b602b9c8c254a33e8d834734aebab8e59987368cc0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-mine-disarm",
+      "bodySha256": "c55a1e0661bd1391faf8b1c627837ba837e4900b42c48cf6fc869d73711d184b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-pet-rescue",
+      "bodySha256": "a4faa63b1c445d8e43fffd4bc59c182b98ff464e25af735610e4648678c7ad70"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-cat-ambush",
+      "bodySha256": "ad064cd5f78773e1b4a439c18ceb869dd7a7c37b1aecb1d236b1a62d9af86933"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-pet-hawk-mouseover",
+      "bodySha256": "f726fb0f372b2cb699cb6e876e15d587f82fe31d4240063357256bf33625eae8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-wrath-racial",
+      "bodySha256": "28b109f05b81682488e2a5f24cd8cd629c93950dab044f7b5f3f1bb1ca6573c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scatter-shot",
+      "bodySha256": "f877fe8fa55ddce5ebed61265d8b46b22408b4d6e740625a3c628b273c4d8ed1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scatter-trap",
+      "bodySha256": "a1e81dd32fe4a32473d5301c75bd15b5159d5821be68b9ae04e17e557fc36b7d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scatter-aimed",
+      "bodySha256": "9756532f648825a8ddbea4610d1c0eaf3e67210f7d76fc311d0ffe2f8d016376"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scatter-concussive",
+      "bodySha256": "c0843b523ac0b877d0648e10882eb9e37ff49599eb354063e8b34227848be7e2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-sniper-opener",
+      "bodySha256": "679f4ea757757c813413464013cd7accff5e430f8faf22f5fbf990fdb11853de"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-sniper-scatter",
+      "bodySha256": "a13519aec65b0a2d10ac6d58b2327bc5b9c1a088c4c6b6b690b6822fb03c9b65"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-aimed-burst",
+      "bodySha256": "32db9d339ee1f173521e40e862b7de1b582b46b03405d15372d2b1b0e80fdd25"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-concussive-arcane",
+      "bodySha256": "51325c0236cac2479b076359d935f78e37a149840e083894916ab4ae858384b5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-scatter-shot-focus",
+      "bodySha256": "fccb92d76932887bd211cd4528a4bfd15df24ce2f159ecc51c41d195211e042c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-strider-kick",
+      "bodySha256": "7c9e245f975949f612e1caefee2ebed33702725c470483441d090bd5214a6a68"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-melee-reactions",
+      "bodySha256": "4d8f4917903fb45b07a082b36457e0f99eec0dffae53fa6f45502d0b701595a8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-counterattack-mouseover",
+      "bodySha256": "f2d82de5da4082b779d0cdd6a86ff83e9c23d656962992447b847b5cb17205a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-wing-clip-mouseover",
+      "bodySha256": "f29f799c92bae4d98283ca73078a1f9e9c857bf777d7f9e86f6fea5ed0c379e0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-clip-kick",
+      "bodySha256": "57c494836f43def6cdedaa8812184d4bcd5d535992df46f7c19783f016b14da5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-kick-trap",
+      "bodySha256": "5ad2daf3d38c52fdb7d21001611811289ad3bf80caea453ad67b7c3cf153d422"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-root-trap",
+      "bodySha256": "f259173e3179662dbd7e50a1333032221e0e9703850ca5ab1ac7667705c4d85a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-lacerate-mouseover",
+      "bodySha256": "6950223ab3c76f4ac41b5a35357adff0ca6868cb045627238a4c3aad9e9abcff"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/hunter/#pvp-melee-rapid-fire",
+      "bodySha256": "db01a1cbfa1868cd448f66e89d4b885053e273916e7ec548f4b39c0aa249f8af"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-counterspell",
+      "bodySha256": "228eee7158d12870c526955c8076851be70a3b51fd6ada54733de85e38b4c3d3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-polymorph",
+      "bodySha256": "6b1aa7b38d73ca2ae46553b4263ccf1ee253c7f6587eb9bacc0b77731fe4c0ba"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-polymorph-focus",
+      "bodySha256": "5c29b177567155b3c16d63522f8528d8db0357c9677b9a8b31ef72c11d55fdc5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-mark-moon-sheep",
+      "bodySha256": "5ef96e7379c0bba2d8e9ebe889b668cdb8623d1839e9b60f6ba7d28acf331aaf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-arcane-intellect",
+      "bodySha256": "9091cc15bc9b2c0e2cd163973c977fcef7315d89c837389cdf905c11c4543e79"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-dampen-amplify",
+      "bodySha256": "37814b62cde9e3d7771f0fe61fc3877d19bfd42eb13d4575deec58e94d20de45"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-remove-lesser-curse",
+      "bodySha256": "d6391675c768fd1b0561a3598df1cf8e4c964bca2e1461e55182afca76f8f195"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-conjure-water-food",
+      "bodySha256": "a07c7ffcdbff2d8c6771e6980ce7dd4d29735a5f6dd61141d61f5777174792a1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-mana-gems",
+      "bodySha256": "33f92a1d5014b2b2bddb63811aa18c77ea5bde2947f2a784dfdb956d5e01a007"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-armors",
+      "bodySha256": "8b9bd21decaf828643ae20fe02127a1e7260556fb9a7c05926ee394ea7a79d5e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-teleports-alliance",
+      "bodySha256": "6ff46091d56e41bc1bd70e1d4f2637ede26cfee6e8601a36e2e8eff0ec7e4123"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-teleports-horde",
+      "bodySha256": "d519e4fa539d0d88e8dddf6361de9c82d03bf544b6a03085290481efc43a944a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-portals-alliance",
+      "bodySha256": "bc0158502f9989f133c4e723fd0c21f135352f0423ad4f8c61ef5e3f2aba087b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-portals-horde",
+      "bodySha256": "a7b0412f15b44e9fc79be5c81ef1dbc6463f91ead4a3b7755517428d6be089ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-slow-fall",
+      "bodySha256": "18bfb75fcf686902b8e49c9dba55894b480a162b8a19d1870a0ef26472c7f611"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-party-intellect",
+      "bodySha256": "8554d26c6fa78c012c40dd6b1a5069ac644241e66883f95a8263601cfd98b1a1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-arcane-missiles",
+      "bodySha256": "3f41efa1130313c689c954d8a5abbcbb9e34b5be79b46f6b41c0eaa65e85eabc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-arcane-blast",
+      "bodySha256": "02953196465adfcee2aed289a604d8ff3eed2b9dc427dfe0b186c989080f95da"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-arcane-blast-stack",
+      "bodySha256": "22388cf7a1366c9d4fda5cd95450a7f45cb9c26775413b08cfea42a2de959031"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-target-and-blast",
+      "bodySha256": "5de4b0548c360215ba8b555deb05c44b939da29cdfc996e160e424d4171fedd6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-arcane-burst",
+      "bodySha256": "7e508c9281fb2007fd0849c2e1d266a3a0fe70cdcb9c16a481b8c8fa1fbe5c6e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-mana-gem-blast",
+      "bodySha256": "c6ba6d1afc56b4b2579befb80d31aa627fbcb21de0f81ff92391579deb1c29ae"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-arcane-explosion-rank",
+      "bodySha256": "b004b27edcac4d008c7cc87ab5c07bfe039bfb21a942bd73e25690703a0871c2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-conjure-mana-gems",
+      "bodySha256": "30b0c3fc520844265c301b9bf9a017235c60397303b6472ab7190fc0a8a792df"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-wand",
+      "bodySha256": "d8a9f67252193273ecbf4459bd3aa3e1656a4ff6088c08f860f5eb3c83195101"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#arcane-evocation-channel",
+      "bodySha256": "59da5e53667e1d0437189cefc48e8d5362890cd86463504ea4f748aadd9a3347"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-fireball-scorch",
+      "bodySha256": "7a436d3c514b64f8549734f6e9295789ba65a2d5a5702a187b3c97563fc23598"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-fire-blast",
+      "bodySha256": "fa808db2cac704817e94e3caef7baeb37750ededae3c2d876d3af2db086e3424"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-target-and-fireball",
+      "bodySha256": "1140b468bc5193e0c2c4feea37f0a3e8c1c46be0eafa7e312e02db02bfd8cd05"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-pyroblast-opener",
+      "bodySha256": "fac95e6de47f90a8363d61f166a68b01c7b3ac3191b36e924c035dc2aa04bd75"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-hot-streak",
+      "bodySha256": "e742160d37e88ce62f23e4307101b191d25c55cb5a72da0445b2e97563086e8a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-combustion-burst",
+      "bodySha256": "b4f9b9d62535197546b8382c61c545e58b01f4029dc2a202f482f52cd72216b6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-flamestrike-rank",
+      "bodySha256": "f5299f885573f172e6afc255ea28d60abeb4c99ceb301675193483eb5896b052"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-flamestrike-cursor",
+      "bodySha256": "8c77be040991dbeb8c93391455e652931c7fb7d82bbb1989bc5587011879c3b8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-frostfire-kite",
+      "bodySha256": "53ad7ff4d1a8ddaa1e230a3547a6f7c7c182bec2795a7dcd72ae59db1c529b25"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#fire-blast-wave",
+      "bodySha256": "7a24bfea71ce470db09d40a0589838539afc34668406c203823589bd00508e86"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-frostbolt",
+      "bodySha256": "5f278f167af87d7cab5ef58581ab46906619791eee87f52ee4d25f35639b2b68"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-frost-nova",
+      "bodySha256": "0135578d6379744b4799974173eb284a7d3c7eb7b1d2e30e17c49d1ee151aeb5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-target-and-frostbolt",
+      "bodySha256": "9634ff2af8d07ba366c62f1e22837795857abc8d86514bbf7c1cae8a2847d1f9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-nova-lance",
+      "bodySha256": "0fec9a6b331d03fb16d717f4c98cea3eaa5f4529208a61a718a33b681a9bf72c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-ice-lance-key",
+      "bodySha256": "7e28741a6e24fde99c3f8676551151495a00374995cee3afa105bdca87118079"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-blizzard-rank",
+      "bodySha256": "1ad9eba571bbc03d07f1c112e3eca16a3bfdecee4c2aed6b74fc0011da77c291"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-blizzard-cursor",
+      "bodySha256": "7ee1d6b3b7742c6a18f112f1fcdb4057098ffa295ba22dbe1891dd2e82ec718f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-frostbolt-trinkets",
+      "bodySha256": "49f56f56cbcfdb45da8e10923358d025730b6db16edb37e63c0959115291b289"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#frost-buff-sequence",
+      "bodySha256": "c3ba5e8b1a7b8c4b2a74ca393e7159581aa00d9144b43099aa034233c3c575cc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-counterspell",
+      "bodySha256": "68980610242ea82f914f9aff6595c87772c91d468f3a83799dcbd8bddaf55470"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-polymorph",
+      "bodySha256": "8841f0f8ca3dd49a4fceafd3e0835c8ce04c31d0adde8d2cca90efa53c5e79ac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-sheep-and-back",
+      "bodySha256": "8b9adf919429ae0706093d9f0842dddc8337592e778a3b09924ca40003bcf0f8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-sheep-evocation",
+      "bodySha256": "0721b213af54a027a39b5dc7a61c13945acbe14a84dfc2c9256828b222346293"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-peel",
+      "bodySha256": "9a7f620faed184b5608cc372ba6038c72cc31e9acefff2eb1f51f3b93fcf8599"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-escape",
+      "bodySha256": "08cd6534a61b686891c847fb1609dd97a94eb871213a70e01353d0a60b7a4770"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-nova-then-blink",
+      "bodySha256": "82e21d70d349c11ce8f5333a5a72c143042ec6972e685ca2e76c168557b8e1f2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-shields",
+      "bodySha256": "74f61f639a29cb699a60d05b8a8069f78751b9962628b50361d4bf359beb0557"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-slow",
+      "bodySha256": "30288cdc303175745d8fcf8ff28be696a782338497c0790c2b59a6a84610cf8e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-finisher",
+      "bodySha256": "99c228e7f0fe4b70749be464597be316d7f3a1c67b6cd5796a5de1b519ced280"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-school-swap",
+      "bodySha256": "0bf846183324876d72c249a720cf342dca35f3e74d2b5b1f4e4721deda0b4aaa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-decurse-counter",
+      "bodySha256": "8ca255202725b98aebb364872e36dc9b4a6d18d4866d6e10725efcbedf7ad315"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-trinkets",
+      "bodySha256": "0ac08e6d539f74a70b43e590b4f117a92c20dea82f6bb54112694e66b69289a7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-racial-burst",
+      "bodySha256": "c65127c34981de8b02bcbdec8913588dd5f6ce8504e42a6b07b2c92215fb9da9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-counterspell-focus",
+      "bodySha256": "b9c720581f4c8c51f0370261226b05ce2da65f4c76f29da0b97236877cbe4b0e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-presence",
+      "bodySha256": "931715e73b973465eb55895502adcd857eb421fc4ee213212bf9083b795b2387"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-burst",
+      "bodySha256": "aec312278427130e64b5be7197edc2a136c5f5183050775952761edf1e645818"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-counterspell-instant-sheep",
+      "bodySha256": "b7e8bd9760a8db261784838531976175d6fba556c220eb42dd9265de620148ff"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-presence-arcane-wrath",
+      "bodySha256": "6eb87d61dc33622a7c9dfa495e2eb481c6c77c0f099a9ba39d36a3387be93ba3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-counterspell-arcane-wrath",
+      "bodySha256": "3d6c401a328ca199ae049f7cbcefbe2ae451a8dc0b8fafb80d9efef7d09df233"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-mana-shield-gem",
+      "bodySha256": "66bc5913e3a5b517ce77f1e0856926f6a124d61c8ba8f28758f6716678ce8ba6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-missile-barrage",
+      "bodySha256": "8352c30fec31122914c115c8ec3f6135342fb4a2e97ca01e63b1bd7c948e73af"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-arcane-wrath-opener",
+      "bodySha256": "433bccd87b531e46c7f1e22ca3948cf4fa75b137bfd8a5e3121919ef8f56b87a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-sheep-pyro",
+      "bodySha256": "34d624e3d65bb6ffc8cd609897c78f31d62bc4eaf407c266c3e755a71a1ed3c2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-dismount-pyro-opener",
+      "bodySha256": "f5e7dbc0f12f7250554974c844302b07a4334a43fbc9740bf60e6b9b31bad45a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-fire-blast-pyro",
+      "bodySha256": "07ed9857bc48ed8e097bff41583cd1330c3e70966fddad1da52bfecaa9927379"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-nova-pyro",
+      "bodySha256": "1d7139341d2931bf5e3b9742a6ccf9b54f83ca2142b1706d7b8f383907951f90"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-blast-wave-blink",
+      "bodySha256": "546b6117e5313f6a6fd040e8f03edd240b03d8001373c0de0107ff65f58a2148"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-frostfire-slow",
+      "bodySha256": "c82eede7e2613d1691f0ad4c1d44b671531b2895c916a64e26efe702de8248d7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-pvp-ice-block",
+      "bodySha256": "ba65abc7fc272a6fb3e091c4f1f6557b7470842e0165e3caf513f9ed7d7e08ee"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-frostbolt-kite",
+      "bodySha256": "6c0e7e5cb585cf8be140aeeb33b967c88c05687826a52a73e22caa92b4e76d86"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-shatter-cone",
+      "bodySha256": "fc69603f5f4ad2d01eff035ad0b95b279966a4d23c3977f94832c64294d88067"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-cold-snap-nova",
+      "bodySha256": "9d24cbec7ac97d9fc8a2d521775731f49cb0361047d1e36de071ed6819d8e32f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-ice-block-exit",
+      "bodySha256": "e3518ff767e0165cd88af3f5240a73d8f8ae27f40d9632b1ef20e1049dd1ee21"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-frostbolt-ice-lance",
+      "bodySha256": "5a924e32a2b3edb80dd9bb1013bdba673df9ea232c282d1206a472c4e5d55cc9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-cone-then-blink",
+      "bodySha256": "df10cc25e39ca15367ab795946a6c16da233bd1390fea8203dca91b0af19e408"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/mage/#pvp-ice-block-cancel",
+      "bodySha256": "b08fc7a1692ddb7b2bbc13af563d5aea7e563885ca7eb022b33636b127ff9e31"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-holy-strike",
+      "bodySha256": "18a9cbedfa9fea56d823eb9e05446e77a8d73dc59919535b6c9775a4a71f8d08"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-protection",
+      "bodySha256": "43dd5f1c129484fc6ee4a09c5ddb5aac30f0d602eecf5da00e040ed4dcd87958"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-blessings",
+      "bodySha256": "af56a669939e4e609a91a323ab2c8838f2fe057bde960d03a7f10165cb72e50c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-greater-blessings",
+      "bodySha256": "231717871224dad2bab5c8d6f6b2cf15d93f73759364b773254dc9ecb4886da7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-auras",
+      "bodySha256": "2a7664a44df65f5aac00c45ab73a729abd9bb12b7b8b469ff5b6d1d4b62c31c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-resistance-auras",
+      "bodySha256": "a39c2131035f3c9ebcb845645882658193b2e8d586e3510e4bbbb087773270f7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-lay-on-hands",
+      "bodySha256": "33492bf81a466b5af93a116bee99ea967c7eb493188a6f00329bb135ae300fc7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-bubble",
+      "bodySha256": "6788396a577a4e7aa3a94923cc2a363ba136566fdb53239f473522b88bd93689"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-redemption",
+      "bodySha256": "e11b0135af029241b713d3e6278ede2e46736b78dfd53c9008696490deb086ed"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-undead",
+      "bodySha256": "a77762fd80057f1302a9efd36276c354d91f8278ecf726f4e75424da73fdc96d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#class-wide-divine-intervention",
+      "bodySha256": "036e6112e4f0002966df0be131b1cc2e37f28e9c96cd2bc89829c6d454bc9ab6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-holy-light",
+      "bodySha256": "a2ca29aa86376546f462422709a45ea9221f75a14d125e99f6a05f5c1748f17f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-flash-of-light",
+      "bodySha256": "c0b90e992469a6b6d229f3c522f759f58b9061fd2ff1dce84fce333539580a4b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-holy-light-ranks",
+      "bodySha256": "f4bee6d5a4385318c65c9091d907101703389345248d2a4c8ff871020eb12ac1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-flash-of-light-ranks",
+      "bodySha256": "44cc4745af190041596b3b0bdaa56b2775863bfc32dbf2e04811f9601ecb79d7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-tank-heal",
+      "bodySha256": "b1d4c49d046e5ba273d0d51a7a385880c7853c7389ff2ce2975c6314d7b1f135"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-holy-shock",
+      "bodySha256": "21a4fe17ae68079d653ae7c6d545f679eeac686f72cce3954de45c81047f9e68"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-lights-vigil",
+      "bodySha256": "78c79d9c5870b2c75f2a8c8b3076a9c11f43f43ac43dfda613005e3f82f8148d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-divine-favor",
+      "bodySha256": "2020072453b387ab84cf8802fdc0d1a33b38c8a16f951421ce465334bdb34eef"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-purify",
+      "bodySha256": "27cc1cf3a4fe02f8d2b3baa33f223b89594a77d0e49fbbd871c7cc056a42ecef"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-cleanse",
+      "bodySha256": "c5101be3192aad1a13c39030714213673b091597199fb112dcc7bfc0469d0967"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-seal-wisdom",
+      "bodySha256": "59465af07a2c258188e8fb8da5b04f6afabfb62e2024066ab6e716f03713e211"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#holy-oath-of-light",
+      "bodySha256": "8b886b0356f0e3deb65320c386bbb3f848bd46eaf0593e4d01286845dbf9339e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-seal-of-fury",
+      "bodySha256": "cfaaa0e9436864b821e2aa91b6963b3f62867da19f6d07bef23f06000a3aa260"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-consecration",
+      "bodySha256": "0b158ce4d64c03bdaefcee2cea040eed491d671454a9a1971695e07339ceec00"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-holy-shield-judgement",
+      "bodySha256": "967da462afe1a3b6ad187b5755e1f5bf029326dbdacd91a4b0e3640aeb1f12a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-righteous-strikes",
+      "bodySha256": "e7510affab756007c69ffff8e33430a48ab902e69f5aaf749ce2bc4bb2dd051b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-swift-judgement",
+      "bodySha256": "078f27c3fb9bd8c948cef4fd0b4f594890352ebce50f403bd7453f8b1f0fcc28"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-bulwark-protection",
+      "bodySha256": "20e74d9d72e439d1debf3a38ee83c24f02a0fb567cf63e19463dd4533176a10a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-righteous-fury",
+      "bodySha256": "2ea8349eae8699db82010a859e4e31b424fe8d355bc6eebab2627a94f75a17e7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-judge-mouseover",
+      "bodySha256": "f823805530ea5f58354a312956adb774251e209be098ea832469087411d145c3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-sacrifice",
+      "bodySha256": "fe943e5e9450f8d6b815ad0ddc6da27347841a381089b2d6a8c03891213f1199"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-seal-pick",
+      "bodySha256": "9b93e66878d932fbe8c58f8134aa88f49ef2a1c5eb46b9f571a07cb7a9ac122b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#protection-mark-skull",
+      "bodySha256": "f4e239d53389fd24415b4afe3b1222847b48f2142cd5df0512fa230940730367"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-seal-command",
+      "bodySha256": "8a2cedb6cef0affd82cd0b80ca4ee3fa82e61ca634b1eda2e10bbe89f6a97d2c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-hammer-wrath",
+      "bodySha256": "e8dec6f8650c56052de67034add42cfc554c0d7294fe317df91a9936fecc8ce5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-judge-and-strike",
+      "bodySha256": "934b689882ae992f197d8fecf3447c296b45ef09c07d904000722dc52d650cbb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-seal-twist",
+      "bodySha256": "6d621936e57ace63c5781b8b1b9355f283ecc9b6fcc7d028994f52eec21fa713"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-opener",
+      "bodySha256": "4cdefe1aed23d0c0d2f0815f2a26572d1986441d0a6d3752fbbec9a510e370f5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-consecration-judgement",
+      "bodySha256": "eccb5ca9937905119f7404e5e3bf3307f5655f449273a1ef965d378d4d00812a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-trinket-judgement",
+      "bodySha256": "b301cc63520d0c04fc61c985203e2beb2d12b4bf9f20c39c6cd5e45628c9cd4c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-seal-pick-ret",
+      "bodySha256": "557ddc0f2654c573f036c78fa1ba9d05f908cb8962633db026f29d62b8a1c10f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#retribution-exorcism-judgement",
+      "bodySha256": "a0a5601a65b8e5c8a05861cd2e8ce6abad50ebb5678a746ed460ba1c3f437ef7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-hoj-stun",
+      "bodySha256": "ef4aaf7d662ff0a143cd8828cb3d4f8a17b7749bfebb12a4ddd91791c3eb1934"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-freedom",
+      "bodySha256": "c264b06d3e91f52783a4ccbf8b8930ddba94ff2781b63836362631e9350b2659"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-lay-on-hands-pvp",
+      "bodySha256": "a25038e00854ceee04261e346ebaad3c431073458d3ac54b2164f3a1e75e46e0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-hammer-of-wrath-finish",
+      "bodySha256": "29952d9ccbb95eb1255f4847ab6ccf36a433a297f04c3d3a30a176d717af0f9b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-racial-escape",
+      "bodySha256": "0217b5d90a31ef89326d2b4b932177895bc5bf84475022298027033f6d203381"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-target-nearest",
+      "bodySha256": "0a404da412b7bb811487b9496ff4d46d857da7e1951e46680ca6a96a5d36cb16"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-trinket-freedom",
+      "bodySha256": "e24238ac34d2f45ea069383a0dc491e1fc931d45d7cf0f26205c085105a7dc31"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-assist-attack",
+      "bodySha256": "214b7aaaf5c5ad0b172af1139345db04d56050088d730b6a2113ecf184f35d9b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-bubble-heal",
+      "bodySha256": "8f025ba6dc99d06b059aa83c0a072b579353ac389a5650dee224880b06342981"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-bubble-hearth",
+      "bodySha256": "5d161d1f33479a1790d791f02090dd652348dc55e37389a2a176b4f262e80a00"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-party-cleanse",
+      "bodySha256": "a66434ad80ecc75b37da18b40b3f912648fd79dbe48d6c4a1fecbdcf6267d5bf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-party-sacrifice",
+      "bodySha256": "48cf9a7019e686014a098d6dcb7ff8ca9ebf983b95764d4771698d4a37e153b4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-hoj-focus",
+      "bodySha256": "7828333f2cf8bf7b8437cc975f891d1f7e423cf02c9ee568b06ecf8f37185d95"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-favor-shock",
+      "bodySha256": "54129c623e5304fdd8b4a50309d8437bc874817fbb556632bdc42b849986e731"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-shock-yourself",
+      "bodySha256": "39dac4e3e264cdbc91e639878a46f60f38037e2d205ef7457bf620b953f0e0f9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-judge-and-shock",
+      "bodySha256": "fadae9109c490c616cd9b3ae506e2448cd2061221f18913fa28f5aaa8abaa305"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-shock-their-target",
+      "bodySha256": "33c4f70ceeff69f4525c17319dc46b16ea111d2c7b9b668d790b7e928c07aacb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-party-shock",
+      "bodySha256": "dac44f3cb844261267a32a887d8614d0951d1f09b8a30b195e8f338e7eba28c1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-shock-then-holy-light",
+      "bodySha256": "9da5da06c051a928807610942ed857fe4ae5bb3aa108121bc423cb0f98e3a791"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-vigil-yourself",
+      "bodySha256": "2a0ff3316ed53bff9be0fa2f6c86d38b25732737dd5a6c1ce098d50a9c72a220"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-bulwark-freedom",
+      "bodySha256": "b66285396b8f9f6d24da5982a71f4e2d7192d3015029432d1e5dfaaa9662cd82"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-bulwark-stun",
+      "bodySha256": "c7374b7ece29be5a5a867576b73a42c54cd44e7a28a1f3d358f793e958ad4747"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-bulwark-heal",
+      "bodySha256": "ea40136dd1440ff0274e3fd48f0f86117286ac7081b204d13714167da247b6b9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-reckoning-charges",
+      "bodySha256": "9daaf00d7b91314433e7d391d198b7260234396e5cccf190ce1b9b86f52067d6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-iron-creed-strike",
+      "bodySha256": "0718d52552fe1d732888520623c268ebbb4a7897e66f04083df2574334f3d8d7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-stun-then-justice",
+      "bodySha256": "602492a701d37cb76065c5300c0d6264e46f371ceab6984c2a6d9ac655b802fc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-hoj-judgement",
+      "bodySha256": "ddc29480880560257b4e147d6bc6c43079bc17686fe1b6a717525fcbbe1c2964"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-repentance",
+      "bodySha256": "9c3130067f0b6434f287e5e615acd61ad94a3eda5126ec6df17607a2eec7dbc1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-seal-pick-pvp",
+      "bodySha256": "1a13597e820f0d520ff07176ac50c912589e2c51cf9e50e1e5a3f39d1c99d69e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-dismount-command",
+      "bodySha256": "871ae7695e028669aa8cc87c94d3f7c5f0d541ac94f8b1575174a7384a68b20d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-repentance-judgement",
+      "bodySha256": "fefa75d18039cff100fd43a6da1e3654d6e766e88bdfd595101e252f777e08ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-repentance-heal",
+      "bodySha256": "261d352a0e0e48a3aa97e2487643366f5775507e161d535b4ce1b0fb73ed6194"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-stun-into-repentance",
+      "bodySha256": "2e17d073bd1f3ec54dc953c147af1ef58f678b2ec35e18ef81f1e9f6ec181d53"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-twist-justice",
+      "bodySha256": "17aa37e1d7f005e47ddbde40a5a64016dddb44b1774b2a7ec99b3c77770c0bfa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-execute-burst",
+      "bodySha256": "925b6e2411f526a35bfa03607bc0a30795cf17faba3fb4df48b92c5eb7b6e73a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/paladin/#pvp-repentance-focus",
+      "bodySha256": "0c77d489990beb45a4ae90f9c37719d749164056653fa0c830474b5fc3c00cc9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-dispel",
+      "bodySha256": "e1c34cc87d399fea60d4b1fc0667769ffe80b3b48135ce3b176909fb343e46f6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-fortitude",
+      "bodySha256": "6722711a85dde9124438802ca094f164617a2159a328fdb664fc7c8665e402b9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-fear-ward",
+      "bodySha256": "30d02df98834f1294c311c5ebe17d48cda798817846ffb255761d697b865e731"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-shackle-undead",
+      "bodySha256": "652423cabb31e2d8b50f304a19ec68a9d3e5ebf3c877f9774ae0ae4a83b9f8ea"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-shackle-focus",
+      "bodySha256": "fb8730110310ab04884c2ea64b52dd6624d3940652528960794e611f020b5b23"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-wand",
+      "bodySha256": "d8a9f67252193273ecbf4459bd3aa3e1656a4ff6088c08f860f5eb3c83195101"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-resurrection",
+      "bodySha256": "05fd87fa29ebee0f6c0261acab6f15bb4901db98820c5ce009ef67b05d3e1879"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-levitate",
+      "bodySha256": "58e9d3fc15a3fed134807f0ca691106f1928b43182a0e5f7d70cf37ea3edb34a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-self-buffs",
+      "bodySha256": "d875e4a5ca54a8773d1dac62232ccfdc16c789825dd6aa16d6622dce9e8c8bc3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-lesser-heal-or-smite",
+      "bodySha256": "0fd0a1c34cc2ffa189c6067ea0cf2e3581085661203cffe89ad6ea6975ba21fb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-shield",
+      "bodySha256": "be7b36c1ac49034e01aedce665b06e554646c4bf0050611fba932894757b48b0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-shield-modifiers",
+      "bodySha256": "b18fe5f60a60a62330d8e41cff15f6d5de00b53fca19ca420196c07ad012c2d8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-shield-downrank",
+      "bodySha256": "f94e70af2d8d1ce5d1d69762600773efc73de924b03520c6a3f965f99916d9fb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-penance",
+      "bodySha256": "0d2f01139567133d297d3e426eb6cb0943c01a9bd17dddbf0b4878049c1db5b4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-inner-focus-heal",
+      "bodySha256": "8e5a8ba8c94d0cbf21e5ec4fe0cc992210b16654ffaffbcf53e8ab2fe80d6207"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-power-infusion",
+      "bodySha256": "7a2e1e913fc24926469c5da829a09832683d2c403b8044e9295d673645fcd28b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-mana-burn",
+      "bodySha256": "7aa75d1f1322433e783ca2cb4fa87aab2e4c5b54b71515e0323d07542c4f59e3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-contingency-plan",
+      "bodySha256": "248d43e173c8ea11452bd720b80e5cc930f0208bdb2dd18f2525861be7073120"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-divine-grace",
+      "bodySha256": "932edac5a67b4fcc2b19d96ab262fe782e9af0a8996bfa034fa97c81cf2bfd96"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-divine-spirit",
+      "bodySha256": "b5011c67a5e62c8384c3357eee0a5e231c35073a0da3734e96e097930c8b9ad7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-prayer-of-spirit",
+      "bodySha256": "f2a761155d018abe8bd61de85f363bcb19e34b94c4d67f24770176e1729fa21f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#discipline-prayer-of-fortitude",
+      "bodySha256": "c53615e2f5c6cdb383cc2bd52a7b0f9a2897218ed616b499385e85fce98ed4e4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-flash-heal",
+      "bodySha256": "da619c77a9071cf5ae6e8af3ba6610e1377499cb82d7c5a1f99bdeb36a4f59f0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-holy-fire",
+      "bodySha256": "804e2ca8bd6f98cc7d2f9391cdb98ccd3710ff1d08a1c77b00114596268e8c81"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-greater-heal",
+      "bodySha256": "06aeba75a0eeaa7c6239faf7bedf32b6c91acf87fc06d53d82688b5903e3abe0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-renew",
+      "bodySha256": "b078601f84190c1cd8a7293cdda6fbb84b37d12e6e050ed656faabdef0e24d1e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-prayer-of-healing",
+      "bodySha256": "43212c88284c15ce3a5f5135ad6ade0795155bf46993f406a7c616692f32e32b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-prayer-of-mending",
+      "bodySha256": "f51b97ce43bb05023a135b5392e11beb9875a3b2893f073038bd125667b5b8f9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-disease-cleanse",
+      "bodySha256": "e817084ad98ed1f5bea3120385237929a4e7ed4d8094d63c5459dea704a53d67"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-pull-wand",
+      "bodySha256": "f355c8cc8f1e6ce6802fde064b46e915ec40643b05a0cf0c7568eb4cd4638945"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-litany-alternate",
+      "bodySha256": "2824b02fb359c341787aa061e3ddfd125bfd44d614b1dd93b82cb90a0c5dda5c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#holy-smite-target-of-target",
+      "bodySha256": "fe8d758885cfe049d70413375fd81c87d106fd12de42ad119b56b3b0a59b1d37"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-pain",
+      "bodySha256": "dcbf70837ec555fc0b062e5c2943af929dcd4b870aee52a87452742c936a6a49"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-death",
+      "bodySha256": "8ccec58119101c44a25ab8967f66e71648a2c2b35ad592c06cdd80046ca93908"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-shadowform",
+      "bodySha256": "1866bdcbc2cb2cb003d2702791070b7e4f6df2b800046ff170f153f4b8afe9ec"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-heal-from-shadowform",
+      "bodySha256": "4f938faadf2bfa1319a07e759ae6f807955395a7514d076332df8a61519808bb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-mind-flay",
+      "bodySha256": "da0095edf241b87affa7822d9d70d3caea9b73c909c21710cf59a2b7a752f32e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-mind-blast-flay",
+      "bodySha256": "1b12ec2aff43d2bdeac072f485d2fe8d8f38766317aff99338132b203d7cc66d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-devouring-plague",
+      "bodySha256": "76b58cd279a0626e85fb53c0634447337d573d4219b13990f58826a1643de0ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-vampiric-embrace",
+      "bodySha256": "83fa10c762c7e02d25b72899078d9af92a58484d6c557620989999a967a137f3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-starshards",
+      "bodySha256": "683ef86e1130e17e7efb140109d7e644892c9ed0c7fc0ff511c70e00fad3f470"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#shadow-pain-wand",
+      "bodySha256": "edae495c2952e67b6c2175b13e316782ecbcbe9c265e6954596520cf696f8885"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-scream-fade",
+      "bodySha256": "5a3a6bac4da2f6b9b5a2567a5affb15c3b98ee4889d461fc1e6662a7f8da84d2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-control",
+      "bodySha256": "42c65c9eeabf5c76071431223083d211728e266b5e961b4e45f5f7a955483443"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-dispel-keys",
+      "bodySha256": "6c4248e925cef858c29f7efe46d20d31e7650091ec72eb6d03908c0a3f52edd1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-trinket-shield",
+      "bodySha256": "5d1fd8322264bc045ccb77de4325df5dabbe714618daff023786a08709f5410d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-shield-party",
+      "bodySha256": "d07e7312a0682faa31b2066acccdfb8e9d259eb2d3e40fbb5f47d9f927f48789"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-emergency-heal",
+      "bodySha256": "128481b6a5f00d9d8533f7648485f78bb846f1e766f98a94d98ade22e5f304ca"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-dot-button",
+      "bodySha256": "6c33a99b80a631eca5f954673604b04d4ec475438c2a66335481912ca3c5e4a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-nearest-enemy-pain",
+      "bodySha256": "2ee5e095d054238fc4ea455870f779d5edb51e94c70fbc90fe20993a55953219"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-pain-rank-1",
+      "bodySha256": "0271abb85eda203a85c2c4d737c202790920fe70ee04a4dcc6d72d148bcaaaf9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-shadow-protection",
+      "bodySha256": "53697287deac5ff64f847412c3615fcdd3a90d11bbd916841cd429bf8a66d246"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-hex-of-weakness",
+      "bodySha256": "0c3fb007cf26593681ed7ba510b1ffc3c187ee1b622b25e546a090486771a2f9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-chastise",
+      "bodySha256": "a11107dc92fdf4aca43142e4529d89f20586b61bd9c2de39315332cc6135baf6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-confounding-flash",
+      "bodySha256": "fdf8afdc89da86c0a5077547e878ca156dac567c95c7237fa19933edfafc7d96"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-desperate-prayer",
+      "bodySha256": "76123a0b1c473aa3fd57c68ee2170e6cd1b83b6a80628d8fe3e6081e8f6f705a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-feedback",
+      "bodySha256": "2720e4042410e8ebc3f639d6d769ece2b6fd1d2ccf32f8afff3c830cc07e34ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-elunes-grace",
+      "bodySha256": "fa75663abb31742fd02b1fbc91c9cb8b97318a298f2faab9f74a063b49c2c21f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-inner-focus-flash-heal",
+      "bodySha256": "18822eb2308a84c6feb42abb974ae427f07f24a5206c47bd8efdca41a1d299da"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-shield-then-heal",
+      "bodySha256": "b2de14a6db5fadf0f829096f3e67add7f2faa453928f58cca719e1a1e78a1696"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-inner-focus-penance",
+      "bodySha256": "7cc05812ce657d9480d4efb08b1e6198dc25491965cb004cd0e83e554d4bc5d9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-penance-enemy-target",
+      "bodySha256": "13c27d155014d9094b58196b2b28909311bf068b0fc5e848e1519a82e1f8ba28"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-power-infusion-party",
+      "bodySha256": "86559d978213be8a6c3fbf38772d4b5313375a902f02cdab510b41562669a22a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-inner-focus-mana-burn",
+      "bodySha256": "177bb67d8e49a1947572d9939a97771af08ae840680177d1180bbb000cda1345"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-inner-focus-mind-blast",
+      "bodySha256": "697d9dd29449ee1a00505fbe0328e20c461fcf17f9add8a834d95a145ed4afe4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-holy-nova-sweep",
+      "bodySha256": "1fa784031e842735a6ef2cb178746158a7fdfe6bcd5b8bd2a7b3b9eb83417b5f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-holy-fire-nova",
+      "bodySha256": "c1e974a5946f5c760b2908ed8413aef99f73cf2c111481a3def318ae6ef479aa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-flash-heal-enemy-target",
+      "bodySha256": "18c9e1027a3201d38fb5f89a7e09319f388aa07409ad425703eb17336378e300"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-flash-heal-party",
+      "bodySha256": "6d717ae6576ef169869120f1f88d2f16531b3116f1872108c871e50de1adc098"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-litany-renew-flash",
+      "bodySha256": "a2eb5bd98c809affdb4a7c458c4c9c1efdf95378ad8b18542b4c3085f6d654aa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-mending-enemy-target",
+      "bodySha256": "fe0b97cb6af903e72db9cc473b59bc01641ebf6703b8d467e158ace3f3eb903e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-silence",
+      "bodySha256": "6d84c4b140e68cb2fbe4487df32c6391ad7c902c45785bbfed6ffe04b4cb8ecc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-mind-flay-slow",
+      "bodySha256": "17fcf6f32caf618d821346faaa1513aaf81455fb1f7ec07893fb838fba400da9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-mind-flay-rank-1",
+      "bodySha256": "b6501c5c3bc2195518ebb16dea4bea1ab17a536e1f32b72d247b35b3a08828b5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-assist-flay",
+      "bodySha256": "871e4d896b31713aa8c4a5df15b8a443b7ae60a75f06c40fd903f3d77c59ea33"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-flay-silence",
+      "bodySha256": "8b10dd4bfddbb40f20c96ad789ebb592b673daceb86869ef9ed2e5b9587a672b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-flay-death",
+      "bodySha256": "ec36c04bd0c44a0d6f5de72631fc72701209b048e4933a9b3503f0419b76b2f7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-shadowform-flay",
+      "bodySha256": "3e3c8df21777b0de7d9b0c9d6b9e89c54f9b0e07b3ce5616427dcb59c9c5c10a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-form-blast-or-heal",
+      "bodySha256": "582f8e547bb0cb5a96d3783bbabbfa6be6ee6e40291363b9497652965e784d3c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/priest/#pvp-silence-focus",
+      "bodySha256": "474e090fb51934c9f7a530f38af42cc512411bfc8ed3159d28258bf243cb7354"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-kick",
+      "bodySha256": "f792360de014961339d61d2b20171a6df2e470839854c79465155b014cd0d979"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-sap",
+      "bodySha256": "61e147de3b2acb319b0aa59c8d7209e8b4e0c34af4979cb2ae7b69e43b46b254"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-sap-focus",
+      "bodySha256": "0da85d59a7c89ea6802a30464a7227ce967fd025dc94adff1343209d0e4a9fa1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-stealth",
+      "bodySha256": "9921e5db95a843ca3732cc4d98fa49d47470cb3f17132d07d497f000868b2e2c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-pick-pocket",
+      "bodySha256": "8499a5ccf608c0fda2352514f67e92e85994e814e8c95602435ab1d5afc3c0f1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-stealth-opener",
+      "bodySha256": "d5d750bfda1c62049b91817341cca0fe9fedd135a381d208d8e85c04538ef8c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-evasion-sprint",
+      "bodySha256": "f28cab9da513ab43b795b277b02f3227ed7bea5ff90578b90cb7c807743bca9a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-both-trinkets",
+      "bodySha256": "3ec32a690531c5cdcbddb9285f4253af6a507175e24f133f3d8a601588e0fcc1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-poison",
+      "bodySha256": "0585632be057989240a9f8ee4c768ffb41225091d041714dde1da551ff64f339"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-sharpening-stones",
+      "bodySha256": "d1db3b2177f82b8d4fcad6e60cbdedca1e03ffe7b8809f6e8efe418de9aa81c5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-vanish",
+      "bodySha256": "993bd301f7c1c48cb5d605d540ce5d1d57e8789b253b3c79db85ce4a41db2e72"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-shank",
+      "bodySha256": "91fbac26b20d6718107959b1012c54d0eb2b461e0ccde5c140ca81161c766dc9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#class-wide-distract-cursor",
+      "bodySha256": "c0cdb89a88fed940f23fa33bd0e2f1f070ba9d63b00bbb70851a18869dc601b4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-rupture",
+      "bodySha256": "cf7c3b85216f438a8280d01e2e17f1d3dd2e904cfe78d235bb009c2abe04e87b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-mutilate",
+      "bodySha256": "b04e26f87d3597ba59772f3323a0af91de1bb9429a7f90c63b1714db3b41ec7e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-finisher-key",
+      "bodySha256": "760431396091ad9998b2bfcc1ebfd75cf516118755aa1d7bb6763c85a9229b0e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-shank-venom",
+      "bodySha256": "f2c1c5df3442aa91fb7dc8cf64c83db5c7f56b6f960b1c35ebd86962b71d14d0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-cold-blood-finisher",
+      "bodySha256": "9453178d9fde3b46fe4fb58bc7fde77e25cfe5d60fdc3f8c9c817ab6ca96eced"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-dagger-builder",
+      "bodySha256": "26a6329e235ff9d9ad16b867344a0b76ac4a00bcd6ca28b9b5db517c1e935793"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-sinister-or-backstab",
+      "bodySha256": "b89f55e3ddd8a8e5e76a71198e0ea8d618631edb158bad43c773f4efd36974bd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-bleed-key",
+      "bodySha256": "c81df278ab04638ace4ab07cea01aa03a48e27e7ec5479eeadd2f2999315fdcb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-three-mutilates",
+      "bodySha256": "68835210614abf44880943f8e50a9779f6343c368ede6971dbd5c9465c71cd1e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#assassination-mutilate-slice",
+      "bodySha256": "cce41b58b9f4e4a7f53f53d8f3ff46a7bf9137752e29c416a7ece1c300c7b824"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-riposte",
+      "bodySha256": "4b654d54881eaccf667824710f78f7e0d9384f5892752735c140ff23881df70e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-blade-flurry",
+      "bodySha256": "9276aa87b49bc08a8fc98a565ddaca08d3e289888cd84857653c32cdf29773b4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-evasion-flurry",
+      "bodySha256": "67c693b19b9487ed6acfee4a9c997eaa117d862caaecbb567b334201172d0b85"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-adrenaline-burst",
+      "bodySha256": "36760a92d1d11102a4f05e4e0098306bd549eb61f3434108f7d21bbdacb35a5e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-core-key",
+      "bodySha256": "5f12c0997cb73c1863974c9142e4b9492020c20cbf342e483b0b2107c7592851"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-garrote-then-strike",
+      "bodySha256": "a45b74d9d207cadc2340402430f48ad2285b8440c0fbbe9c70b60116593ae8dc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-backstab-else-strike",
+      "bodySha256": "bd5c0824c24f96b6e5a363989bf2fae085633bb492e47032401a34ea28c34818"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-slice-open",
+      "bodySha256": "b41ddd82fb94624ebd6fe6eeb99ca654d8deed435c67e6be39bf7df37f64cf38"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-quick-kill",
+      "bodySha256": "982aacfef59f64efab745d76c2f9e054ac7e0e4176f2c5d4713725fdf42345ce"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-frenzy-slice",
+      "bodySha256": "c50ae00dbf9ed155150baae0b8bf948838e218173bf6fe69d43a5b1f2fbe78a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#combat-sinister-weapon-swap",
+      "bodySha256": "42aedc73a9de7c6269fa3f7cf99544f5a53e76895e53765b51293068106df501"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-hemorrhage",
+      "bodySha256": "443cedbd6bbb558df8545c0cf08f96ab609d68d41020fe53d33423db362ceb06"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-cheap-shot",
+      "bodySha256": "7003d199af729129648ed3a7ea8e7374ffdb522872d09975fc0aabe1e1da10ed"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-ghostly-ambush",
+      "bodySha256": "b147c12c1fcdd2a0cefe11567029a52f6845905d725d555247145e3fadb6f739"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-premeditation-chain",
+      "bodySha256": "13dde62c9ef56cdec5914f611850f8e97640413c1eae2427902eba5b9dbe520a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-sap-nearest",
+      "bodySha256": "6c34498e7b4575f4ec26faca3a11e918525b7b8b1dbc061dd3083404e0c5caee"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-ghostly-backstab",
+      "bodySha256": "e5048b8c274be41c40655de63d08bca5cd6707d56a12e8542cce7edd3787e387"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-hemorrhage-key",
+      "bodySha256": "bc32023dfff48d3d336b12c9c1388c37fe2495425a833d521871cd51d260d352"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-preparation-reset",
+      "bodySha256": "06786edfea1ebe9263c685a067aa292dc976aca1bba7798b5372dc1db2b8454f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-pick-pocket-sap",
+      "bodySha256": "71b3d16b99dc24eac20a8b0a30a59926ff2c8f0effcf07725f298033798e64a0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#subtlety-dagger-openers",
+      "bodySha256": "5098c4cbf19ef9ac9df5a438f6c9bcfb007e99227a4454f83d2a20c98531fa72"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-interrupt-keys",
+      "bodySha256": "92a6c6e2088ed5f156fcb924ed57355c88ff8d4a5cbe45e7047050d5f9757245"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-kick-then-gouge",
+      "bodySha256": "a4e503a52062e1209b661f07daadac255e83a433b411158c0b7e9d662b713d82"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-stun",
+      "bodySha256": "7fed63ac99e159cb0bb02d7e10aedae5d520bbf351d1cb684ba3eaa828bab91f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-blind-sap",
+      "bodySha256": "f8a6c48bd6ae64b7c421d7b1e54db20e884c82245cc5b4fefd0969b2677dc87a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-vanish-sprint",
+      "bodySha256": "0d95fb1034da9d645504ad0baceb6777ee612aeff6836c7c5c491fa7e94b7440"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-sneak-sprint",
+      "bodySha256": "b06935aad86cb1f1892b5bc8283045f7a5c7b95f9261f1f40233a1c5f942a909"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-racial-break",
+      "bodySha256": "0000718a6c0e4e093119400c5c1d967980b884b60b3e59f16346b83adf88f2b6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-free-action-sprint",
+      "bodySha256": "657e93092b696b3290fd51c7d20eb0fcc282134d69de59dad781dc641f03bafa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-throw",
+      "bodySha256": "b8799825d3166d75fc3de6d3965c6024ed50498099b8d1e4a4e6b80b866491e9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-pvp-poisons",
+      "bodySha256": "9d0eca80f0653a2834cb9763ea6215548a61cd4e5bcb0f404d598e617bf4054f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-kidney-blind",
+      "bodySha256": "7fae6536909125173f34d67666fe47f1d8af160196ce36783ab7d06c4e5a5a43"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-blind-bandage",
+      "bodySha256": "dd4074eff2640cef60fd946b75d93833b91c308980362a3152fa46bb40fe869a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-vanish-sap",
+      "bodySha256": "0b5c7b5484f05ba02277d2b8f0ce08ed38a9156eda997d08fcccd84e85f04927"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-gouge-vanish",
+      "bodySha256": "b910840ac6a19c45de96a843073f3c98f8acae71edc83836b44b2d0bf25bfd2d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-kick-focus",
+      "bodySha256": "01046c2aab769a5c08de4d4008915310476d1ba7b1ede7e1d6c06417685075ce"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-blind-focus",
+      "bodySha256": "7313fc7420e7958cd4ce35743047981aee990279166c547e9f15d66aefb00f1b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-burst",
+      "bodySha256": "a57a9c0508932035e5698491d1d6ccbcaf23d834c5f603502a4878aa2410db9e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-cold-blood-opener",
+      "bodySha256": "b42fc49e386f6ebb02d4e4c5a9a1f7c7709bedda122163f0b673e213bcea8bf7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-cheap-shot-mutilate",
+      "bodySha256": "f14f9f40bcfac34bf3b0fecefc29d4ae28379b6a38f13f8b17102b9cd77a1216"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-mutilate-kidney",
+      "bodySha256": "400ad7d10aa062d37d540cd260125ccd9408a17e64e50cbbe61f521879143df7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-cold-blood-kidney",
+      "bodySha256": "abcf2467cb5f7dfa500dfedf31e747a8c63ae36a0bcf47dcb967a957a6a1d64d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-kidney-burst",
+      "bodySha256": "582f000daec33771e9c044da4ec8bec2a94e60016d8c6f42fd0001dc040c4234"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-cheap-gouge-kidney",
+      "bodySha256": "d72790599862e60222eaadae6a74933a0b0266a7ad9c8d4f9426f46c6bb31144"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-finisher-control",
+      "bodySha256": "7fbffe787eb570177d68a25941eb90e285b49ddb384ae891e4fe1275b074f94d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-riposte-finisher",
+      "bodySha256": "a3dda4bc8b196f89d3acaebe12731d27e7556a15b72e0158787b6f423a7cc89e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-riposte-mouseover",
+      "bodySha256": "009c2d05946ffcc3ff2787b699c96c8dd572658c2e99346c3b36a755b16355aa"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-sprint-kick",
+      "bodySha256": "0ec9228608a5b3ea5d6f4be04d6ca2a0ae15001b56138dba19fc0fd8b3d74b38"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-kick-kidney",
+      "bodySha256": "c1b68d34b3d5a58db8495dd784e3b3dba55f8ca01b47704dbb0c7f46ae30f798"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-gouge-backstab",
+      "bodySha256": "2a66dc576b087be1de9933d620808d0546de2a49d0a6572a277dd168faa8d813"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-gouge-sprint",
+      "bodySha256": "609eeab09da6088b1baf960b02888cba5916185a02d52b204658b16b2a84059d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-adrenaline-no-flurry",
+      "bodySha256": "426f046022f1ab0aaa1806df043a3f4d8aebea1bc7d7fb2da7364fc12d0c90d8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-premeditation-garrote",
+      "bodySha256": "bbadec16848c623fd695016267ca7ba08b8cfaaebc14b694aa9602b51b411474"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-vanish-premeditation",
+      "bodySha256": "d6f75547ef9b63f0164e7f89697b234627817a97674c70227891da7c81161de8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-sap-then-open",
+      "bodySha256": "aedf2a56b94d02904c7158399d644a6d5088310fa1b133d8ccd1d6efef29e5c0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-ghostly-evasion",
+      "bodySha256": "6b9a6e9779796dfa3d5aa4d35e8e81d99c76fb95038b82407ef91ce9ece9f519"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-ghostly-hemorrhage",
+      "bodySha256": "554012933b51c5a2d407b7a6a79b03a4f6c8778ecc1fc973f4f46a1a34a03f24"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-backstab-hemorrhage",
+      "bodySha256": "83cd101fc06e0a74d8f751eedcde6b6b0b45b29a87feb289e48a33f142c44651"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/rogue/#pvp-preparation-blind",
+      "bodySha256": "91e5c6b93e76e51ebb6ec67d558d26df0db7dc047e42138e27e8528163977016"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-earth-shock",
+      "bodySha256": "c7d40703cca0da76719a5c61eb50d9aa9d1013b54427cfb4d6b5b1cf69129f35"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-totem-set",
+      "bodySha256": "5e79e41b0e66d9f91bb84e6b1d5b149ff05f9b1172e3d946ead64915f33a60c1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-totem-sets",
+      "bodySha256": "317f5eecd021611d477b9b462f8f0aa5ee02d8507fb2b6d3027e23613300ba38"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-shield-swap",
+      "bodySha256": "554984537d828999d4df2cb2a9effc74829f4bc4736008aefaebfdb9968b53ac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-ghost-wolf",
+      "bodySha256": "732a21a1069560d1d56711396d95f18eec7db6f9b129f18c3a23d4b61bf685bd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-purge-mouseover",
+      "bodySha256": "38aec146d2fffc9c5e9038c0c4a2453de016122cd3be2e7f2889f85530a09acb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-shock-picker",
+      "bodySha256": "ac147a9fb113e4ad7e39829527ab285c8991425be564f7c3221cc9654a569fa7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-cure-poison-disease",
+      "bodySha256": "f5aa575e1beeecfd123cb97702d0b1eeb352e49c660cdb6b5aeeb7371ce59ebe"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-reincarnation",
+      "bodySha256": "a0061ce54a90afaa1d09e5f46885e4d51798b339412ab31cbf56bd14ec567262"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-self-heal",
+      "bodySha256": "c523e3791732b763ad204c2cd90dc7897ee1f1e1192cff3aca360de7853e1ba6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-water-utility",
+      "bodySha256": "060a734f246a2c9e3823fd7099b612e3f13b6abd36e23b4be379e72926254e07"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-air-totems",
+      "bodySha256": "cc75f11080786593d620c6e4364eb5c91621082f55211f56b3e8050b3581cba8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-resistance-totems",
+      "bodySha256": "3a9e69d34a8fb138cd93e7d91b0627802da79f39bfd6776ae39b7a3624f305de"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#class-wide-astral-recall",
+      "bodySha256": "fddf0d0f6784a4b6df0842eb5a15b7e0cf903d27a55247f5abfa61c007fcfb6a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-lightning",
+      "bodySha256": "5f8fd2069a43c1b8721860dc433e8398def8c974cbf2e90f9a86147978977030"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-flame-shock",
+      "bodySha256": "73620f4a57215fb6fe92f324937804437b564ace283e021fb738f0d2b0838a58"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-lightning-mastery",
+      "bodySha256": "4c4f45a3040c2f6861cb1f7ea7d11f7820a5c5cfb6cb24dd02f83d0f782178d5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-fire-nova-totems",
+      "bodySha256": "02c8f514506a60f6fd6fad7a38408d8b473b1e7aed63c3c3014c57ed32f46d7d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-pull-sequence",
+      "bodySha256": "422d64c769c186abfa24382b3b729e1f871f4fe276623869af272ba3065a661a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-stoneclaw-earthbind",
+      "bodySha256": "ad2beec65ce39685837cb47f8e587356343c4a8f1ca597bfe5599531d653d75e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-elemental-cooldowns",
+      "bodySha256": "fd01126c894b0e772c1c841c928a91a3e712521d7ae6ae4df4fa718d90e393a4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#elemental-assist-bolt",
+      "bodySha256": "c41850a2a12f54e40ff35f4a51f3974fcc1e94e923b9857ff5e3613298aa308e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-weapon-imbue",
+      "bodySha256": "d346c555b007c80c1af8bfceaf625f9bdb9fd47237c4b6918b51f35aa555b561"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-stormstrike",
+      "bodySha256": "ac51cbef7c989e9c0e7ded89761473e810a6825440a062b241e9c6f269045b49"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-stormstrike-earth-shock",
+      "bodySha256": "2239329c327f797be7a78b0f37ddc1064b79fea2ab119ab6b6f3de9d0e21cb30"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-stormstrike-spender",
+      "bodySha256": "0c7720ab832f5869f1851627ff5efd7cd4cdabd1d77dbaf44a81ee935de56ad0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-maelstrom-bolt",
+      "bodySha256": "b24c28199259cf914175333767f8a535aecd327599f6914ca0868c7c02ceb5c3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-rage-burst",
+      "bodySha256": "4fc2ca2817a502a8a882117e8d8abbf1b9d2a0ae2a2011d111d7fcc883e641bb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-shock-cycle",
+      "bodySha256": "751b7610f9ca4b17fddfd116bab1297beaf2cec81d5f7056a9098b8696f47397"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-melee-totems",
+      "bodySha256": "56577db6def5d4dcab6dfed19c6a29413702d11946baa2f49d8136122628168d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-defensive-totems",
+      "bodySha256": "9b07cfbb369cb2486a7b9a5b31bc1168e0dba330e8c023dcd727f8ffe264789a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#enhancement-leveling-shock-attack",
+      "bodySha256": "bb581f63197bd91a860cd2b6cefe953a8ec71d452f7587f694212f248eb6fb01"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-healing-wave",
+      "bodySha256": "2755bb52ce41bb573efac9e2adc15a94fe5c4361f62bc59f38bbc893daefe70e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-riptide",
+      "bodySha256": "5fcb7f8d660078a587dd6ce441b767c347e4ae85dffacbbcd2d77cb8edacad28"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-lesser-healing-wave",
+      "bodySha256": "84de137b0d4dfcdaa3cff5368d2b25e0ef44c10bab95289eb672aa8c446e39a6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-chain-heal",
+      "bodySha256": "dff57ec79dee69c38ebe936b735d8437b54b3d6f53b3f8ee21c9a0ba1a3cfc2e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-riptide-chain-heal",
+      "bodySha256": "19b62f3f9d3fa2013d0029e81ae15c34e410d01b14b7471564f576e9bd1fbc7b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-healing-wave-downrank",
+      "bodySha256": "35df35990dfe74dfc93a0614c1f89c9b3a5913a434b1d6ad70a82720f18ebfa5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-nature-swiftness-heal",
+      "bodySha256": "46620ebe030656e50d71159e7acdd8f1f376d0e9f334a131fe4b94af75509def"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-water-totems",
+      "bodySha256": "69ebef139f1d1145b38c2bfedf59223345e5585562826b77bf4d1b605c83614f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-utility-totems",
+      "bodySha256": "078ddbe2e58428f82f4a42072aa68d37f0291005c743fd5590b99b8539fc36e3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-heal-or-bolt",
+      "bodySha256": "ae1f31fbe41e488ecd93c64d5c484e51b75e840277d49d3939b9fa3db0f07317"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#restoration-ancestral-spirit",
+      "bodySha256": "ccde3a8ee6c9eaf8d2d6bf100af73b078c90ba7957dd8d368003723d8f4f0e3d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-interrupt-earth-shock",
+      "bodySha256": "e331b3a219aa022787e0c0ade531bb7d0c8238534a3c4a4b28b40b64165fcb2f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-slow-frost-shock",
+      "bodySha256": "d0bff538c1de3bf17fbcb1fe3059a1afa586c52e6a5ecbdd595969f60fb20ffc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-totem-control",
+      "bodySha256": "a598f1cf7f27edc79def1cba90acce9f7cc60a2d93681b9912ec71a4d14f91c2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-dispel-key",
+      "bodySha256": "591611f2e7113fccd695f7b69ecf877ad16818c34d8d671c5edc935d72ba246d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-heal-fast",
+      "bodySha256": "cd9ee760709e31aef992b883cda0055c1cf02b29331cbb3b1fa0476ac9c31fc4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-wolf-shock",
+      "bodySha256": "687de56826ddd91be03ebc8558ccb950e7ac52854032bd65a925744624168fa8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-trinket-racial",
+      "bodySha256": "71d9c230aba47a201316288c4268923997886f61472471fb56edde0ebe1c508c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-nuke-picker",
+      "bodySha256": "b5e627babe3e2d3fbd6691b04f366eb10110ebb7e6689afb8c91bb8e69aeec9a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-flame-shock-spread",
+      "bodySha256": "1fb4cb618572e57bc6b147f33f156c1d97c699d6f6d1ebeee390db32084f0596"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-grounding-tremor-now",
+      "bodySha256": "ab0cdc275f5b7b5fdc50a2bbadef133e58e1580161ffd7a4e606e9d04b14fdf2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-flame-shock-rank-1",
+      "bodySha256": "190a68f641695fbdadcf736018e21f6fc50bdd42e7decdafa3a9b8169eecbe3d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-earth-shock-focus",
+      "bodySha256": "56c55d0b764847a4bd5f10c303e3de0e900a9af4de939e9561d3a2d572d82bd7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-purge-focus",
+      "bodySha256": "b5cca9e0d88c9582384f8ab8f26a395f69e15427a4732bdacaea7cecf74ca61b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-bolt-flame-shock",
+      "bodySha256": "784a61aab03fa4ecb83a16b9be6a5eee750059448c88dd58fef9fe34277ddb2b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-elemental-mastery-burst",
+      "bodySha256": "cce33b948ce077023c3e41cdf58e10cb0d9b273985cb561e89d2e0c0338aee28"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-mastery-chain-lightning",
+      "bodySha256": "38fcb886d4e6a1730cddd1fcb6674bce6e6591aafc61398106c9939e148e1c6b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-bolt-fake-cast",
+      "bodySha256": "67245840f2054c10ec49a49933478723e590b8905b218d8040631e88b07ba8d2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-earthbind-root",
+      "bodySha256": "a27cb60de6e994dca4cf08aa0061b95e5269f5a2cf5d45c7bb82d310e759a207"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-projection-fire-nova",
+      "bodySha256": "4f84144d54c6e47cdbd3f5694d825c2ff89262c70d27917666582bc46f3c0f43"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-melee-keys",
+      "bodySha256": "fb03f68c70d636c0facafa181bc940d5e87fb39113972db521c2731a622bd031"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-wolf-stormstrike",
+      "bodySha256": "bf14b8d3a52190cbb569c2a19e22e84ba72e8a800b47e97d09e1bca935ae0809"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-stormstrike-cooldowns",
+      "bodySha256": "0c9ef48028c8819adcbacb64690d1dd48d1a5daf0f63e3ccd475620b41ba78f8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-stormstrike-mouseover",
+      "bodySha256": "8b3de65267f85f483fd44890a1a7d2e2152554400bbf84b086aba7f599a73d6c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-weapon-swap",
+      "bodySha256": "1f8218bd5126ed72301f82d40a5bf8ae1a7fcfd79edcd4013675ed0b027d284d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-swap-imbue",
+      "bodySha256": "9ae53aa58f6b4798fdbb3ba427be90a21230ea66a9592c535217d7c5ef68e43f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-stick-earthbind",
+      "bodySha256": "51906be2b76b379fade55ca8217a224e7690549981f0bc156cbcc789dba6dc75"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-swift-nuke",
+      "bodySha256": "8088eaff9fc2a607cf4aac80ee95584db05c73eef2f1979115ab3d179fda23e7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-riptide-chain-heal",
+      "bodySha256": "53ccba64e983dbb46a5aac97b019345a305de3091761474bf1f1078bac400df4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-riptide-now",
+      "bodySha256": "d377ab79a2e8af5b2529c77de71edde7a9bba33d762ed33a7cab010e904b79ca"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-swift-heal-party",
+      "bodySha256": "633c02a901da63d865c201d6e0bcc0bd62b7229d373f9dba800e3299014138f3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-lesser-heal-party",
+      "bodySha256": "0c6f549fece5a1cbc7d2b7ccde15784fff8c540f75bf1feee6979959c6e02da9"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-heal-their-target",
+      "bodySha256": "c0f7e5c87527b3c68777c0b681fce0f70b7a2d42b803f344bea2c66cd47a9140"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-friend-target-shock",
+      "bodySha256": "3c6f772d20ae9db82d76fd2cc7120c07e91346cbc8a364473a1b7fd213597678"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/shaman/#pvp-mana-tide-potion",
+      "bodySha256": "b969cda653cd39767d597174c1f614b22b56e25bf306bc11b7d08821d8c2bcb2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-fear",
+      "bodySha256": "892ea9ddf9919574f29ee3ee5d2d75273346108120a23db9b4a06722035abe7e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-pet-back",
+      "bodySha256": "9a22f1d3bab73844aec1c110212d3864837139eee483616157ab43a15ff63f0f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-summon-demon",
+      "bodySha256": "0af6e171c55aebcb1afe1d6ee1d2a11341e6d73d9e290ad7e0073286c3256863"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-curse-choice",
+      "bodySha256": "2f0016a55605e02c7871a0d3f574bc48022c457ef0f1d0374269c060364e6ff5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-leveling-dots",
+      "bodySha256": "2e2b3c81d81a0332d87b6bec9324802f65d9bc4e06ae344f859058fdbe96b554"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-wand",
+      "bodySha256": "734b2636d98c126cc72583fc4d355d2929725984a91a2fc146c1cbb91da6a5a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-healthstone",
+      "bodySha256": "fc482715e87aeaeb794577c7555990d4e195b6ad3e6438d5508a3519bcfb45a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-soulstone",
+      "bodySha256": "37ef867a2ce59f319291ed8937671b3744e6644af99ea43912d790196756b85e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-stones",
+      "bodySha256": "2db6162d51ecc834a25b4b9674fba4de14560d3dd6111b71fd017cb816ba2600"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-ritual-summoning",
+      "bodySha256": "b2104895ba7bcf8113eab89886d6938060f78636b3152c4c600812298e7520a3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-armor-or-ward",
+      "bodySha256": "477bab610a1b347a6205c8cd9b4f9d5f38ff953e495ead886818d9b261bab074"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#class-wide-rain-of-fire-cursor",
+      "bodySha256": "1fdf1c4ee780ccf3afba8633c6578375c84f68f0bafb9d2ba193d4d7206d6281"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-bane-agony",
+      "bodySha256": "cb55d259b73ae6bdca2c3dc112f4ba9d9087f577e1749ef34717229ade54f6ba"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-bane-of-doom",
+      "bodySha256": "7effbb35d200df370965e434e99f1d62b86286b8b2b8d74816428a2621d7b669"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-corruption",
+      "bodySha256": "273b2d8c046050a98f4047129897c44a7ba2ae204c27ebf3793a54ef57581756"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-siphon-life",
+      "bodySha256": "fd3c34b535989c1e617a019a8c7ff73ea041a879ab46511e9c520e014db1db75"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-dot-opener",
+      "bodySha256": "61f68ec7b90cfced8cc325d369d74f2629892439e02c1c495283d37e5bd7d27f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-amplify-bane",
+      "bodySha256": "89f33940fe5aa34f8f813665ded84794cfc68ee543eda2592817219fb170204a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-channel-swap",
+      "bodySha256": "8669a55300fddef6791749227e1bff33b0f58624c2aa73427b2b48dd844b6e67"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-drain-soul-mouseover",
+      "bodySha256": "7d667d457ad725e949179ee06a932f1faac9c62b5508d1ad56f50eeeb682510a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#affliction-pull-dots",
+      "bodySha256": "4771bcdc2fabad742298b88f94130dcd30da9fb01d502b1876a16555216a6211"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-health-funnel",
+      "bodySha256": "378aefb771abb36a4ec46d6370b2054862a7f6420d2ec375c49b71fb2146c1b1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-subjugate-demon",
+      "bodySha256": "74283d2a45073cc31e51e2397d9001b0512800640fc9d1665c2b1761ebaa5c20"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-fel-domination-summon",
+      "bodySha256": "622a515bcfcca6a677f1f52fae6d43848b0d5d2e5425e222b58835d1fc01eb39"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-sacrifice-resummon",
+      "bodySha256": "6e4bdb5088baac44058c0bde0bda0aea139ae25379b3ac712bdf45350c755533"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-sayaad-summon",
+      "bodySha256": "816b7802fec1ed73e13daebfe30a448d5676ad04cc78a7964e8efe890b7b2f3c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-banish",
+      "bodySha256": "85cb585a802592b3f9e6d27669204825f455635b519843834457e74312c2732d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-banish-focus",
+      "bodySha256": "e9e1a295959cb936b85818fe75de50940ec27d0d2c41a2ebaffc20277bb88891"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-summon-or-recall",
+      "bodySha256": "4abd2e8520492538de38961611356e671286cdf495b2369713681e65e0a80bfd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-breath-and-sight",
+      "bodySha256": "014212bbaccab07d3d8b33bcdf20bf7d73d43767f7cea48fa4c00ae68d8f1331"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-torment",
+      "bodySha256": "f67c4dc582f8847920b4d760070584efacf6777dcd77b86946719b0a5d2af8b1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-inferno-cursor",
+      "bodySha256": "5bcdd76e05e3708b8ecd1de9aad8be1bc24db5658ec1d0aa587e73c249b39478"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#demonology-consume-shadows",
+      "bodySha256": "a17035e37cd6c3bb30238a141d57778328eb43eb53b964f24058ab8477f8f867"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-shadow-bolt",
+      "bodySha256": "6765ec11628d35e97fafb926b4a26fc49be6e75681d1f89532fc358989c7860a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-immolate",
+      "bodySha256": "2b4f46d89d4dc2f603b3d5a4ccf84b56ca49c18edfbf2a147bd9624b69398ca5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-conflagrate",
+      "bodySha256": "aab34924a407dd5de24e865aab884f307eee3d837c29f46730724d0542c54ad4"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-incinerate-loop",
+      "bodySha256": "6adb46879b9988fe718a5ddfe3b252a2a4be74103f335f016324b195a89626d2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-shadowburn",
+      "bodySha256": "1c9d298786b9abc50bed9274918860d05fda25a3a534ff2eee304c096c93df5a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-hellfire-toggle",
+      "bodySha256": "c08dbfb1957c1a757c6b4ee16d86dbee4d72fd713c7bf80238d9bb37904c47ff"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-bane-of-havoc",
+      "bodySha256": "9acf2b1987067164a4a090c3d815e4a6ccb69dc0ce31dfdbb827a822ae80e277"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-nuke-chooser",
+      "bodySha256": "896dea2f6c0a8733ea1cbf8d59ddb8b5b7560cdab95a8eed08372f3f4735e9f2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#destruction-shadow-bolt-imp",
+      "bodySha256": "dae6dcf2a2de57c4f971b841e12f32a3184cb2497df95fe9c68afc7a8b9f9815"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-fear-stop",
+      "bodySha256": "ef15e737cb500893eb9666bc293c86d452b95aaef9cbe8c7e755724c8e9c5af7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-coil-howl",
+      "bodySha256": "21ab18d723dd5603bcc57f31824ec3975f9a000f21859758d36c3725549b953c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-curse-swap",
+      "bodySha256": "f0be60e1eefde7e784aa115ec34c837ced30dfbf4e83328684b7a60c258b9a56"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-drain-swap",
+      "bodySha256": "56054914a99c58cf278b629e8d3957297cea8dba93cf9824a41e56ca35ee80af"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-pet-command",
+      "bodySha256": "32a61cf30f7c4a0d0501406b63697d583625ae6b7a0bfeee4af5bfcfb2220a91"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-shadow-ward",
+      "bodySha256": "b6ba22e54d743fde1db87afa486384c31af366830001e0fbff5bf59ae10fe1b2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-assist-strike",
+      "bodySha256": "655a57bbc3fbbbffaf7ee7eb51304e41463dcc0c12113307a1f3c23457654d44"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-swap-cc",
+      "bodySha256": "f9d1ca05e06f83990691ebd8a45927bb3ca7e2c42d9566073de283badcd8d2f7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-racial-break",
+      "bodySha256": "fd9aa78bc10d8cc1faad2d086b4fe46cce3f223a1e519944597dc41985f0fcb7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-spell-lock",
+      "bodySha256": "a76dda88569a75dc3fda1ae261f99ea9c98636e99d9a7bc97f4cb2502ed8bdd0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-devour-magic",
+      "bodySha256": "e4f0e0d7527b601200221d31da9e15641beb9b6747a9686cf75b70770855fe70"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-devour-party",
+      "bodySha256": "b6c13f6d47b36c11efc8e60285f6e61115345471381ce681f404ff8953b65a96"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-seduction",
+      "bodySha256": "1bb1dc0cdb1d686c353c9f06ac2b8f9bcd0bbb0fdb38c5dc6b8c90986ea80717"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-seduce-fear",
+      "bodySha256": "ad8659abf0f66abf3b0da9a06d907762c41d7674ec86eeec736b8d9632e4e0ac"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-pet-ability",
+      "bodySha256": "48576daf5afd7630f66d9f224555d8dbb26f72971c91ad92081770b7e774db93"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-rain-of-fire-flush",
+      "bodySha256": "2d54dff86db424b2137a9b2c5f35482f20be225693e095903020397b851d2052"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-fear-focus",
+      "bodySha256": "a541376039d7140b9492c2e81984aa0bb0537786bc2eccf4d1789d31368dafd8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-spell-lock-focus",
+      "bodySha256": "3edeb096b99b6b766121ff3191c0b62b8f25d90a85040149e2a520a6ad947189"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-dot-spread",
+      "bodySha256": "b74e66d2cdc3198bd413bd28f90c191cd7a2e32511cafc2fb7c25baed7ecfb06"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-kite-dots",
+      "bodySha256": "707003a6f52e2c219955645ff9d8928a0252ceb0022da88cfada9f7da68a4d3a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-amplify-exhaustion",
+      "bodySha256": "3bceae73a6cde6816e52ee18fe6863633723f1268869fa715dac5d435c60ad10"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-amplify-weakness",
+      "bodySha256": "dd344b8f97327bad5abe01ad035b5840e6118ee2aedcb685558c36391cff21cf"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-nightfall-bolt",
+      "bodySha256": "81f8c97affe58e62a5f81b9c112b88e65ea5fd0f0b62dd1e112136c8e2c54f97"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-corruption-rank-1",
+      "bodySha256": "e6587a647d4a583061e99b736084f68cf30f94a151ce78f1c6db0f1a0aba1c9a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-wrack-mouseover",
+      "bodySha256": "9a872e1feac9b4e4ecf384fab28c15e67e7b8b6750ef85d39fc8c5074a0b6c48"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-soul-link-summon",
+      "bodySha256": "b3268d543edfd3f86b0ccbc280e160caadfc365d121f5db0990b612c72055606"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-felhunter-lock",
+      "bodySha256": "24bdd86259609117892e790b7ee10fe0513fd41f8001dbfdba4c78d401de5a3d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-voidwalker-panic",
+      "bodySha256": "77f4d6dc6ecb963a4ffa9d002edc2b3725531390754cc7e8d4dd0dd392d7ce88"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-pact-swap",
+      "bodySha256": "60898d742235511d36d9b313472e478987035f9c1a362d2e903ea287b9720e98"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-funnel-or-sacrifice",
+      "bodySha256": "e377e0c9099d284024f7510b8e1d8d89e0421f89bd37662542a61b71bd365987"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-demonic-brand",
+      "bodySha256": "616daf892ff3ddc246f47ed028cdfde4eee9fdf37500aad26080d8cb0cb67594"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-decimation-soul-fire",
+      "bodySha256": "737c8b0377f9f40fc9afe8697726babf7b2fa439108a08d65b68aa8db8e26259"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-burst-trinkets",
+      "bodySha256": "d0e286ea0d87519af7b6688567a5dd584d0878d1f3298efddf58a4de490c553e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-fire-burst",
+      "bodySha256": "6bfe6330e0ec5d1bcfdcdb8f2bff42ba01016b792fa64ff743af14e8e84cbb6a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-shadowburn-stop",
+      "bodySha256": "bf1944bbe99574bbad1444e3a69822d09a23f5f24be75586c76187d319462656"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-conflag-daze",
+      "bodySha256": "98aa2f1d38177d76b75745f1b9accd249b525ec305c285dbaa52063aa915257b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-searing-pain",
+      "bodySha256": "5369b12a391cf8b7129667815850ed4b8ac50a6c46f803ee758d7496b69a966e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-bane-picker",
+      "bodySha256": "d3c8ade7932b417660cf5c5b072618080791bde56e891989cc2765734d6bec69"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warlock/#pvp-soul-fire-opener",
+      "bodySha256": "f9c35e599091547d54cadc457a39bf71fff9d134a052874ba73eadec94491f80"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-charge",
+      "bodySha256": "a5e2dbf229a04656c93f4efad831c4279eac1b5ba5afd190858301cf8dbad71b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-charge-or-intercept",
+      "bodySha256": "617f476cad2275ce5eca84d6e05868caa6cae959d8040517d13e8f8c6978254a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-victory-rush",
+      "bodySha256": "df331923f878e77696d73d92900dab2d28a04ecc660d2d7b0bea577d26a92ebb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-berserker-rage",
+      "bodySha256": "1f50bb493d627c3d0c281e53475f11b64706f81200e7aacaff1b84755620073c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-execute",
+      "bodySha256": "fe39ff21a4d145434c306620ea84bf12048e4966580e4091a5838b4e6dc05268"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-heroic-strike-cleave",
+      "bodySha256": "1bf733b5f1b86e8ea030cce14558e571ca37dc77bf32bfa75054fed7ee5db1c3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-trinkets",
+      "bodySha256": "3ec32a690531c5cdcbddb9285f4253af6a507175e24f133f3d8a601588e0fcc1"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-bloodrage-rage-potion",
+      "bodySha256": "bb18690a186d38c6ce923ec1b58e289047c10fc61e0692f9c784573f8a9f0d4e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-shout-picker",
+      "bodySha256": "eb708d2506f1de5c6e4993e09b96a856f3eaf8d14050f9a7dbe3d59c12e2b69a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-set-focus",
+      "bodySha256": "a9001ce09f256cfebe044dcba3896b1f91a7dafd81820476fd95da388a25eddb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-slam-execute",
+      "bodySha256": "1bdecdbd99be8487c061112c7519e70407b9bca530af96a9132b78b1c2e2108b"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#class-wide-gear-sets",
+      "bodySha256": "26fcb1b8fae9d48df140c56bb21b4d385a67e9197378815144a1d3a2f0bb192f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-overpower",
+      "bodySha256": "0f555c65a099fa9a6c37e8a5e85c09fdacbd56661f2ac874c3bc1a3c2ba4cba8"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-spearing-strike",
+      "bodySha256": "98dbb0e916562a711adbe6341d81b3ba114fe38670415b9862eefc0ea136535f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-arms-priority",
+      "bodySha256": "e85824394cfc74502c546a9c7c79181b5e62c1949fbd0134f12d49cfda2e21f5"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-mortal-strike-hamstring",
+      "bodySha256": "6eae16d9c8bc89240c045366971f20af2300d54e0681c1d2b34fce4da439b438"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-rend",
+      "bodySha256": "ab6687caf070f7cf6cfab43f8c05a6075e3b6353e1e4637dae9002ff416f193c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-sweeping-strikes",
+      "bodySha256": "fac6ce1a4fef11848c72592135ea3a153dd30a33b89ac03e900fdb0ea5f4b851"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-charge-hamstring",
+      "bodySha256": "a2af20a343eec4b10c505a9ad00f90609e27432d04833d1855dadaadaec51734"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-retaliation",
+      "bodySha256": "c0096e39f0af7090ab7eb6b0938cfb231f261f5bf8d25f5e160fc63039489ca0"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#arms-two-hander-swap",
+      "bodySha256": "ef7cd91b733fc68505995583913b1a847d239c3297d3c7b210214a52236573bc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-bloodthirst",
+      "bodySha256": "7384a75f2b53e144e7c655eb16792f883ed535de6bb5d1092ff65b3acc47356a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-whirlwind",
+      "bodySha256": "9b4e679feeaf95d86be35b26132183adb27b9956c8c0089ad5821daf1d3c2260"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-fury-priority",
+      "bodySha256": "e657958450247ef94ae9e6d84d99627aa414b66a2603ec87b25b7c490cfa838c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-whirlwind-cleave",
+      "bodySha256": "06f2d319a8e8fa1f6bc4170ab0bcc13c3549a39a557e92c5aba4128b6d762e01"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-cooldowns",
+      "bodySha256": "65e6010a561b6aa854a1ac9d40a783e23a05ac6d8b84bc0767aa8a75ef345d2f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-recklessness",
+      "bodySha256": "29786a3cdf319fda3e87df0720757fbe9fb888fab96f8f3c4124be33e9f48346"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-rage-start",
+      "bodySha256": "fadb2aa0ce4ce1777a19ac1b5cf3de49e9fba9764fcc09079eb32530d19c7475"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#fury-pummel-mouseover",
+      "bodySha256": "8d178424c0aafe7667f10564fcdb9093a52908e196ad5d201b6d0dc670c54fdd"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-taunt",
+      "bodySha256": "08b7f485c61f38ccb9f80f038bcbb29c1acc53b2ed551a8041124c62acb8d711"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-taunt-challenging-shout",
+      "bodySha256": "af51bc2ef6ac47c2f6ce4bf07c56c0c8ce0077919a24d638c2007b59743c2cd2"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-shield-bash",
+      "bodySha256": "f4a3fadecddbf8463fb13db9d040f76d94c13edea4f6cd46fa56b8a1f42ac793"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-sunder-armor",
+      "bodySha256": "3e4e16400702bfbfe3f730bce62b150d17eab60bf260dddd3262446f6286a986"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-revenge-shield-block",
+      "bodySha256": "e1562bfa0d748951ff05df1d7d16891726716d11cda4173d6db7cb661333d891"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-threat-priority",
+      "bodySha256": "19aeb5b1c8d6c1241ec604aa808ae1725a34b810851a71ddd55a7f2320eb5131"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-thunder-clap",
+      "bodySha256": "85aa36b8475c3ef0f499eb94ff8e535ab8b948ba9b70fa0257138ab43cc32f86"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-last-stand-shield-wall",
+      "bodySha256": "f3037dbee03c05fe65d45307b7ec11bfb9ed24bd9125190447b7440104bfabab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-vanguard-charge",
+      "bodySha256": "48b057cb8e284e2a36df617831df91bc134b1801ebd8a7ecee8033ed204e2d51"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-shield-swap",
+      "bodySha256": "706887a431ca6259f83f82d087a096952484d5191f45a817abbbf20070b18d3a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-mocking-blow",
+      "bodySha256": "39b7b1677e3d078afea6ff941586ab132626d5705c354a3beb6099f2f78d6e61"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#protection-mark-skull",
+      "bodySha256": "f4e239d53389fd24415b4afe3b1222847b48f2142cd5df0512fa230940730367"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-interrupt",
+      "bodySha256": "601e15516840b00911de5a559b1f00d91a9b6a8fbb224a74934f28d225ef25ab"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intercept",
+      "bodySha256": "2a800400573463838207283d6e807a98ae7bff95e9f45c97653e08a0d0b6ee65"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intercept-hamstring",
+      "bodySha256": "800a4535d3f3c8ff71a9637e42b15cca2663849aaef1d7d432f7348f8f91b970"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-hamstring-howl",
+      "bodySha256": "41cd3c0cf61ee97566c716efbab2a4d413f65ba39470486cae5b95f193499a4a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intimidating-shout",
+      "bodySha256": "7ca8c29950513800cfab3cf314aaabdd4a2e16f316bd46176282bdb7efc1b22a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-fear-bandage",
+      "bodySha256": "5711258dc40b880375bce5c9b7e1a0aac34890c22916f9a4372b18f6aca6ab97"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-disarm",
+      "bodySha256": "77353700b8b244dc55970cd6eaff8d6cd3f3fa16bf62c6ba820b5e8830420630"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-target-swap",
+      "bodySha256": "81adfb22c3ced7565e60dbd03cc6096ac30d9a0381812f039086b5259483a06e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-drop-protection",
+      "bodySha256": "eee0b192ee95602c2fb46818f01e76c820b7049e7bb759c54149900e8cff426c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-break-fear",
+      "bodySha256": "c238186a0fc0e372fecd1578ad7e7d5f6ce30bcf5a1740f5eb3d28582f934282"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-break-stun",
+      "bodySha256": "bc18e6b288a43a947600905b2f1518656b780a1584258b65c178ef024561806f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-free-action-potion",
+      "bodySha256": "ee698cc42e62e28403543f0619fb1f144c878ea09f02625fef5fc24db4f44526"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-one-key-stances",
+      "bodySha256": "3d10575c34095c2ee40ace57f4bd14f23c7baf8ff476a4957ee510a8d9d411b6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-cooldown-by-stance",
+      "bodySha256": "95c88546923f100f8f45dab0cb1341b45a3f9bb981a0367db207491482886c96"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-shield-wall-swap",
+      "bodySha256": "890642504146ff4799678e177b8f577ca24473b6b23b5f647b0ab8c431e612dc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-pummel-focus",
+      "bodySha256": "260f69d1e3f64d8c615ef42f54c40ee08d4aa58198ffbd8cc02da3beb005505c"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intercept-focus",
+      "bodySha256": "87bcba26952b01585359f92651c69913daa180a6107bee742260413a7ea187e6"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-mortal-strike-mouseover",
+      "bodySha256": "bda61938546df070b78192423bcf8c651fd3acffc4e77a22c3ed604c25c58f5f"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-mortal-strike-two-hander",
+      "bodySha256": "8e4ec1ef5a70ce42557c1adc1e0a39b269948ace1befc52f6d893e9b97973c09"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-sweeping-mortal-strike",
+      "bodySha256": "f362a30ffede668cf74ad904551507813d54c28d5de00796d6d1ca478b30edeb"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-overpower-mouseover",
+      "bodySha256": "4f91aea31d402f88bf888f33a09629a5ae5a40634ab54353b0085b156186697e"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-spearing-strike",
+      "bodySha256": "aabd2322b8265030f8aac15d9670e4a2973f8ef1c0d43c9c408a6fe2d094fc03"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-charge-spearing-strike",
+      "bodySha256": "5ed8f7e220099aca255eb99fc50f3424295c2d6438c1fc1a2d214b51dc7205e7"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-shield-bash-swap",
+      "bodySha256": "488dba47e0b9cae4132f139f481afd22e4640a959c24268504c41cb3f8bd0c3d"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-disarm-battle",
+      "bodySha256": "15dbbfeddf1375197c4b9a134dc4387ad38a4aaf986be3068a45e916f40034ad"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-berserker-rage-battle",
+      "bodySha256": "6ee20cc4cd692bfc765d9a00b013631cefc90f4dd3e1cc68d0c26a2e36d4418a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-berserker-rage-intercept",
+      "bodySha256": "21bc618b8764b867ab1c495f7601a179e8e3541a23ec718d4db018d6e3df9d57"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-death-wish-trinket",
+      "bodySha256": "b43d3e3b1d3be2788466558b783eaed133cb9a1704fc099fd7bca921482c4d63"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-bloodthirst-hamstring",
+      "bodySha256": "39d8d18a909e742313a256d3099c1c996777e3e0fe53f098542ac981f2d91060"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intercept-bloodthirst",
+      "bodySha256": "39335b4ad1f46b25a471ec293513ee9ca35219ed71d08b29610f8d91c0c31912"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-howl-or-fear",
+      "bodySha256": "60f301c6cdfeb8a064f549c8c307ed92417a8ac70f26bc5cf8e56c74f6abf037"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-off-hand-shield",
+      "bodySha256": "a3698a3e02bf41ef93aa6f69d65f7b9a888d27b59acb0fd7f395ea9a5275e68a"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-concussion-blow",
+      "bodySha256": "cf2dc78eac39cdd1353377747810fd5923bb1b5ff08634d1829a1c76e56cfc71"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-concussion-shield-slam",
+      "bodySha256": "3158973654f34dc850284f41e4f2ec7551a264188543ad52538bc2dd7a77c7f3"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-shield-slam-purge",
+      "bodySha256": "1a16400b60bfa25d33700751221b996017472da2c3730021dd2c10e426c437cc"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-vanguard-concussion",
+      "bodySha256": "fab0e8e6467c0c417b3f8badd9024ed752dbc57f6406e9de1185af1071235d60"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-hamstring-defensive",
+      "bodySha256": "652c6dbe4952bb1120580a517350911e83f43abe4aa961ed2be8f1a5cb708d62"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-intercept-defensive",
+      "bodySha256": "a835254ca8081ac6783407deea2771c020d3af2815b086861c1970c36ddc7a88"
+    },
+    {
+      "source": "https://classicwowforever.com/macros/warrior/#pvp-last-stand-potion",
+      "bodySha256": "19cd7637f6cfd2efc809edcd54492f359ace6939a297f7b3e0f19206b69cbe93"
+    }
+  ]
+}

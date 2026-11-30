@@ -20,13 +20,21 @@ end
 
 local function exampleButton(world, sample)
 	for _, object in ipairs(world.frames) do
-		if object.kind == "Button" then
+		if object.kind == "Button" and object:IsVisible() and object:GetText() == "+" then
 			for _, child in ipairs(object.parent.children) do
 				if child.kind == "FontString" and child.text == sample then return object, child end
 			end
+
 		end
 	end
 	error("Missing example control: " .. sample)
+end
+
+local function clickTab(world, label)
+	for _, object in ipairs(world:panel().children) do
+		if object.kind == "Button" and object:GetText() == label then object:Click(); return end
+	end
+	error("Missing tab: " .. label)
 end
 
 describe("macro editor companion", function()
@@ -125,7 +133,8 @@ describe("macro editor companion", function()
 		local scroll = scrollFor(panel)
 		local oldWidth = scroll.scrollChild:GetWidth()
 		scroll:Fire("OnMouseWheel", -10000)
-		assert.equals(scroll:GetVerticalScrollRange(), scroll:GetVerticalScroll())
+		assert.equals(math.min(scroll:GetVerticalScrollRange(), (scroll:GetHeight() - 32) / 2),
+			scroll:GetVerticalScroll())
 		scroll:Fire("OnMouseWheel", 10000)
 		assert.equals(0, scroll:GetVerticalScroll())
 
@@ -168,25 +177,25 @@ describe("macro editor companion", function()
 		assert.equals(bottom - 50, panel:GetBottom())
 	end)
 
-	it("pairs every standalone example with a cyan label and a labeled Add control", function()
+	it("pairs general command and condition examples with cyan labels and Add controls", function()
 		local world = Wow.new()
 		world:editor(true)
 		loadAddon(world)
 		local count = 0
 		for _, object in ipairs(world.frames) do
-			if object.kind == "Button" then
+			if object.kind == "Button" and object:IsVisible() and object:GetText() == "+" then
 				count = count + 1
 				local sample
 				for _, child in ipairs(object.parent.children) do
 					if child.kind == "FontString" then sample = child end
 				end
-				assert.matches("^[/#]", sample.text)
+				assert.matches("^[/#%[]", sample.text)
 				assert.same({ 0.35, 0.85, 1 }, sample.color)
 				assert.is_nil(sample.text:find("|c", 1, true))
 			end
 		end
-		assert.equals(18, count)
-		local button = exampleButton(world, "#showtooltip Rejuvenation")
+		assert.equals(35, count)
+		local button = exampleButton(world, "#showtooltip Spell Name")
 		button:Fire("OnEnter")
 		assert.equals("Add to current macro", world.env.GameTooltip.text)
 		button:Fire("OnLeave")
@@ -337,6 +346,7 @@ describe("macro editor companion", function()
 		local world = Wow.new()
 		world:editor(true)
 		loadAddon(world)
+		clickTab(world, "Class Specific")
 		local button, text = exampleButton(world,
 			"/cast [@mouseover,help,nodead][help,nodead][@player] Rejuvenation")
 		local height = text:GetStringHeight()
@@ -348,6 +358,7 @@ describe("macro editor companion", function()
 		assert.is_true(text:GetStringHeight() >= height)
 		assert.is_true(text:GetRight() + 8 <= button:GetLeft())
 		assert.equals(scroll.scrollChild:GetRight(), button:GetRight())
+		scroll:SetVerticalScroll(scroll:GetVerticalScrollRange() - 1)
 		scroll:Fire("OnMouseWheel", -10000)
 		assert.equals(scroll:GetVerticalScrollRange(), scroll:GetVerticalScroll())
 	end)

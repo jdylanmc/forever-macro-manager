@@ -35,6 +35,15 @@ Source pinned to installed client build **1.60.1.70959**:
 - [SecureScrollTemplates](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_SharedXML/SecureScrollTemplates.xml):
   the inherited `UIPanelScrollFrameTemplate` supplies its scrollbar and native
   scroll-range/vertical-scroll handlers. The companion retains those handlers.
+  Its `UIPanelScrollFrameCodeTemplate` also binds `OnMouseWheel` to
+  `ScrollFrameTemplate_OnMouseWheel` in the
+  [pinned Lua implementation](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_SharedXML/SecureScrollTemplates.lua).
+  That handler changes `self.ScrollBar` by its configured `scrollStep`, or half
+  its height, using the wheel direction rather than delta magnitude; the
+  scrollbar value-change handler sets the frame's vertical scroll.
+  The companion hooks a clamp after the native handler instead of replacing it.
+  The test double models that direction/step contract, not Blizzard's slider
+  event plumbing or a running client.
 - [UIParentPanelManager](https://github.com/Gethe/wow-ui-source/blob/3d8abb1da73acd38e412e24fb3f99454a6392346/Interface/AddOns/Blizzard_UIParentPanelManager/Shared/UIParentPanelManager.lua):
   normal panel placement updates points before showing the panel. The companion
   is anchored to the editor so later editor movement carries it along.
@@ -49,9 +58,15 @@ General command/conditional semantics were cross-checked against:
 - [Secure command options](https://warcraft.wiki.gg/wiki/Secure_command_options):
   first matching group/option, rather than first castable spell.
 
-The wiki includes other WoW versions. This reference deliberately omits
-retail-only conditions/spells and does not infer a Classic Era form ordering.
-Cat Form index 3 is an operator-supplied pattern, labeled character-specific.
+The wiki includes other WoW versions. The General reference does not infer a
+Classic Era form ordering. The separate
+class catalog preserves all 730 Classic WoW Forever source entries, rather than
+silently filtering or certifying them. Its Cat Form/Prowl source sample assumes
+form index 3, which remains character-specific. See the
+[offline catalog and compatibility notes](macros/README.md) for all nine class
+counts, exact-body/source coverage, duplicate retention, equipment placeholders,
+unverified popup-click samples and the inaccessible Reddit discussion.
+[CC BY 4.0 attribution](../MACRO-LIBRARY-CREDITS.md) ships with the addon.
 The addon has not been run in game; source compatibility is not gameplay proof.
 
 ## Success-only cast announcements

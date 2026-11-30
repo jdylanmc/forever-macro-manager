@@ -1,0 +1,280 @@
+local Wow = require("spec.support.wow")
+
+local CAT = "#showtooltip Prowl\n/dismount\n/cast [noform:3] Cat Form\n/cast [form:3,nostealth,nocombat] Prowl"
+
+local function loadLibrary(class)
+	local world = Wow.new()
+	world.playerClassID = class or "DRUID"
+	world:editor(true)
+	for line in io.lines("ForeverMacroManager.toc") do
+		if line:match("%.lua$") then world:load(line) end
+	end
+	return world
+end
+
+local function button(world, label, title)
+	for _, frame in ipairs(world.frames) do
+		if frame.kind == "Button" and frame:IsVisible() and frame:GetText() == label then
+			if not title then return frame end
+			for _, child in ipairs(frame.parent.children) do
+				if child.kind == "FontString" and child:GetText() == title then return frame end
+			end
+		end
+	end
+	error("Missing control: " .. label .. " / " .. (title or ""))
+end
+
+local function visibleText(world, text)
+	for _, frame in ipairs(world.frames) do
+		if frame.kind == "FontString" and frame:IsVisible() and frame:GetText() == text then return true end
+	end
+	return false
+end
+
+local function controls(world)
+	local selector, scroll
+	for _, frame in ipairs(world:panel().children) do
+		if frame.kind == "DropdownButton" then selector = frame end
+		if frame.kind == "ScrollFrame" then scroll = frame end
+	end
+	return selector, scroll
+end
+
+local function countButtons(world, label)
+	local count = 0
+	for _, frame in ipairs(world.frames) do
+		if frame.kind == "Button" and frame:IsVisible() and frame:GetText() == label then count = count + 1 end
+	end
+	return count
+end
+
+describe("tabbed macro library", function()
+	it("shows exactly three tabs and keeps class/profession cards out of General", function()
+		local world = loadLibrary()
+		local labels = {}
+		for _, frame in ipairs(world:panel().children) do
+			if frame.kind == "Button" then labels[#labels + 1] = frame:GetText() end
+		end
+		assert.same({ "General", "Class Specific", "Professions" }, labels)
+		assert.is_false(controls(world):IsVisible())
+		assert.is_true(visibleText(world, "/cast Spell Name"))
+		assert.is_false(visibleText(world, "Dismount, Cat Form and Prowl"))
+		assert.is_false(visibleText(world, "Alchemy"))
+		assert.equals(0, countButtons(world, "Add macro"))
+		button(world, "+", "[help,nodead]"):Click()
+		assert.equals("[help,nodead]", world.env.MacroFrameText:GetText())
+	end)
+
+	it("defaults to the player's class and offers every class without cross-class cards", function()
+		local world = loadLibrary("ROGUE")
+		button(world, "Class Specific"):Click()
+		local selector = controls(world)
+		assert.is_true(selector:IsVisible())
+		assert.equals(9, #selector.menu)
+		assert.is_true(selector.menu[6].selected())
+		assert.equals(83, countButtons(world, "Add macro"))
+		assert.is_false(visibleText(world, "Dismount, Cat Form and Prowl"))
+		selector.menu[1].action()
+		assert.is_true(selector.menu[1].selected())
+		assert.is_false(selector.menu[6].selected())
+		assert.equals(78, countButtons(world, "Add macro"))
+		assert.is_true(visibleText(world, "Dismount, Cat Form and Prowl"))
+		assert.is_false(visibleText(world, "/cast Spell Name"))
+		button(world, "General"):Click()
+		button(world, "Class Specific"):Click()
+		assert.is_true(selector.menu[1].selected())
+	end)
+
+	it("groups every profession and Camping with whole-macro and individual-line controls", function()
+		local world = loadLibrary()
+		button(world, "Professions"):Click()
+		assert.is_false(controls(world):IsVisible())
+		for _, title in ipairs({ "Alchemy", "Blacksmithing", "Enchanting", "Engineering",
+			"Herbalism", "Leatherworking", "Mining", "Skinning", "Tailoring", "Cooking", "First Aid", "Fishing", "Camping" }) do
+			assert.is_true(visibleText(world, title), title)
+		end
+		assert.is_false(visibleText(world, "Dismount, Cat Form and Prowl"))
+		button(world, "Add macro", "Open Alchemy"):Click()
+		assert.equals("#showtooltip Alchemy\n/cast Alchemy", world.env.MacroFrameText:GetText())
+		world.env.MacroFrameText:SetText("")
+		button(world, "+", "/cast Alchemy"):Click()
+		assert.equals("/cast Alchemy", world.env.MacroFrameText:GetText())
+	end)
+
+	it("inserts a complete Cat/Prowl macro as one exact native selection replacement", function()
+		local world = loadLibrary()
+		local edit = world.env.MacroFrameText
+		edit:SetText("one SELECT two")
+		edit:SetCursorPosition(10)
+		edit:HighlightText(4, 10)
+		button(world, "Class Specific"):Click()
+		local changes = edit.nativeTextChanges
+		button(world, "Add macro", "Dismount, Cat Form and Prowl"):Click()
+		assert.equals("one " .. CAT .. " two", edit:GetText())
+		assert.equals(4 + #CAT, edit:GetCursorPosition())
+		assert.equals(1, edit.insertCalls)
+		assert.equals(changes + 1, edit.nativeTextChanges)
+		assert.is_nil(edit.selectionStart)
+		assert.is_true(edit.focused)
+		edit:SetText("")
+		button(world, "+", "/cast [noform:3] Cat Form"):Click()
+		assert.equals("/cast [noform:3] Cat Form", edit:GetText())
+	end)
+
+	it("accepts a whole macro at the letter ceiling and refuses even selected overflow without mutation", function()
+		local world = loadLibrary()
+		local edit = world.env.MacroFrameText
+		button(world, "Class Specific"):Click()
+		local add = button(world, "Add macro", "Dismount, Cat Form and Prowl")
+		local prefix = string.rep("x", 255 - #CAT)
+		edit:SetText(prefix)
+		add:Click()
+		assert.equals(prefix .. CAT, edit:GetText())
+		edit:SetText(prefix .. "x")
+		edit:SetCursorPosition(2)
+		edit:HighlightText(2, 20)
+		local changes = edit.nativeTextChanges
+		add:Click()
+		assert.equals(prefix .. "x", edit:GetText())
+		assert.equals(2, edit:GetCursorPosition())
+		assert.equals(2, edit.selectionStart)
+		assert.equals(20, edit.selectionEnd)
+		assert.equals(changes, edit.nativeTextChanges)
+		assert.equals(1, edit.insertCalls)
+		assert.equals(1, #world.errors)
+	end)
+
+	it("applies native multibyte letter and byte limits to the entire macro", function()
+		local world = loadLibrary()
+		local edit = world.env.MacroFrameText
+		button(world, "Class Specific"):Click()
+		local add = button(world, "Add macro", "Dismount, Cat Form and Prowl")
+		local prefix = string.rep("é", 255 - #CAT)
+		edit:SetText(prefix)
+		add:Click()
+		assert.equals(prefix .. CAT, edit:GetText())
+		edit:SetText(prefix)
+		edit.maxBytes = #prefix + #CAT - 1
+		add:Click()
+		assert.equals(prefix, edit:GetText())
+		assert.equals(1, edit.insertCalls)
+		assert.equals(1, #world.errors)
+	end)
+
+	it("refuses whole macros for every unsafe editor state", function()
+		for _, state in ipairs({ "unavailable", "unselected", "disabled", "hidden", "popup", "composing", "combat" }) do
+			local world = loadLibrary()
+			local edit = world.env.MacroFrameText
+			edit:SetText("keep")
+			edit:SetCursorPosition(2)
+			edit:HighlightText(1, 3)
+			button(world, "Class Specific"):Click()
+			local add = button(world, "Add macro", "Dismount, Cat Form and Prowl")
+			if state == "unavailable" then world.env.MacroFrameText = nil
+			elseif state == "unselected" then world.env.MacroFrame.selectedIndex = nil
+			elseif state == "disabled" then edit.enabled = false
+			elseif state == "hidden" then edit:Hide()
+			elseif state == "popup" then world.env.MacroPopupFrame:Show()
+			elseif state == "composing" then edit.composing = true
+			else world.combat = true end
+			add:Click()
+			assert.equals("keep", edit:GetText(), state)
+			assert.equals(2, edit:GetCursorPosition(), state)
+			assert.equals(1, edit.selectionStart, state)
+			assert.equals(3, edit.selectionEnd, state)
+			assert.is_nil(edit.insertCalls, state)
+			assert.equals(1, #world.errors, state)
+		end
+	end)
+
+	it("resets on tab/class changes, preserves on reopen, and clamps size/range changes", function()
+		local world = loadLibrary()
+		local selector, scroll = controls(world)
+		scroll:Fire("OnMouseWheel", -10000)
+		assert.equals((scroll:GetHeight() - 32) / 2, scroll:GetVerticalScroll())
+		scroll:Fire("OnMouseWheel", 1)
+		assert.equals(0, scroll:GetVerticalScroll())
+		scroll:SetVerticalScroll(scroll:GetVerticalScrollRange() - 1)
+		scroll:Fire("OnMouseWheel", -1)
+		assert.equals(scroll:GetVerticalScrollRange(), scroll:GetVerticalScroll())
+		button(world, "Class Specific"):Click()
+		assert.equals(0, scroll:GetVerticalScroll())
+		scroll:Fire("OnMouseWheel", -10000)
+		selector.menu[2].action()
+		assert.equals(0, scroll:GetVerticalScroll())
+		scroll:Fire("OnMouseWheel", -10000)
+		local previous = scroll:GetVerticalScroll()
+		world.env.MacroFrame:Hide()
+		world.env.MacroFrame:Show()
+		assert.equals(previous, scroll:GetVerticalScroll())
+		button(world, "Professions"):Click()
+		assert.equals(0, scroll:GetVerticalScroll())
+		scroll:SetVerticalScroll(1000000)
+		world.env.UIParent:SetSize(680, 500)
+		world:event("DISPLAY_SIZE_CHANGED")
+		assert.equals(scroll:GetVerticalScrollRange(), scroll:GetVerticalScroll())
+		scroll:SetVerticalScroll(-12)
+		scroll:Fire("OnScrollRangeChanged")
+		assert.equals(0, scroll:GetVerticalScroll())
+		for script, handler in pairs(scroll.nativeScripts) do
+			assert.equals(handler, scroll.scripts[script], script)
+		end
+		assert.is_true(scroll.nativeWheelCalls > 0)
+		assert.equals(1, scroll.nativeRangeCalls)
+	end)
+
+	it("reuses the bounded row pool across repeated tab and all-class switches", function()
+		local world = loadLibrary()
+		local selector = controls(world)
+		local function visit()
+			button(world, "Class Specific"):Click()
+			for _, option in ipairs(selector.menu) do option.action() end
+			button(world, "Professions"):Click()
+			button(world, "General"):Click()
+		end
+		visit()
+		local frames = #world.frames
+		visit()
+		visit()
+		assert.equals(frames, #world.frames)
+		assert.equals(0, countButtons(world, "Add macro"))
+		button(world, "+", "/dismount"):Click()
+		assert.equals("/dismount", world.env.MacroFrameText:GetText())
+	end)
+
+	it("keeps all tab labels, the selector and scrolling content within a narrow panel", function()
+		local world = loadLibrary()
+		world.env.UIParent:SetSize(280, 500)
+		world:event("DISPLAY_SIZE_CHANGED")
+		button(world, "Class Specific"):Click()
+		local panel = world:panel()
+		local selector, scroll = controls(world)
+		local previous
+		for _, label in ipairs({ "General", "Class Specific", "Professions" }) do
+			local tab = button(world, label)
+			assert.is_true(tab:GetLeft() >= panel:GetLeft(), label)
+			assert.is_true(tab:GetRight() <= panel:GetRight(), label)
+			if previous then assert.equals(previous:GetRight(), tab:GetLeft()) end
+			previous = tab
+		end
+		assert.is_true(selector:GetRight() <= panel:GetRight())
+		assert.is_true(scroll:GetTop() < selector:GetBottom())
+		assert.is_true(scroll:GetHeight() > 0)
+		assert.is_true(panel:GetRight() <= 280)
+		assert.is_true(panel:GetBottom() >= 0)
+	end)
+
+	it("escapes imported display markup without changing whole or line insertion payloads", function()
+		local world = loadLibrary()
+		world.namespace.MACRO_LIBRARY.classMacros.DRUID = {
+			{ title = "|Htest|hLabel|h", body = "/say |cffff0000literal|r", description = "|Ticon:16|t" },
+		}
+		button(world, "Class Specific"):Click()
+		assert.is_true(visibleText(world, "||Ticon:16||t"))
+		button(world, "Add macro", "||Htest||hLabel||h"):Click()
+		assert.equals("/say |cffff0000literal|r", world.env.MacroFrameText:GetText())
+		world.env.MacroFrameText:SetText("")
+		button(world, "+", "/say ||cffff0000literal||r"):Click()
+		assert.equals("/say |cffff0000literal|r", world.env.MacroFrameText:GetText())
+	end)
+end)
