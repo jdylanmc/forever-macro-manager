@@ -142,6 +142,24 @@ describe("tabbed macro library", function()
 		assert.equals(0, #world.errors)
 	end)
 
+	it("inserts non-cancelling feral re-shifts as a full card and a selectable cast line", function()
+		local world = loadLibrary("DRUID")
+		local edit = world.env.MacroFrameText
+		local options = "[form:3] !Cat Form; [form:1] !Dire Bear Form"
+		button(world, "Class Specific"):Click()
+		button(world, "Add macro", "Deliberate feral re-shift"):Click()
+		assert.equals("#showtooltip " .. options .. "\n/cast " .. options, edit:GetText())
+		assert.equals(1, edit.insertCalls)
+		edit:SetText("a OLD b")
+		edit:HighlightText(2, 5)
+		button(world, "+", "/cast " .. options):Click()
+		assert.equals("a /cast " .. options .. " b", edit:GetText())
+		assert.equals(8 + #options, edit:GetCursorPosition())
+		assert.is_nil(edit.selectionStart)
+		assert.equals(2, edit.insertCalls)
+		assert.equals(0, #world.errors)
+	end)
+
 	for _, category in ipairs({
 		{ group = "GENERAL", tab = "General", title = "Party control notice",
 			body = "#showtooltip\n/party Holding %t for control; choose another target." },

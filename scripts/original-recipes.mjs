@@ -56,8 +56,8 @@ add('DRUID', 141, 'Keep Cat active',
   'Enter Cat Form without toggling it off on repeated presses; useful for a dedicated form key. Shifting costs and restrictions still apply.',
   cast('!Cat Form'));
 choice('DRUID', 152, 'Deliberate feral re-shift',
-  'Attempt a re-shift of your current bear or cat form to clear removable movement impairments. Verify bear 1/cat 3, your learned bear name and re-shift behavior in your client. Each press can spend shifting resources; no action outside those forms.',
-  '[form:3] Cat Form; [form:1] Dire Bear Form');
+  'Request a non-cancelling re-cast of your current bear or cat form to clear removable movement impairments. Verify bear 1/cat 3, your learned bear name, re-shift behavior and action bars in your client. Each press can spend shifting resources; no action outside those forms.',
+  '[form:3] !Cat Form; [form:1] !Dire Bear Form');
 add('DRUID', 163, 'Feral gap closer',
   'Charge a living mouseover enemy or target without leaving bear/cat. Requires the talent, bear 1/cat 3 and the correct learned Feral Charge name; the cat variant is not a bear interrupt.',
   cast('Feral Charge', '[form:1/3,@mouseover,nodead,harm][form:1/3,nodead,harm]'));

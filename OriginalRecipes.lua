@@ -105,8 +105,8 @@ ns.ORIGINAL_RECIPES = {
 		{
 			id = "druid-deliberate-feral-re-shift",
 			title = "Deliberate feral re-shift",
-			description = "Attempt a re-shift of your current bear or cat form to clear removable movement impairments. Verify bear 1/cat 3, your learned bear name and re-shift behavior in your client. Each press can spend shifting resources; no action outside those forms.",
-			body = "#showtooltip [form:3] Cat Form; [form:1] Dire Bear Form\n/cast [form:3] Cat Form; [form:1] Dire Bear Form",
+			description = "Request a non-cancelling re-cast of your current bear or cat form to clear removable movement impairments. Verify bear 1/cat 3, your learned bear name, re-shift behavior and action bars in your client. Each press can spend shifting resources; no action outside those forms.",
+			body = "#showtooltip [form:3] !Cat Form; [form:1] !Dire Bear Form\n/cast [form:3] !Cat Form; [form:1] !Dire Bear Form",
 		},
 		{
 			id = "druid-feral-gap-closer",

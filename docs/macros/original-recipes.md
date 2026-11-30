@@ -57,6 +57,11 @@ articles establish the cited Forever-specific spell names/mechanics.
 The [Method feral guide](https://www.method.gg/wow-forever/class-guides/feral-tank-druid/interface-addons-and-macros)
 also describes current-form re-shifting for roots/slows; confirm its behavior
 and resource cost on your client before relying on that card.
+The re-shift card uses `!` for a non-cancelling form cast, not a plain form
+toggle or an explicit cancel-then-cast sequence. A [player report on Blizzard's
+forums](https://us.forums.blizzard.com/en/wow/t/forever-powershifting-macro-action-bar-issue/2414314)
+describes incorrect action-bar updates after `!Cat Form` re-shifts; that report
+is a client-validation warning, not proof of compatibility or a resolved bug.
 General syntax was also cross-checked against the
 [community macro guide on Blizzard forums](https://us.forums.blizzard.com/en/wow/t/macros-essential-information/21139),
 which spans versions and is not Forever certification.
