@@ -54,6 +54,53 @@ retail-only conditions/spells and does not infer a Classic Era form ordering.
 Cat Form index 3 is an operator-supplied pattern, labeled character-specific.
 The addon has not been run in game; source compatibility is not gameplay proof.
 
+## Success-only cast announcements
+
+The announcement addition separately reviews Forever source commit
+[`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59).
+No Blizzard implementation is copied; this is source-contract evidence,
+not in-game validation or proof that restricted chat is delivered.
+
+- [Unit events](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/UnitDocumentation.lua):
+  SENT carries `unitTarget, target, castGUID, spellID`; `target` is
+  `ConditionalSecret`. SUCCEEDED carries `unitTarget, castGUID, spellID,
+  castBarID`, **not a target**. FAILED/FAILED_QUIET use that same leading
+  identity tuple; INTERRUPTED adds `interruptedBy` before `castBarID`.
+  The addon uses only the first three failure/success arguments and listens to
+  a separate frame independent of the load-on-demand macro editor.
+- These spellcast events declare `SecretWhenUnitSpellCastRestricted`. The
+  generally public player path does not guarantee every field for every spell:
+  individual spell overrides and the SENT target can still be restricted.
+  The addon checks `issecretvalue` before inspecting/comparing/converting
+  event fields or spell metadata. Secret or missing identity/target data
+  cannot establish a successful announcement; no alternative unit lookup
+  or protected-value extraction is attempted.
+- [Spell metadata](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/SpellDocumentation.lua):
+  `C_Spell.GetSpellInfo` accepts a spell identifier and may return nothing.
+  It returns a structured record; names resolve overrides. Unavailable
+  metadata is not scanned, loaded asynchronously or guessed for announcements.
+- [Chat API](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_APIDocumentationGenerated/ChatInfoDocumentation.lua):
+  `C_ChatInfo.SendChatMessage` declares `HasRestrictions` and
+  `RestrictedForMacroChatMessages`. The explicit SAY fallback is best-effort:
+  event-driven SAY outdoors can require hardware context. The addon attempts
+  at most one send inside SUCCEEDED and never queues a retry or moves it to
+  another group/channel after an error.
+- [Settings API](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_Settings_Shared/Blizzard_Settings.lua):
+  `RegisterCanvasLayoutCategory`, `RegisterAddOnCategory` and `OpenToCategory`
+  register/open the account-wide preference panel in native Blizzard Settings.
+  The canvas `OnCommit` hook also saves a template when native Settings closes;
+  leaving the category saves on hide.
+  Controls use native
+  [checkbutton](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_SharedXML/Shared/Button/CheckButtonTemplates.xml)
+  and [inputbox](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml)
+  templates, plus the same dropdown menu contract already used by the picker.
+
+The local 2-second arm and 15-second cast deadlines are addon safety limits,
+not Blizzard guarantees about cast duration. Targetless casts are skipped.
+Roster/world/settings changes invalidate pending announcements. Tests model
+secret values as uninspectable sentinels, but cannot simulate the real client's
+taint or hardware-event enforcement.
+
 ## Native icon picker extension
 
 All links below use the same reference-only **1.60.1.70959** source pin.

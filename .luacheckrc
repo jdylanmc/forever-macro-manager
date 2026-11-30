@@ -10,6 +10,13 @@ read_globals = {
 	"C_UIFileAsset", "C_SpellBook", "C_Flyout", "C_Spell", "C_Item", "C_Container",
 	"Enum", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED", "NUM_TOTAL_EQUIPPED_BAG_SLOTS",
 	"GetInventoryItemID", "IconDataProviderIconType", "hooksecurefunc",
+	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",
+	"C_ChatInfo", "Settings",
+}
+
+globals = {
+	"ForeverMacroManagerDB", "SlashCmdList", "SLASH_FOREVERMACROMANAGERANNOUNCE1",
+	"SLASH_FOREVERMACROMANAGER1",
 }
 
 files["spec/"] = {
