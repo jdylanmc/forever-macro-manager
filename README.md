@@ -9,7 +9,11 @@ Open Blizzard's standard macro editor (`/macro`). The companion has three tabs:
 - **Class Specific:** choose any of the nine classes; your character's class is
   selected initially. Browse **730 named, complete macros**, preserving every
   entry from [Classic WoW Forever](https://classicwowforever.com/macros/),
-  including source entries that share the same body.
+  including source entries that share the same body. Warrior also has a separate
+  curated **Eureka! + Heroic Strike** sample: start autoattack and attempt both
+  spells, with spoken errors silenced globally until one second after the last
+  press, then enabled. This enables speech even if it was previously disabled.
+  The sample has not been verified in gameplay.
 - **Professions:** complete samples grouped under all professions:
   Alchemy, Blacksmithing, Enchanting, Engineering, Herbalism, Leatherworking,
   Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's

@@ -1,6 +1,11 @@
 local Wow = require("spec.support.wow")
 
 local CAT = "#showtooltip Prowl\n/dismount\n/cast [noform:3] Cat Form\n/cast [form:3,nostealth,nocombat] Prowl"
+local EUREKA = [[#showtooltip Heroic Strike
+/run SetCVar("Sound_EnableErrorSpeech",0)if FMMET then FMMET:Cancel()end FMMET=C_Timer.NewTimer(1,function()SetCVar("Sound_EnableErrorSpeech",1)end)
+/startattack
+/cast Eureka!
+/cast Heroic Strike]]
 
 local function loadLibrary(class)
 	local world = Wow.new()
@@ -99,6 +104,91 @@ describe("tabbed macro library", function()
 		world.env.MacroFrameText:SetText("")
 		button(world, "+", "/cast Alchemy"):Click()
 		assert.equals("/cast Alchemy", world.env.MacroFrameText:GetText())
+	end)
+
+	it("shows the curated sample only for Warrior without replacing its imported macros", function()
+		local world = loadLibrary("WARRIOR")
+		assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
+		button(world, "Class Specific"):Click()
+		assert.is_true(visibleText(world, "Eureka! + Heroic Strike"))
+		assert.equals(81, countButtons(world, "Add macro"))
+		local selector = controls(world)
+		selector.menu[1].action()
+		assert.is_false(visibleText(world, "Eureka! + Heroic Strike"))
+		assert.equals(78, countButtons(world, "Add macro"))
+		selector.menu[9].action()
+		assert.is_true(visibleText(world, "Eureka! + Heroic Strike"))
+	end)
+
+	it("inserts the exact full Warrior sample into an empty draft or native selection", function()
+		for _, selected in ipairs({ false, true }) do
+			local world = loadLibrary("WARRIOR")
+			local edit = world.env.MacroFrameText
+			edit:SetText("")
+			if selected then
+				edit:SetText("a SELECT b")
+				edit:SetCursorPosition(8)
+				edit:HighlightText(2, 8)
+			end
+			button(world, "Class Specific"):Click()
+			local changes = edit.nativeTextChanges
+			button(world, "Add macro", "Eureka! + Heroic Strike"):Click()
+			assert.equals(selected and "a " .. EUREKA .. " b" or EUREKA, edit:GetText())
+			assert.equals((selected and 2 or 0) + #EUREKA, edit:GetCursorPosition())
+			assert.equals(1, edit.insertCalls)
+			assert.equals(changes + 1, edit.nativeTextChanges)
+			assert.is_nil(edit.selectionStart)
+			assert.is_true(edit.focused)
+			assert.equals(0, #world.errors)
+		end
+	end)
+
+	it("defers spoken-error restoration until one second after the last Warrior sample press", function()
+		local world = loadLibrary("WARRIOR")
+		button(world, "Class Specific"):Click()
+		button(world, "Add macro", "Eureka! + Heroic Strike"):Click()
+		local script = world.env.MacroFrameText:GetText():match("\n/run ([^\n]+)")
+		local now, speech, timers, changes = 0, 1, {}, {}
+		local env = {
+			SetCVar = function(name, value)
+				assert.equals("Sound_EnableErrorSpeech", name)
+				speech = value
+				changes[#changes + 1] = value
+			end,
+			C_Timer = {
+				NewTimer = function(delay, callback)
+					local timer = { due = now + delay, callback = callback }
+					function timer:Cancel() self.cancelled = true end
+					timers[#timers + 1] = timer
+					return timer
+				end,
+			},
+		}
+		local press = setfenv(assert(loadstring(script)), env)
+		local function advance(seconds)
+			now = now + seconds
+			for _, timer in ipairs(timers) do
+				if not timer.cancelled and not timer.fired and timer.due <= now then
+					timer.fired = true
+					timer.callback()
+				end
+			end
+		end
+		press()
+		assert.equals(0, speech)
+		advance(0.5)
+		press()
+		assert.is_true(timers[1].cancelled)
+		advance(0.5)
+		assert.equals(0, speech)
+		advance(0.5)
+		assert.equals(1, speech)
+		assert.same({ 0, 0, 1 }, changes)
+		press()
+		assert.equals(0, speech)
+		advance(1)
+		assert.equals(1, speech)
+		assert.same({ 0, 0, 1, 0, 1 }, changes)
 	end)
 
 	it("inserts a complete Cat/Prowl macro as one exact native selection replacement", function()

@@ -162,6 +162,7 @@ function ns.CreatePanel(editor)
 				addRow("")
 			end
 		elseif selectedTab == "Class Specific" then
+			for _, macro in ipairs(ns.CLASS_SAMPLES[selectedClass] or {}) do addMacro(macro) end
 			for _, macro in ipairs(ns.MACRO_LIBRARY.classMacros[selectedClass]) do addMacro(macro) end
 		else
 			for _, profession in ipairs(ns.MACRO_LIBRARY.professions) do

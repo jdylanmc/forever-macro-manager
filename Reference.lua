@@ -86,6 +86,20 @@ An @unit option targets only its command.]],
 	},
 }
 
+ns.CLASS_SAMPLES = {
+	WARRIOR = {
+		{
+			title = "Eureka! + Heroic Strike",
+			description = "Start autoattack and attempt Eureka! and Heroic Strike. Silence spoken errors globally until one second after the last press, then enable them.",
+			body = [[#showtooltip Heroic Strike
+/run SetCVar("Sound_EnableErrorSpeech",0)if FMMET then FMMET:Cancel()end FMMET=C_Timer.NewTimer(1,function()SetCVar("Sound_EnableErrorSpeech",1)end)
+/startattack
+/cast Eureka!
+/cast Heroic Strike]],
+		},
+	},
+}
+
 ns.PROFESSIONS = {
 	{ title = "Alchemy", macros = {
 		{ title = "Open Alchemy", body = "#showtooltip Alchemy\n/cast Alchemy" },
