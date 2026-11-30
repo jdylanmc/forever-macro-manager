@@ -4,12 +4,15 @@ A macro-editor companion for World of Warcraft: Forever.
 
 Open Blizzard's standard macro editor (`/macro`). The companion has three tabs:
 
-- **General:** individual slash commands, conditions, targeting and modifiers.
-  Each blue example has a **+** button to insert that exact line.
+- **General:** individual slash commands, conditions, targeting and modifiers,
+  followed by **14 original complete cards** for communication, focus, pets,
+  equipment and other shared actions.
 - **Class Specific:** choose any of the nine classes; your character's class is
   selected initially. Browse **730 named, complete macros**, preserving every
   entry from [Classic WoW Forever](https://classicwowforever.com/macros/),
-  including source entries that share the same body. Warrior also has a separate
+  including source entries that share the same body. **141 original class
+  cards** appear before that imported corpus, covering all nine classes.
+  Warrior also has a separate
   curated **Eureka! + Heroic Strike** sample: start autoattack and attempt both
   spells, with spoken errors silenced globally until one second after the last
   press, then enabled. This enables speech even if it was previously disabled.
@@ -19,12 +22,24 @@ Open Blizzard's standard macro editor (`/macro`). The companion has three tabs:
   Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's
   Camping system. Fishing also includes Find Fish/Bait and Tackle; Skinning
   includes Tanning.
+  **Seven additional original cards** cover fishing gear/lures, gathering
+  tracking and campfire/rest or camp-feature placement.
 
-Class and profession cards have **Add macro** for the complete body and **+**
+All complete cards have **Add macro** for the complete body and **+**
 beside each individual line. Select an existing macro, place its editor cursor
 (or select text), then click either control. Whole bodies retain their internal
 line breaks; neither control adds leading/trailing line breaks. **Add macro**
 inserts into the current draft; it does not create a new macro.
+
+The **162 original cards** independently cover every functional macro example
+in the unlicensed Eightylol/Forever-Macros inventory, plus its camping guidance;
+they are not an import of its macro text or descriptions. Each card explains
+what it does, why to use it and material limitations. See the pinned
+[per-example coverage and mechanics limits](docs/macros/original-recipes.md).
+Replace item placeholders, localize names and check form indices before use.
+Setup may require another press after the global cooldown. No original exceeds
+255 UTF-8 bytes before edits; recheck after replacing names. No automation,
+cooldown detection or live-client compatibility is promised.
 
 Changing tab or class resets the sheet's scroll position. Closing and reopening
 the editor retains the current view and scroll position. Rows are reused across
@@ -189,6 +204,7 @@ npm run test:scripts
 npm run changelog:check
 node scripts/build-icon-keywords.mjs --check --require-native
 npm run library:check
+npm run recipes:check
 luacheck .
 busted
 ```
@@ -210,6 +226,11 @@ After an intentional corpus update, run `npm run library:build` to regenerate
 Generation validates all nine class counts and source identities without
 executing any macro text. Node tests reject missing/duplicate identities,
 lost attribution, changed bodies during generation and stale generated files.
+Original cards have a separate editable source, `scripts/original-recipes.mjs`;
+`npm run recipes:build` regenerates `OriginalRecipes.lua` and its behavior-only
+coverage document. Offline tests check every inventoried example and tab mapping,
+body preservation, byte limits and unsupported commands. The native insertion
+tests exercise full/line controls and all editor guards in every original group.
 Picker tests exercise native lifecycle/provider lookup, duplicate order,
 associated names/IDs/paths, all filters, stable sorting, missing/asynchronous
 metadata, hidden selections, native confirmation/Cancel, and fixed popup bounds.

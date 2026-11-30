@@ -194,7 +194,7 @@ describe("macro editor companion", function()
 				assert.is_nil(sample.text:find("|c", 1, true))
 			end
 		end
-		assert.equals(35, count)
+		assert.equals(74, count)
 		local button = exampleButton(world, "#showtooltip Spell Name")
 		button:Fire("OnEnter")
 		assert.equals("Add to current macro", world.env.GameTooltip.text)

@@ -91,13 +91,13 @@ test('package loads standalone announcements and declares only account-wide conf
   assert.doesNotMatch(toc, /SavedVariablesPerCharacter|OptionalDeps|LoadOnDemand/i);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);
   assert.match(read('.pkgmeta'), /^package-as: ForeverMacroManager/m);
   const ignored = read('.pkgmeta').split(/^ignore:\s*$/m)[1];
-  assert.doesNotMatch(ignored, /^\s+- (?:MacroLibrary\.lua|MACRO-LIBRARY-CREDITS\.md)$/m);
+  assert.doesNotMatch(ignored, /^\s+- (?:OriginalRecipes\.lua|MacroLibrary\.lua|MACRO-LIBRARY-CREDITS\.md)$/m);
   assert.match(read('MACRO-LIBRARY-CREDITS.md'), /Creative Commons Attribution 4.0/);
   assert.equal(JSON.parse(read('package.json')).license, 'MIT AND CC-BY-4.0');
   assert.equal(JSON.parse(read('package-lock.json')).packages[''].license, 'MIT AND CC-BY-4.0');

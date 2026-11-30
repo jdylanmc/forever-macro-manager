@@ -12,6 +12,8 @@
     "changelog:check": "node scripts/build-changelog.mjs --check",
     "library:build": "node scripts/build-macro-library.mjs",
     "library:check": "node scripts/build-macro-library.mjs --check",
+    "recipes:build": "node scripts/build-original-recipes.mjs",
+    "recipes:check": "node scripts/build-original-recipes.mjs --check",
     "test": "busted",
     "test:scripts": "node --test scripts/*.test.mjs",
     "lint": "luacheck ."
