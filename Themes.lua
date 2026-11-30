@@ -109,7 +109,7 @@ local function repaint()
 			texture = lib.Back(art, current, color),
 			tint = lib.Tint(art, current, color) or { 1, 1, 1, 1 },
 			accent = readableAccent((art.wedge and lib.WedgeColor(art, current, color))
-				or lib.Accent(current, color) or lib.Rim(current, color) or { 1, 0.82, 0 }),
+				or lib.Accent(current, color) or lib.Rim(current, color) or art.rim or { 1, 0.82, 0 }),
 			font = lib.LatinClient() and lib.FontPath(art.font) or nil,
 		}
 		local accent = palette.accent

@@ -18,7 +18,7 @@ local function hubFor(world, follows)
 	function hub.Sync() hub.syncs = hub.syncs + 1 end
 	local lib = {
 		MINOR = 13,
-		THEMES = { CLASSIC = {}, TECH = { back = "test", font = "test" } },
+		THEMES = { CLASSIC = {}, TECH = { back = "test", font = "test", rim = { 1, 0.3, 0.2, 1 } } },
 	}
 	function lib.Hub() return hub end
 	function lib.Register(folder, entry)
@@ -32,8 +32,8 @@ local function hubFor(world, follows)
 	function lib.Back(_, theme, color) return theme .. color end
 	function lib.Texture(name) return "runtime\\" .. name end
 	function lib.Tint() return { 0.6, 0.5, 0.4, 1 } end
-	function lib.Accent(_, color) return color == "BLUE" and { 0.2, 0.5, 1, 1 } or { 1, 0.3, 0.2, 1 } end
-	function lib.Rim() return { 1, 1, 1, 1 } end
+	function lib.Accent(_, color) return color == "BLUE" and { 0.2, 0.5, 1, 1 } or nil end
+	function lib.Rim() return nil end
 	function lib.LatinClient() return true end
 	function lib.FontPath() return "theme-wide.ttf" end
 	world.env.LibForeverThemes = lib
@@ -75,6 +75,52 @@ local function textureShown(parent, value)
 end
 
 describe("optional Forever Themes adapter", function()
+	for _, identity in ipairs({
+		{ theme = "TECH", color = "CYAN", rim = { 0.25, 0.88, 0.94, 0.9 } },
+		{ theme = "CONSOLE", color = "MINT", rim = { 0.306, 0.929, 0.69, 1 } },
+	}) do
+		it("keeps the " .. identity.theme .. "/" .. identity.color .. " runtime identity across colour callbacks", function()
+			local world = Wow.new()
+			local editor, popup = world:editor(true)
+			local native, picker = chrome(editor), chrome(popup.BorderBox)
+			local hub = hubFor(world)
+			local lib = world.env.LibForeverThemes
+			hub.theme, hub.color = identity.theme, identity.color
+			lib.THEMES[identity.theme] = { back = "test", font = "test", rim = identity.rim }
+			function lib.Colors(theme)
+				return theme == identity.theme and { identity.color, "ALTERNATE" } or {}
+			end
+			function lib.ValidColor(theme, color)
+				return theme == identity.theme and (color == "ALTERNATE" and color or identity.color) or nil
+			end
+			-- Like Lib.Paint, default colours yield no overriding accent/rim.
+			function lib.Accent(_, color)
+				return color == "ALTERNATE" and { 1, 0.7, 0.2, 1 } or nil
+			end
+			loadAddon(world)
+			local function assertIdentity()
+				assert.same(identity.rim, { native.border:GetVertexColor() })
+				assert.same(identity.rim, { picker.border:GetVertexColor() })
+				assert.same(identity.rim, { heading(world, "Commands"):GetTextColor() })
+			end
+			assertIdentity()
+			assert.is_true(hub.entry.SetColor("ALTERNATE", identity.theme))
+			assert.same({ 1, 0.7, 0.2, 1 }, { native.border:GetVertexColor() })
+			assert.is_true(hub.entry.SetColor(identity.color, identity.theme))
+			assertIdentity()
+			assert.is_true(hub.entry.Switch("CLASSIC"))
+			for _, original in ipairs({ native, picker }) do
+				assert.equals(0.7, original.background:GetAlpha())
+				assert.same({ 0.6, 0.7, 0.8, 0.9 }, { original.border:GetVertexColor() })
+				assert.is_false(original.border:IsDesaturated())
+			end
+			assert.same({ 1, 0.82, 0 }, { heading(world, "Commands"):GetTextColor() })
+			assert.is_true(hub.entry.Switch(identity.theme))
+			assertIdentity()
+			assert.same({}, world.chat)
+		end)
+	end
+
 	it("leaves all native visuals alone without the hub, including a library-only install", function()
 		for _, libraryOnly in ipairs({ false, true }) do
 			local world = Wow.new()
