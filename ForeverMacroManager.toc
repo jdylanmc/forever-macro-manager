@@ -10,6 +10,7 @@ Settings.lua
 Announcements.lua
 Changelog.lua
 Reference.lua
+OriginalRecipes.lua
 MacroLibrary.lua
 Panel.lua
 IconKeywords.lua

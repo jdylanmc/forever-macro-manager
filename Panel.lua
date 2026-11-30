@@ -161,14 +161,17 @@ function ns.CreatePanel(editor)
 				end
 				addRow("")
 			end
+			for _, macro in ipairs(ns.ORIGINAL_RECIPES.GENERAL) do addMacro(macro) end
 		elseif selectedTab == "Class Specific" then
 			for _, macro in ipairs(ns.CLASS_SAMPLES[selectedClass] or {}) do addMacro(macro) end
+			for _, macro in ipairs(ns.ORIGINAL_RECIPES[selectedClass]) do addMacro(macro) end
 			for _, macro in ipairs(ns.MACRO_LIBRARY.classMacros[selectedClass]) do addMacro(macro) end
 		else
 			for _, profession in ipairs(ns.MACRO_LIBRARY.professions) do
 				addRow(profession.title, true)
 				addRow("")
 				for _, macro in ipairs(profession.macros) do addMacro(macro) end
+				for _, macro in ipairs(ns.ORIGINAL_RECIPES[profession.title] or {}) do addMacro(macro) end
 			end
 		end
 		for index = activeRows + 1, #rows do
