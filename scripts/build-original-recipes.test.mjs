@@ -20,6 +20,49 @@ const inventory = {
   Camping: [2099, 2113, 2113, 2113],
 };
 
+// Bounded native contract model: STOPMACRO parses conditions; ordinary FOLLOW
+// forwards its trimmed argument literally (pinned SlashCommands.lua:908–910).
+function executeFollowRecipe(body, focus) {
+  const world = { selected: 'Enemy', following: 'Previous ally', followCalls: [] };
+  const conditions = { exists: Boolean(focus), help: focus?.help ?? false, dead: focus?.dead ?? false };
+  for (const line of body.split('\n')) {
+    if (line.startsWith('#')) continue;
+    const [, command, argument = ''] = line.match(/^\/(\w+)(?:\s+(.*))?$/);
+    if (command === 'stopmacro') {
+      const groups = [...argument.matchAll(/\[([^\]]+)\]/g)];
+      const stop = groups.length === 0 || groups.some(([, group]) =>
+        group.split(',').every(condition => {
+          if (condition === '@focus') return true;
+          const negate = condition.startsWith('no');
+          const name = negate ? condition.slice(2) : condition;
+          assert.ok(Object.hasOwn(conditions, name), `Unmodeled guard: ${condition}`);
+          return negate ? !conditions[name] : conditions[name];
+        }));
+      if (stop) break;
+    } else {
+      assert.equal(command, 'follow', 'Only FOLLOW may perform an action in this recipe');
+      world.followCalls.push(argument.trim());
+      if (argument.trim() === 'focus' && focus) world.following = focus.name;
+    }
+  }
+  return world;
+}
+
+for (const [scenario, focus, expectedCalls, expectedFollowing] of [
+  ['living friendly focus', { name: 'Ally', help: true, dead: false }, ['focus'], 'Ally'],
+  ['absent focus', undefined, [], 'Previous ally'],
+  ['nonfriendly focus', { name: 'Hostile', help: false, dead: false }, [], 'Previous ally'],
+  ['dead friendly focus', { name: 'Dead ally', help: true, dead: true }, [], 'Previous ally'],
+]) {
+  test(`focus follow honors the native argument/guard contract for ${scenario}`, () => {
+    const recipe = recipes.find(entry => entry.id === 'general-follow-a-chosen-ally');
+    const world = executeFollowRecipe(recipe.body, focus);
+    assert.deepEqual(world.followCalls, expectedCalls);
+    assert.equal(world.following, expectedFollowing);
+    assert.equal(world.selected, 'Enemy');
+  });
+}
+
 test('every inventoried example reaches its intended tab with body and explanation preserved', () => {
   const lua = buildRecipes();
   for (const [group, lines] of Object.entries(inventory)) {

@@ -389,8 +389,8 @@ add('GENERAL', 2003, 'Ask the group to prepare',
   'Start a ready check before a pull. Requires leader/assistant permissions; it asks for readiness and does not start combat or answer for anyone.',
   '/readycheck');
 add('GENERAL', 2013, 'Follow a chosen ally',
-  'Follow a living friendly focus player without replacing that focus. Set one first and supervise movement: following cannot navigate obstacles or avoid hazards.',
-  '/follow [@focus,nodead,help]');
+  'Follow a living friendly player focus without changing your selected target. Set that focus first; missing, nonfriendly or dead focus stops this macro. Supervise movement: following cannot navigate obstacles or avoid hazards.',
+  '/stopmacro [@focus,noexists][@focus,nohelp][@focus,dead]', '/follow focus');
 add('GENERAL', 2023, 'Remove your attack protection',
   'Cancel your own Blessing of Protection to resume restricted attacks. This immediately sacrifices protection; it cannot remove another player\'s aura or harmful effects.',
   '/cancelaura Blessing of Protection');

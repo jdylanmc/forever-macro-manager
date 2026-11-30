@@ -79,8 +79,8 @@ ns.ORIGINAL_RECIPES = {
 		{
 			id = "general-follow-a-chosen-ally",
 			title = "Follow a chosen ally",
-			description = "Follow a living friendly focus player without replacing that focus. Set one first and supervise movement: following cannot navigate obstacles or avoid hazards.",
-			body = "#showtooltip\n/follow [@focus,nodead,help]",
+			description = "Follow a living friendly player focus without changing your selected target. Set that focus first; missing, nonfriendly or dead focus stops this macro. Supervise movement: following cannot navigate obstacles or avoid hazards.",
+			body = "#showtooltip\n/stopmacro [@focus,noexists][@focus,nohelp][@focus,dead]\n/follow focus",
 		},
 		{
 			id = "general-remove-your-attack-protection",

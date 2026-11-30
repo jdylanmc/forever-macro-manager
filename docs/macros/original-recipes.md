@@ -41,6 +41,10 @@ no addon messaging or Lua automation example is claimed.
 Primary implementation evidence:
 [native slash handlers](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua)
 delegate spell/item commands and unit selection to native secure parsing.
+The [ordinary FOLLOW handler](https://github.com/Gethe/wow-ui-source/blob/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua#L908-L910)
+instead receives a literal unit argument: the follow card uses `focus`, with
+secure `/stopmacro` conditions guarding missing, nonfriendly or dead focus.
+It does not pass bracket conditions to `/follow` or change the selected target.
 The related native pet/equipment handlers establish user-initiated operations,
 not automatic decisions. [Blizzard's camping guide](https://news.blizzard.com/en-us/article/24301516/gather-around-the-campfire-in-world-of-warcraft-forever)
 documents campfire, features, capacity, resting and cooldowns.

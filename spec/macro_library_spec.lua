@@ -123,6 +123,25 @@ describe("tabbed macro library", function()
 		assert.is_true(visibleText(world, "Build a fire or sit"))
 	end)
 
+	it("inserts the guarded literal focus-follow macro and its individual lines natively", function()
+		local world = loadLibrary()
+		local edit = world.env.MacroFrameText
+		local body = "#showtooltip\n/stopmacro [@focus,noexists][@focus,nohelp][@focus,dead]\n/follow focus"
+		button(world, "Add macro", "Follow a chosen ally"):Click()
+		assert.equals(body, edit:GetText())
+		assert.equals(1, edit.insertCalls)
+		for _, line in ipairs({ "/stopmacro [@focus,noexists][@focus,nohelp][@focus,dead]", "/follow focus" }) do
+			edit:SetText("a OLD b")
+			edit:HighlightText(2, 5)
+			button(world, "+", line):Click()
+			assert.equals("a " .. line .. " b", edit:GetText())
+			assert.equals(2 + #line, edit:GetCursorPosition())
+			assert.is_nil(edit.selectionStart)
+		end
+		assert.equals(3, edit.insertCalls)
+		assert.equals(0, #world.errors)
+	end)
+
 	for _, category in ipairs({
 		{ group = "GENERAL", tab = "General", title = "Party control notice",
 			body = "#showtooltip\n/party Holding %t for control; choose another target." },
