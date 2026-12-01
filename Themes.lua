@@ -65,7 +65,7 @@ end
 
 local function decorate(frame, start)
 	if frame ~= start and frame.ForeverMacroManagerThemeRoot then return end
-	local surface = frame == start or frame == start.NineSlice or frame == start.Inset
+	local surface = frame == start or frame == start.BorderBox or frame == start.NineSlice or frame == start.Inset
 		or (start.Inset and frame == start.Inset.NineSlice)
 	if frame.GetRegions then
 		for _, region in ipairs({ frame:GetRegions() }) do
