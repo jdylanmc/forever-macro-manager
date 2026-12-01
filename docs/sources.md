@@ -22,6 +22,30 @@ The optional dependency establishes normal load order; addon-load events also
 support a hub that appears later. Tests use an original public-contract double,
 not the installed package or a live game.
 
+### Icon-popup background placement
+
+The visibility regression was checked against the Forever native UI snapshot
+[`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59):
+
+- `Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml` defines
+  `IconSelectorPopupFrameTemplate`: `BorderBox` has frame level 50, while
+  `IconSelector` is its sibling under the popup, not its child.
+  The selected-icon preview is a descendant of `BorderBox`.
+- [Frame ordering](https://warcraft.wiki.gg/wiki/Frame_Strata) compares strata,
+  then frame level, then a frame's texture layers. A BACKGROUND texture on
+  `BorderBox` can therefore cover the lower-level grid despite its draw layer.
+  Full-window theme art and shade belong to the popup itself; `BorderBox`
+  remains chrome to decorate, not the owner of the themed background.
+- `Blizzard_SharedXML/Shared/Selector/Blizzard_SelectorUI.xml` and `.lua` give
+  selector buttons an `Icon` normal texture. No icon tint or frame-level
+  workaround is needed.
+
+The original test fixture models the native sibling hierarchy and fixed frame
+levels. It checks that theme surfaces stay below the grid through recolouring,
+reopening and Classic restoration, retaining native selection callbacks.
+This is a frame-order contract test, not a rendered-client or gameplay test.
+No native implementation is redistributed.
+
 ## Forever client evidence
 
 API evidence only; no Blizzard implementation is copied into this addon.

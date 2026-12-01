@@ -156,6 +156,12 @@ function Wow.new()
 		return texture
 	end
 	function methods:GetObjectType() return self.kind end
+	function methods:GetFrameLevel()
+		return self.frameLevel or (self.parent and self.parent:GetFrameLevel() + 1 or 0)
+	end
+	function methods:GetFrameStrata()
+		return self.frameStrata or (self.parent and self.parent:GetFrameStrata() or "MEDIUM")
+	end
 	function methods:GetChildren()
 		local children = {}
 		for _, child in ipairs(self.children) do
@@ -380,6 +386,7 @@ function Wow.new()
 		end)
 		self.env.MacroFrameText = edit
 		local popup = frame("Frame", "MacroPopupFrame", editor)
+		popup.frameStrata = "HIGH"
 		popup:SetSize(525, 495)
 		popup:SetPoint("TOPLEFT", editor, "TOPRIGHT", 0, 5)
 		popup.shown = false
@@ -413,15 +420,24 @@ function Wow.new()
 		end
 		popup.nativeProvider = provider
 		popup.BorderBox = frame("Frame", nil, popup)
+		-- Native IconSelectorPopupFrameTemplate: level-50 chrome and a lower,
+		-- sibling IconSelector. Frame levels precede texture draw layers.
+		popup.BorderBox.frameLevel = 50
+		popup.BG = popup:CreateTexture(nil, "BACKGROUND")
+		popup.BG:SetColorTexture(0, 0, 0, 0.8)
 		popup.BorderBox:SetSize(525, 495)
 		popup.BorderBox:SetPoint("TOPLEFT", popup, "TOPLEFT", 0, 0)
 		popup.BorderBox.IconTypeDropdown = frame("DropdownButton", nil, popup.BorderBox)
 		popup.BorderBox.IconSelectorEditBox = frame("EditBox", nil, popup.BorderBox)
-		popup.BorderBox.SelectedIconArea = { SelectedIconButton = {} }
+		popup.BorderBox.SelectedIconArea = frame("Frame", nil, popup.BorderBox)
+		popup.BorderBox.SelectedIconArea.SelectedIconButton = frame("Button", nil, popup.BorderBox.SelectedIconArea)
 		local selected = popup.BorderBox.SelectedIconArea.SelectedIconButton
-		function selected:SetIconTexture(texture) self.texture = texture end
-		function selected:GetIconTexture() return self.texture end
+		selected.Icon = selected:CreateTexture(nil, "ARTWORK")
+		selected.normalTexture = selected.Icon
+		function selected:SetIconTexture(texture) self.Icon:SetTexture(texture) end
+		function selected:GetIconTexture() return self.Icon:GetTexture() end
 		local selector = frame("Frame", nil, popup)
+		selector.frameStrata = "HIGH"
 		selector:SetSize(494, 361)
 		popup.IconSelector = selector
 		function selector:SetSelectionsDataProvider(getSelection, getCount)

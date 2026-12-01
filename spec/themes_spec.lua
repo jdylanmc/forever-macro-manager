@@ -75,6 +75,71 @@ local function textureShown(parent, value)
 end
 
 describe("optional Forever Themes adapter", function()
+	it("keeps popup theme surfaces below the native sibling icon grid across theme changes", function()
+		local world = Wow.new()
+		local _, popup = world:editor(true)
+		world.icons = { { 300, 100 }, { 200 } }
+		local selector, border = popup.IconSelector, popup.BorderBox
+		-- Source-backed fixture: SharedUIPanelTemplates.xml at
+		-- Gethe/wow-ui-source d9c22e32cb240afb82bb2ecefbb78ef935333f59.
+		-- Frame level outranks BACKGROUND/ARTWORK; this is not a pixel renderer.
+		local selected = border.SelectedIconArea.SelectedIconButton
+		local gridButton = world.env.CreateFrame("Button", nil, selector)
+		gridButton.Icon = gridButton:CreateTexture(nil, "ARTWORK")
+		gridButton.normalTexture = gridButton.Icon
+		gridButton.Icon:SetTexture(300)
+		local pickerChrome = chrome(border)
+		local hub = hubFor(world)
+		local nativeShow, nativeOkay = popup.scripts.OnShow, popup.OkayButton_OnClick
+		loadAddon(world)
+		popup:Show()
+		local function assertSurfacesBehindGrid()
+			local surfaces = {}
+			for _, texture in ipairs(world.frames) do
+				if texture.kind == "Texture" and texture:IsVisible()
+					and (texture:GetTexture() == "runtime\\TECH" .. hub.entry.Color("TECH")
+						or (texture.fill and texture.fill[4] == 0.72)) then
+					-- Limit to the popup, excluding the editor and companion.
+					local ancestor = texture.parent
+					while ancestor and ancestor ~= popup do ancestor = ancestor.parent end
+					if ancestor then
+						surfaces[#surfaces + 1] = texture
+						assert.equals(selector:GetFrameStrata(), texture.parent:GetFrameStrata())
+						assert.is_true(texture.parent:GetFrameLevel() < selector:GetFrameLevel(),
+							"Full-popup theme surface occludes the lower-level native icon grid")
+						assert.is_true(texture.parent:GetFrameLevel() < selected:GetFrameLevel())
+					end
+				end
+			end
+			assert.equals(2, #surfaces)
+			assert.same({ 1, 1, 1, 1 }, { gridButton.Icon:GetVertexColor() })
+			assert.is_false(gridButton.Icon:IsDesaturated())
+			assert.same({ 1, 1, 1, 1 }, { selected.Icon:GetVertexColor() })
+			assert.equals(0, popup.BG:GetAlpha())
+			assert.equals(0, pickerChrome.background:GetAlpha())
+			return surfaces
+		end
+		assertSurfacesBehindGrid()
+		hub.entry.SetColor("BLUE", "TECH")
+		assertSurfacesBehindGrid()
+		popup:Hide()
+		popup:Show()
+		local surfaces = assertSurfacesBehindGrid()
+		hub.entry.Switch("CLASSIC")
+		for _, surface in ipairs(surfaces) do assert.is_false(surface:IsShown()) end
+		assert.equals(1, popup.BG:GetAlpha())
+		assert.equals(0.7, pickerChrome.background:GetAlpha())
+		assert.is_false(textureShown(popup, "runtime\\TECHBLUE"))
+		hub.entry.Switch("TECH")
+		assertSurfacesBehindGrid()
+		assert.same({ "INTERFACE\\ICONS\\INV_MISC_QUESTIONMARK", 300, 100, 200 }, selector.selections)
+		selector:OnSelection(3)
+		popup:OkayButton_OnClick()
+		assert.equals(100, world.savedMacro.texture)
+		assert.equals(nativeShow, popup.scripts.OnShow)
+		assert.equals(nativeOkay, popup.OkayButton_OnClick)
+	end)
+
 	for _, identity in ipairs({
 		{ theme = "TECH", color = "CYAN", rim = { 0.25, 0.88, 0.94, 0.9 } },
 		{ theme = "CONSOLE", color = "MINT", rim = { 0.306, 0.929, 0.69, 1 } },
@@ -134,7 +199,8 @@ describe("optional Forever Themes adapter", function()
 			assert.equals(0.7, native.background:GetAlpha())
 			assert.same({ 0.6, 0.7, 0.8, 0.9 }, { native.border:GetVertexColor() })
 			assert.same({ "original.ttf", 15, "OUTLINE" }, { native.label:GetFont() })
-			assert.is_false(textureShown(popup.BorderBox, "runtime\\TECHRED"))
+			assert.is_false(textureShown(popup, "runtime\\TECHRED"))
+			assert.equals(1, popup.BG:GetAlpha())
 			assert.same({}, world.chat)
 		end
 	end)
@@ -157,7 +223,7 @@ describe("optional Forever Themes adapter", function()
 		assert.equals("TECH", hub.entry.Current())
 		assert.equals("RED", hub.entry.Color("TECH"))
 		assert.equals(1, hub.syncs)
-		for _, parent in ipairs({ editor, popup.BorderBox, world:panel() }) do
+		for _, parent in ipairs({ editor, popup, world:panel() }) do
 			assert.is_true(textureShown(parent, "runtime\\TECHRED"))
 		end
 		assert.same({ 1, 0.3, 0.2, 1 }, { native.border:GetVertexColor() })
@@ -266,7 +332,7 @@ describe("optional Forever Themes adapter", function()
 			assert.is_false(original.border:IsDesaturated())
 		end
 		assert.is_false(textureShown(editor, "runtime\\TECHRED"))
-		assert.is_false(textureShown(popup.BorderBox, "runtime\\TECHRED"))
+		assert.is_false(textureShown(popup, "runtime\\TECHRED"))
 		assert.equals(width, editor:GetWidth())
 		assert.equals(height, editor:GetHeight())
 		assert.equals(left, editor:GetLeft())

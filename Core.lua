@@ -18,7 +18,8 @@ local function attach()
 	MacroFrame:HookScript("OnDragStop", layout)
 	if MacroPopupFrame then
 		ns.AttachIconPicker(MacroPopupFrame)
-		ns.TrackTheme(MacroPopupFrame.BorderBox, true)
+		-- BorderBox sits above the sibling icon grid; full-window art belongs below both.
+		ns.TrackTheme(MacroPopupFrame, true)
 		MacroPopupFrame:HookScript("OnShow", layout)
 		MacroPopupFrame:HookScript("OnHide", layout)
 		MacroPopupFrame:HookScript("OnDragStop", layout)
