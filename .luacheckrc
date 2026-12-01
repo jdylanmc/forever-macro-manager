@@ -13,6 +13,9 @@ read_globals = {
 	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",
 	"C_ChatInfo", "Settings", "UnitClass",
 	"LibForeverThemes",
+	"Constants", "GetNumMacros", "GetMacroInfo", "CreateMacro", "DeleteMacro", "C_Macro",
+	"GetCursorInfo", "ClearCursor", "PickupMacro", "PickupAction", "PlaceAction", "GetActionInfo",
+	"C_GamepadUI", "C_ClickBindings", "InClickBindingMode",
 }
 
 globals = {

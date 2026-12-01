@@ -48,6 +48,76 @@ No native implementation is redistributed.
 
 ## Forever client evidence
 
+### Character-to-shared transfer
+
+Transfer integration was checked against native UI commit
+[`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59):
+
+- `Blizzard_MacroUI/Blizzard_MacroUI.lua` returns a **tab-relative** selection
+  from `GetSelectedIndex`; `GetMacroDataIndex` adds the current `macroBase`.
+  Character macros begin after `Constants.MacroConsts.MAX_ACCOUNT_MACROS`,
+  not after the number of occupied shared slots. Native saves use `EditMacro`;
+  transfers instead require the displayed text to equal the saved body and do
+  not invoke SaveMacro or infer unsaved edits from `textChanged` alone.
+- `Blizzard_MacroUI/Blizzard_MacroIconSelector.lua` uses
+  `C_Macro.GetSelectedMacroIcon` to recover the chosen icon, whereas
+  `GetMacroInfo` may return the currently resolved spell/item icon.
+  Its native create flow uses `CreateMacro(..., isCharacterMacro)` and the
+  **returned** index, not an assumed appended position.
+- `Blizzard_MacroUI/Blizzard_MacroUI.xml` fixes the text-area background at
+  top offset 289 with height 95. Transfer controls occupy offsets 388–410;
+  increasing editor height by 28 moves bottom-anchored native footer controls
+  below them without moving the editor, selector or text area. The existing
+  companion layout/theme attachment sees the new height and child buttons.
+- `Blizzard_APIDocumentationGenerated/GamepadUIDocumentation.lua` supplies
+  `C_GamepadUI.GetFirstGamepadActionStorageSlotIndex` and
+  `IsValidGamepadActionStorageSlotIndex`. The transfer scans the preceding
+  keyboard/mouse slots and contiguous valid gamepad storage rather than only
+  visible buttons or hardcoding 120 action slots.
+  `Blizzard_GamepadActionBars/ActionBindingUtil.lua` explicitly maps storage
+  slots to `GetActionInfo`, `PickupAction` and `PlaceAction`, including
+  inactive pages; reserved UI positions have no allocated action storage.
+- `Blizzard_ActionBar/Shared/ActionButton.lua` handles macro actions whose
+  subtype is `"spell"` and whose second `GetActionInfo` return is the
+  **resolved spell ID**, not a macro index. For these legacy resolved
+  spell/item payloads, inspection picks up and immediately restores the
+  macro action, reading its true index from `GetCursorInfo`.
+  `Blizzard_GamepadActionBars/ActionBarEditFrame.lua` similarly uses the
+  macro cursor's second return as the index for `PickupMacro`.
+  Inspections start with an empty cursor and restore before proceeding;
+  failed restoration keeps the held macro for manual recovery and forbids
+  source deletion. Direct macro-index payloads need no inspection.
+- `Blizzard_APIDocumentationGenerated/ClickBindingsConstantsDocumentation.lua`
+  defines `ClickBindingInfo.actionID` as a **macro index** for Macro bindings.
+  `ClickBindingsDocumentation.lua` exposes `GetProfileInfo`/`SetProfileByInfo`.
+  Move changes only references to the source, then reads back all profile
+  entries before deletion; it never changes keyboard binding assignments.
+- `Blizzard_APIDocumentationGenerated/UIMacrosDocumentation.lua` declares
+  `UPDATE_MACROS` synchronous. The fixture therefore reselects during native
+  create/delete notifications, rather than assuming UI refresh waits until
+  after transfer completion.
+
+Supplementary API contracts:
+[`CreateMacro`](https://warcraft.wiki.gg/wiki/API:CreateMacro),
+[`DeleteMacro`](https://warcraft.wiki.gg/wiki/API:DeleteMacro),
+[`PickupMacro`](https://warcraft.wiki.gg/wiki/API:PickupMacro),
+[`PlaceAction`](https://warcraft.wiki.gg/wiki/API:PlaceAction),
+[`EditMacro`](https://warcraft.wiki.gg/wiki/API:EditMacro) and
+[`GetActionInfo`](https://warcraft.wiki.gg/wiki/API:GetActionInfo).
+Macro lists are sorted by name; creation returns the new index and permits
+duplicate names. Placement swaps the previous action onto the cursor. The implementation
+creates first, verifies each replacement, clears only its own macro cursor
+payload and deletes last. On failure it retains the source and any created
+copy rather than attempt destructive rollback.
+
+Tests use original API-contract doubles, not a game client. They exercise
+shared sorting/reindexing (including deletion clearing original placements),
+chosen versus resolved icons, direct/resolved action IDs, synchronous updates,
+cursor swaps, unchanged unrelated actions/bindings, click-binding profiles,
+blocked edits, combat/storage restrictions and native API failures.
+Live protected-API behavior, theme pixels and gameplay still need in-game
+confirmation; no native implementation is redistributed.
+
 API evidence only; no Blizzard implementation is copied into this addon.
 Source pinned to installed client build **1.60.1.70959**:
 

@@ -93,7 +93,7 @@ test('package loads standalone announcements and declares only account-wide conf
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
     'Themes.lua', 'Settings.lua', 'Announcements.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
-    'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'Core.lua',
+    'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'MacroTransfer.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);
   assert.match(read('.pkgmeta'), /^package-as: ForeverMacroManager/m);
