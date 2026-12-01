@@ -19,4 +19,5 @@ IconKeywords.lua
 IconMetadata.lua
 IconCatalog.lua
 IconPicker.lua
+MacroTransfer.lua
 Core.lua

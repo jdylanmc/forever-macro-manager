@@ -43,8 +43,7 @@ Changing tab or class resets the sheet's scroll position. Closing and reopening
 the editor retains the current view and scroll position. Rows are reused across
 views rather than creating more controls on every switch.
 
-Insertion changes only the current native draft. The addon never creates,
-deletes, executes, or directly saves a macro. Blizzard's **Save** button saves
+Insertion changes only the current native draft. Blizzard's **Save** button saves
 the draft, and its normal editor also saves when closing or switching macros/tabs.
 Review your changes before those actions; insertion does not add a separate
 save/confirmation step. The macro editor stays native; announcement preferences
@@ -57,6 +56,36 @@ and byte limits apply, including multibyte text. Because the client exposes no
 selection-range getter, the space check conservatively requires room without
 subtracting selected text: shorten a near-limit draft first, even if replacing
 its selection would fit. Otherwise native selection replacement is preserved.
+
+## Copy or move a character macro to Shared
+
+Select a macro in Blizzard's character-specific tab. Two buttons appear below
+its text area; the editor has one extra row to keep native controls clear:
+
+- **Copy to Shared** creates an account-wide macro with the same name, chosen
+  icon (including the automatic question mark) and saved text. The original,
+  its action-bar placements and bindings stay unchanged.
+- **Move to Shared** creates and verifies that copy first, redirects the
+  original's action-bar placements (including inactive stance/gamepad bars) and
+  native click bindings, then deletes the character original. Action-bar key
+  bindings and unrelated actions are unchanged.
+
+Save or cancel pending text edits first, close the name/icon picker and finish
+click-binding mode. Transfers require an empty cursor, a free shared slot and
+being out of combat. Errors appear on screen; existing shared macros are never
+overwritten. Duplicate names are allowed by the client, but name-based macro
+lookups can be ambiguous: rename either macro with the native name/icon picker
+if needed.
+
+If creation, placement or binding updates fail, the original is not deleted.
+Any created shared copy is retained; already-updated placements may reference
+that identical copy. Check both lists before retrying to avoid extra copies.
+Legacy action entries that report a resolved spell/item ID are briefly picked
+up and restored to identify their macro. If native restoration fails, keep the
+held macro and put it back in its action slot before retrying; the source is
+not deleted.
+The addon uses native macro APIs, not saved-variable files, and never executes
+transferred macro text.
 
 ## Native icon picker
 

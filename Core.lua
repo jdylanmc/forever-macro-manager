@@ -12,6 +12,7 @@ local function attach()
 	if panel or not MacroFrame then
 		return
 	end
+	ns.AttachMacroTransfer(MacroFrame)
 	panel = ns.CreatePanel(MacroFrame)
 	MacroFrame:HookScript("OnShow", layout)
 	MacroFrame:HookScript("OnSizeChanged", layout)
