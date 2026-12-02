@@ -10,6 +10,7 @@
 Themes.lua
 Settings.lua
 Announcements.lua
+SmartTooltip.lua
 Changelog.lua
 Reference.lua
 OriginalRecipes.lua

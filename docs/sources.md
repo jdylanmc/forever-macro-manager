@@ -1,5 +1,61 @@
 # Source notes
 
+## Inventory-aware macro display
+
+Primary native UI/API review uses Forever snapshot
+[`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns):
+
+- `Blizzard_ActionBar/Shared/ActionButton.lua` registers native buttons with
+  `ActionBarButtonEventsFrame:RegisterFrame`. Its Lua `Update`, `UpdateCount`
+  and `SetTooltip` methods own `icon`, `Count`, native action display counts
+  and the action tooltip. Secure post-hooks reapply only opted-in visuals after
+  these native updates, including newly registered buttons. No frame-engine
+  method, click handler, action attribute, cooldown, or execution path is
+  replaced. Event refresh restores current native texture/count values rather
+  than stale snapshots from another page.
+- `Blizzard_GamepadActionBars/ActionBarButton.lua` extends the same native
+  action-button contract, including count/tooltip overrides. Discovery uses
+  the native registry, not a hardcoded list of button names or action slots.
+  Actual gamepad visuals remain an in-client check.
+- `Blizzard_APIDocumentationGenerated/ActionBarFrameDocumentation.lua` defines
+  `C_ActionBar.GetActionText`, `GetActionTexture`, and `GetActionDisplayCount`.
+  The reviewed action APIs expose no direct resolved-action-to-macro-index
+  lookup. `GetActionInfo` macro subtypes can expose resolved IDs, as described
+  in the transfer evidence below. Unique names identify these actions without
+  cursor mutation; ambiguous names deliberately retain native visuals so a
+  normal macro cannot inherit another macro's opt-in. This is a known native
+  identity boundary, not a promise of duplicate-name support.
+- `Blizzard_APIDocumentationGenerated/ItemDocumentation.lua` defines
+  `C_Item.GetItemCount(itemInfo, includeBank, includeUses, includeReagentBank,
+  includeAccountBank)`, `GetItemInfo`, `GetItemIconByID`, and async load APIs.
+  All count flags are false: carried/equipped stack counts, not bank inventory
+  or use charges. Missing metadata does not make an owned item lose priority.
+- `Blizzard_APIDocumentationGenerated/SpellDocumentation.lua` defines
+  `C_Spell.GetSpellInfo`, `GetSpellDisplayCount` and load requests.
+  Display count is a **string**, potentially secret when cooldowns are
+  restricted. Restricted results are not compared, formatted or used to
+  choose an alternative. Native display is retained.
+- `Blizzard_ChatFrameBase/Shared/MacroExecutionManager.lua` owns the native
+  macro-line execution callback; the addon never hooks or replaces it.
+  `/fmm-smart-tooltip` is only a registered inert slash command, discovered
+  from saved macro text for display.
+
+The native restricted environment also exposes `SecureCmdOptionParse`.
+Its public [API contract](https://warcraft.wiki.gg/wiki/API:SecureCmdOptionParse)
+returns the **first satisfied clause** and its target. The addon delegates each
+entire `/use` or `/cast` expression to it; it does not implement a second
+condition evaluator or scan inactive semicolon branches. Supplemental
+[`GetActionInfo`](https://warcraft.wiki.gg/wiki/API:GetActionInfo) documentation
+describes the action type/ID/subtype returns.
+
+Focused tests extend the existing original `spec.support.wow` fixture with
+action-button lifecycle, data, and native-parser-result doubles. Tests verify
+expressions passed intact, source-priority selection, empty inventory, data
+arrival, display restoration, legacy identity ambiguity and mutation-free
+combat updates. They do **not** emulate the engine's parser, secret-value
+enforcement, taint system, actual item use or rendered UI. No native source
+implementation is redistributed.
+
 ## Optional Forever Themes adapter
 
 Reviewed against installed **Forever Themes 1.3.2**, **LibForeverThemes minor 13**.

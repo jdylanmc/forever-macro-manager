@@ -16,11 +16,13 @@ read_globals = {
 	"Constants", "GetNumMacros", "GetMacroInfo", "CreateMacro", "DeleteMacro", "C_Macro",
 	"GetCursorInfo", "ClearCursor", "PickupMacro", "PickupAction", "PlaceAction", "GetActionInfo",
 	"C_GamepadUI", "C_ClickBindings", "InClickBindingMode",
+	"C_ActionBar", "ActionBarButtonEventsFrame", "SecureCmdOptionParse",
 }
 
 globals = {
 	"ForeverMacroManagerDB", "SlashCmdList", "SLASH_FOREVERMACROMANAGERANNOUNCE1",
 	"SLASH_FOREVERMACROMANAGER1",
+	"SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1",
 }
 
 files["spec/"] = {

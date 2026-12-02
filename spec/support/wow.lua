@@ -277,6 +277,8 @@ function Wow.new()
 	world.env = setmetatable({
 		CreateFrame = frame,
 		SlashCmdList = {},
+		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
+		GetNumMacros = function() return 0, 0 end,
 		GetTime = function() return world.now end,
 		issecretvalue = function(value) return world.secrets[value] == true end,
 		DEFAULT_CHAT_FRAME = {

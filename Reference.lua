@@ -89,6 +89,9 @@ ns.CUSTOM_REFERENCE = {
 		title = "Addon commands",
 		text = [[/fmmannounce Spell Name
 Arm a success-only cast announcement; put it immediately before /cast.
+/fmm-smart-tooltip
+Display the first owned /use item or /cast spell in macro order; empty bags show the first applicable item with 0.
+Native conditions choose one branch per line. Display only; macro execution is unchanged.
 /fmm settings
 Open the same announcement preferences in Blizzard Settings.]],
 	},

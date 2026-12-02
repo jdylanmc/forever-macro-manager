@@ -137,6 +137,79 @@ Typing searches the existing index, not item/spell ID spaces. Closing and
 reopening resets search, filter and sort. The picker saves no settings or metadata
 and downloads no external catalogue; the client owns its normal data cache.
 
+## Inventory-aware macro tooltips
+
+Add `/fmm-smart-tooltip` on its own line to opt a macro into inventory-aware
+**native action-bar** icons, hover tooltips and counts. It works with the macro
+editor closed. For example, this 246-byte drink macro lists conjured waters
+first, highest to lowest, then other drinks:
+
+```text
+/fmm-smart-tooltip
+/use item:8079
+/use item:8078
+/use item:8077
+/use item:3772
+/use item:2136
+/use item:2288
+/use item:5350
+/use item:19301
+/use item:13724
+/use item:18300
+/use item:8766
+/use item:1645
+/use item:1708
+/use item:1205
+/use item:1179
+```
+
+The display reads `/use` and `/cast` lines in **source order**. The first carried
+item wins; bank items do not count. If no item is carried, the first applicable
+item remains visible with **0**. Counts include **1**, and native overflow
+notation (`*`) replaces counts over the button's display limit. Item names
+must be localized; bare item IDs and `item:ID` work too. `/use 13` and `/use 14`
+refer to equipped trinkets, as in native macros.
+
+Native conditions choose **one branch per line**, before inventory fall-through
+continues to later lines. For example:
+
+```text
+/fmm-smart-tooltip
+/use [nomod] item:8079
+/use [nomod] item:1179
+/cast [mod:shift,form:3] !Prowl; [mod:shift,noform:3] Cat Form
+```
+
+Spells use their resolved icon, tooltip and native reagent/charge display
+instead of an item count. A spell is eligible without an inventory check and
+stops the display search at its place in the source; it need not be usable,
+off cooldown, or learned. `/cast` accepts localized spell names or spell IDs;
+`/use` also recognizes resolved spell names and `spell:ID`. Form indices are
+character-specific. The native parser handles conditions, targets, OR groups
+and semicolons; the addon never treats an inactive branch as an available item.
+Only `/use` and `/cast` are inspected, not sequences, random commands, `/click`
+or Lua. The marker takes no arguments.
+
+**Display only:** the marker does nothing when executed. It does not choose
+which item your macro actually uses, reorder `/use` or `/cast`, change macro
+text, save icons, or alter bindings. Native execution rules still apply. Macros
+without the marker, including their selected custom icons, remain native.
+Remove the marker and save to restore native action-bar display.
+
+Bags, item/spell data, macro edits, modifiers and forms refresh the display,
+including in combat. Uncached data uses a question mark until the client loads
+it, without retry loops. If the client restricts a value, native display is
+retained rather than querying protected actions or guessing.
+
+**Native identity limit:** some macro actions expose a resolved spell/item ID
+instead of a macro index. Those actions are matched by their **unique macro
+name**. Duplicate names cannot be distinguished safely through the reviewed
+read-only APIs; their display stays native. Give such macros distinct names
+using the native editor. Direct macro-index actions are not affected by this
+limit. Third-party action-bar replacements are not claimed supported.
+Source-contract tests pass; live-client appearance, combat taint and gameplay
+still require human verification.
+
 ## Success-only cast announcements
 
 Put `/fmmannounce <spell>` immediately before `/cast` in a macro:
