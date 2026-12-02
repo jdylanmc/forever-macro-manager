@@ -303,6 +303,67 @@ describe("managed Smart Consumables", function()
 		assert.is_truthy(world:state():find("Edited ownership block preserved", 1, true))
 	end)
 
+	for _, edit in ipairs({
+		{ "edited opening delimiter", function(body) return body:gsub("#fmm%-sc:1", "#fmm-sc:1 ") end },
+		{ "orphan closing delimiter", function(body) return body:gsub("#fmm%-sc:1\n", "") end },
+	}) do
+		it("preserves an " .. edit[1] .. " through refresh, reload and disable", function()
+			local world = setup({ "/fmm-best-food" })
+			world:carry({ 117 })
+			world:refresh()
+			local edited = edit[2](world:macro(1).body)
+			world:macro(1).body = edited
+			world:carry({ 8952 })
+			world:refresh()
+			assert.equals(edited, world:macro(1).body)
+			assert.is_truthy(world:state():find("ownership", 1, true))
+			world:setting("enabled", false)
+			assert.equals(edited, world:macro(1).body)
+			world = setup({ edited }, false, world.env.ForeverMacroManagerDB)
+			world:carry({ 8952 })
+			world:refresh()
+			world:setting("enabled", true)
+			world:setting("enabled", false)
+			assert.equals(edited, world:macro(1).body)
+			assert.equals(0, #world.edits)
+			assert.is_truthy(world:state():find("ownership", 1, true))
+		end)
+	end
+
+	for _, saved in ipairs({ "empty", "stale" }) do
+		for _, shape in ipairs({ "unknown block", "malformed opening", "orphan closing" }) do
+			it("reserves IDs in a retained " .. shape .. " with " .. saved .. " configuration", function()
+				local token = saved == "empty" and "1" or "7"
+				local retained = "/say retained\n"
+				if shape ~= "orphan closing" then
+					retained = retained .. "#fmm-sc:" .. token .. (shape == "malformed opening" and " " or "")
+						.. "\n/use [nocombat] item:117\n"
+				end
+				if shape ~= "malformed opening" then retained = retained .. "#fmm-end:" .. token end
+				local db = saved == "empty" and {} or {
+					smartConsumables = { nextToken = 6, records = { ["9"] = {} } },
+				}
+				local world = setup({ retained, "/fmm-best-water" }, false, db)
+				world:carry({ 159 })
+				world:refresh()
+				local allocated = world:macro(2).body:match("#fmm%-sc:(%d+)")
+				assert.equals(tostring(tonumber(token) + 1), allocated)
+				assert.equals(retained, world:macro(1).body)
+				world:carry({ 18300 })
+				world:refresh()
+				assert.equals("18300", world:action(2))
+				assert.equals(allocated, world:macro(2).body:match("#fmm%-sc:(%d+)"))
+				world = setup({ retained, world:macro(2).body }, false, world.env.ForeverMacroManagerDB)
+				world:carry({ 18300 })
+				world:refresh()
+				world:setting("enabled", false)
+				assert.equals(retained, world:macro(1).body)
+				assert.is_nil(world:action(2))
+				assert.equals(allocated, world:macro(2).body:match("#fmm%-sc:(%d+)"))
+			end)
+		end
+	end
+
 	it("rejects duplicated ownership tokens without touching either copied macro", function()
 		local world = setup({ "/fmm-best-food" })
 		world:carry({ 117 })

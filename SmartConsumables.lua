@@ -141,7 +141,7 @@ end
 
 -- Keep offsets into the original bytes; never reserialize the user's lines.
 local function parse(body)
-	local result = { markers = {}, tokens = {}, body = body }
+	local result = { markers = {}, tokens = {}, endings = {}, observed = {}, body = body }
 	local position = 1
 	while position <= #body do
 		local newline = body:find("\n", position, true)
@@ -155,6 +155,18 @@ local function parse(body)
 		end
 		local token = line:match("^#fmm%-sc:(%d+)$")
 		if token then result.tokens[#result.tokens + 1] = token end
+		local ending = line:match("^#fmm%-end:(%d+)$")
+		if ending then result.endings[#result.endings + 1] = ending end
+		local lower = line:lower()
+		if (lower:find("#fmm-sc", 1, true) or lower:find("#fmm-end", 1, true)) and not token and not ending then
+			result.malformed = true
+		end
+		for delimiter, observed in lower:gmatch("#fmm%-(%a+)%s*:%s*(%d+)") do
+			if delimiter == "sc" or delimiter == "end" then
+				observed = observed:gsub("^0+", "")
+				result.observed[observed ~= "" and observed or "0"] = true
+			end
+		end
 		if not newline then break end
 		position = newline + 1
 	end
@@ -162,7 +174,7 @@ local function parse(body)
 end
 
 local function macros()
-	local result, tokens = {}, {}
+	local result, tokens, reserved = {}, {}, {}
 	local count = GetNumMacros()
 	for index = 1, count do
 		local name, _, body = GetMacroInfo(index)
@@ -171,9 +183,10 @@ local function macros()
 			entry.index, entry.name = index, name
 			result[#result + 1] = entry
 			for _, token in ipairs(entry.tokens) do tokens[token] = (tokens[token] or 0) + 1 end
+			for token in pairs(entry.observed) do reserved[token] = true end
 		end
 	end
-	return result, tokens
+	return result, tokens, reserved
 end
 
 local function editorBlocked()
@@ -191,16 +204,22 @@ local function fragment(token, action, separator)
 		.. (action and action .. separator or "") .. "#fmm-end:" .. token
 end
 
-local function newToken()
+local function newToken(reserved)
 	repeat
 		config.nextToken = math.floor(config.nextToken) + 1
-	until not config.records[tostring(config.nextToken)]
-	return tostring(config.nextToken)
+	until not config.records[tostring(config.nextToken)] and not reserved[tostring(config.nextToken)]
+	local token = tostring(config.nextToken)
+	reserved[token] = true
+	return token
 end
 
-local function plan(entry, counts)
+local function plan(entry, counts, reserved)
 	local marker = #entry.markers == 1 and entry.markers[1] or nil
 	local markerProblem = #entry.markers > 1 and "Use only one food/water helper per macro." or nil
+	if entry.malformed or #entry.endings ~= #entry.tokens
+		or (#entry.tokens == 1 and entry.endings[1] ~= entry.tokens[1]) then
+		return nil, "Malformed or orphan ownership delimiter; preserved macro requires manual block removal."
+	end
 	if #entry.tokens > 1 then return nil, "Multiple ownership blocks; preserve and resolve them in the editor." end
 	local token = entry.tokens[1]
 	local record = token and config.records[token]
@@ -228,7 +247,7 @@ local function plan(entry, counts)
 	if marker and enabled(marker.kind) and selected[marker.kind] then
 		action = "/use [nocombat] item:" .. selected[marker.kind].id
 	end
-	token = token or newToken()
+	token = token or newToken(reserved)
 	local replacement = marker and fragment(token, action, separator) or ""
 	local updated
 	if record then
@@ -263,7 +282,7 @@ local function maintain()
 		selected = {}
 		problems[#problems + 1] = bagProblem
 	end
-	local entries, counts = macros()
+	local entries, counts, reserved = macros()
 	for token in pairs(config.records) do
 		if not counts[token] then config.records[token] = nil end
 	end
@@ -272,7 +291,7 @@ local function maintain()
 	end
 	local blocked = editorBlocked()
 	for _, entry in ipairs(entries) do
-		local change, problem = plan(entry, counts)
+		local change, problem = plan(entry, counts, reserved)
 		if change and change.body ~= entry.body then
 			if blocked then
 				problem = "Pending maintenance: " .. blocked

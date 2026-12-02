@@ -207,6 +207,9 @@ draft or closing the picker allows cleanup. Removing the helper also removes
 its unchanged owned block. A modified block, copied identity or unrecognized
 ownership record is preserved with a visible warning instead of risking user
 text/actions; remove that block and its action manually to resume management.
+Malformed or orphan ownership comments also block regeneration, even after
+reload or disable. Their observed identities remain reserved so newly managed
+macros cannot reuse them.
 Disable does not remove unrelated or user-edited `/use` lines. If a generated
 block cannot fit the **255-byte** native limit, the entire saved macro remains
 unchanged and settings report the problem; nothing is truncated.
