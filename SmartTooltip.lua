@@ -1,6 +1,7 @@
 local events = CreateFrame("Frame")
 local macros, names, buttons = {}, {}, {}
 local requestedItems, requestedSpells = {}, {}
+local restoring = {}
 local registry
 local QUESTION_MARK = 134400
 
@@ -148,8 +149,15 @@ local function tooltip(result)
 	GameTooltip:Show()
 end
 
+local function restore(button)
+	button.icon:SetTexture(C_ActionBar.GetActionTexture(button.action))
+	button:UpdateCount()
+	if button.UpdateFlyoutActionIcon then button:UpdateFlyoutActionIcon() end
+	if GameTooltip:GetOwner() == button then button:SetTooltip() end
+end
+
 local function display(button)
-	if not public(button.action) or not button.action then return end
+	if restoring[button] or not public(button.action) or not button.action then return end
 	local result = resolve(button.action)
 	if not result and not buttons[button] then return end
 	if result then
@@ -161,15 +169,15 @@ local function display(button)
 		button.Count:SetText(count)
 		buttons[button] = true
 	elseif buttons[button] then
-		-- Restore current native values, not stale snapshots from another page.
-		button.icon:SetTexture(C_ActionBar.GetActionTexture(button.action))
-		button.Count:SetText(C_ActionBar.GetActionDisplayCount(button.action, button.maxDisplayCount))
+		-- Use native visual methods so specialized flyouts retain their display.
+		-- Their post-hooks reenter display; release the guard even on failure.
+		restoring[button] = true
+		local ok, failure = pcall(restore, button)
+		restoring[button] = nil
+		if not ok then error(failure, 0) end
 		buttons[button] = false
 	end
-	if GameTooltip:GetOwner() == button then
-		if result then tooltip(result)
-		else GameTooltip:SetAction(button.action) end
-	end
+	if result and GameTooltip:GetOwner() == button then tooltip(result) end
 end
 
 local function attach(button)
@@ -177,8 +185,9 @@ local function attach(button)
 	buttons[button] = false
 	hooksecurefunc(button, "Update", display)
 	hooksecurefunc(button, "UpdateCount", display)
+	hooksecurefunc(button, "OnEvent", display)
 	hooksecurefunc(button, "SetTooltip", function(self)
-		if not public(self.action) or not self.action then return end
+		if restoring[self] or not public(self.action) or not self.action then return end
 		local result = resolve(self.action)
 		if result then tooltip(result) end
 	end)

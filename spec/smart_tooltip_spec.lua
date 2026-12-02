@@ -81,22 +81,48 @@ local function setup(body, fullPackage, delayedRegistry)
 	env.ActionBarButtonEventsFrame = registry
 	registry.frames = {}
 	function registry:RegisterFrame(button) self.frames[#self.frames + 1] = button end
-	function world:button(slot)
+	registry:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+	registry:SetScript("OnEvent", function(self, event)
+		for _, button in ipairs(self.frames) do button:OnEvent(event) end
+	end)
+	function world:button(slot, gamepadFlyout)
 		local button = env.CreateFrame("CheckButton")
 		button.action = slot
 		button.icon = button:CreateTexture()
 		button.Count = button:CreateFontString()
 		button.maxDisplayCount = 9999
 		function button:UpdateCount()
-			self.Count:SetText(env.C_ActionBar.GetActionDisplayCount(self.action))
+			if self.failCount then error("Native count update failed") end
+			if self.countBudget then
+				self.countBudget = self.countBudget - 1
+				assert(self.countBudget >= 0, "Count restoration must not recurse")
+			end
+			if gamepadFlyout and self.isFlyoutAction then
+				self.Count:SetText(env.C_Spell.GetSpellDisplayCount(139))
+			else
+				self.Count:SetText(env.C_ActionBar.GetActionDisplayCount(self.action))
+			end
 		end
 		function button:SetTooltip()
 			tip:SetOwner(self)
-			tip:SetAction(self.action)
+			if gamepadFlyout and self.isFlyoutAction then tip:SetSpellByID(139)
+			else tip:SetAction(self.action) end
+		end
+		if gamepadFlyout then
+			function button:UpdateFlyoutActionIcon()
+				if self.isFlyoutAction then self.icon:SetTexture(77) end
+			end
+		end
+		function button:OnEvent(event)
+			if event == "UPDATE_SHAPESHIFT_FORM" then
+				self.icon:SetTexture(env.C_ActionBar.GetActionTexture(self.action))
+			end
 		end
 		function button:Update()
+			if gamepadFlyout then self.isFlyoutAction = world.actions[self.action].kind == "flyout" end
 			self.icon:SetTexture(env.C_ActionBar.GetActionTexture(self.action))
 			self:UpdateCount()
+			if gamepadFlyout then self:UpdateFlyoutActionIcon() end
 			if tip:GetOwner() == self then self:SetTooltip() end
 		end
 		function button:SetAttribute() error("Must not mutate secure button attributes") end
@@ -131,6 +157,71 @@ local function shows(button, icon, count)
 end
 
 describe("opt-in inventory-aware macro display", function()
+	it("releases the restoration guard after a native count callback fails", function()
+		local world, button = setup()
+		world.actions[2] = { kind = "spell", id = 139, texture = 77, count = "" }
+		button.action, button.failCount = 2, true
+
+		assert.has_error(function() world:event("ACTIONBAR_PAGE_CHANGED") end, "Native count update failed")
+		button.failCount = false
+		world:event("ACTIONBAR_PAGE_CHANGED")
+
+		shows(button, 77, "")
+		world.inventory[8079], button.action = 4, 1
+		world:event("ACTIONBAR_PAGE_CHANGED")
+		shows(button, 108079, "4")
+	end)
+
+	for _, lateRegistry in ipairs({ false, true }) do
+		for _, nativeLast in ipairs({ false, true }) do
+			it("keeps form-change visuals consistent with native dispatcher "
+				.. (nativeLast and "last" or "first") .. (lateRegistry and " and late registry" or ""), function()
+				local world, button = setup(nil, false, lateRegistry)
+				if lateRegistry then
+					world.env.ActionBarButtonEventsFrame = world.registry
+					world:event("ADDON_LOADED", "Blizzard_ActionBar")
+				end
+				world.inventory[8079] = 4
+				world:event("BAG_UPDATE_DELAYED")
+				button:SetTooltip()
+				for index, frame in ipairs(world.frames) do
+					if frame == world.registry then table.remove(world.frames, index); break end
+				end
+				table.insert(world.frames, nativeLast and #world.frames + 1 or 1, world.registry)
+
+				world:event("UPDATE_SHAPESHIFT_FORM")
+
+				shows(button, 108079, "4")
+				assert.same({ kind = "item", link = "item:8079" }, world.env.GameTooltip.content)
+			end)
+		end
+	end
+
+	for _, nativeFirst in ipairs({ false, true }) do
+		it("preserves specialized native flyout presentation on "
+			.. (nativeFirst and "the first native update" or "a paging refresh before native update"), function()
+			local world = setup()
+			world.inventory[8079], world.spellCount = 4, "2"
+			local button = world:button(1, true)
+			world:event("BAG_UPDATE_DELAYED")
+			button:SetTooltip()
+			shows(button, 108079, "4")
+			world.actions[2] = { kind = "flyout", id = 1, texture = 9002, count = "" }
+			button.action = 2
+			button.isFlyoutAction = true
+			button.countBudget = 4
+
+			if nativeFirst then button:Update()
+			else world:event("ACTIONBAR_PAGE_CHANGED") end
+
+			shows(button, 77, "2")
+			assert.same({ kind = "spell", id = 139 }, world.env.GameTooltip.content)
+			button:Update()
+			shows(button, 77, "2")
+			assert.same({ kind = "spell", id = 139 }, world.env.GameTooltip.content)
+		end)
+	end
+
 	for _, id in ipairs({ 8079, 13724, 1179 }) do
 		it("selects the earliest carried water " .. id .. " in the supplied source order", function()
 			local world, button = setup(nil, true)
@@ -179,7 +270,8 @@ describe("opt-in inventory-aware macro display", function()
 		world.parsed = {}
 		world:event("UPDATE_SHAPESHIFT_FORM")
 		shows(button, 108078, "6")
-		assert.same({ expression }, world.parsed)
+		assert.is_true(#world.parsed > 0)
+		for _, input in ipairs(world.parsed) do assert.equals(expression, input) end
 		nativeResult = "item:8079"
 		world:event("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
 		shows(button, 108079, "8")

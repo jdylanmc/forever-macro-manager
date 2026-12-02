@@ -6,17 +6,26 @@ Primary native UI/API review uses Forever snapshot
 [`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns):
 
 - `Blizzard_ActionBar/Shared/ActionButton.lua` registers native buttons with
-  `ActionBarButtonEventsFrame:RegisterFrame`. Its Lua `Update`, `UpdateCount`
-  and `SetTooltip` methods own `icon`, `Count`, native action display counts
-  and the action tooltip. Secure post-hooks reapply only opted-in visuals after
-  these native updates, including newly registered buttons. No frame-engine
+  `ActionBarButtonEventsFrame:RegisterFrame`. Its Lua `Update`, `UpdateCount`,
+  `OnEvent` and `SetTooltip` methods own `icon`, `Count`, native action display
+  counts and the action tooltip. `OnEvent` writes the icon directly for
+  `UPDATE_SHAPESHIFT_FORM` (lines 987–993), bypassing `Update`. Secure post-hooks
+  reapply only opted-in visuals after these native updates, regardless of event
+  dispatcher order, including newly registered buttons. No frame-engine
   method, click handler, action attribute, cooldown, or execution path is
   replaced. Event refresh restores current native texture/count values rather
   than stale snapshots from another page.
 - `Blizzard_GamepadActionBars/ActionBarButton.lua` extends the same native
   action-button contract, including count/tooltip overrides. Discovery uses
   the native registry, not a hardcoded list of button names or action slots.
-  Actual gamepad visuals remain an in-client check.
+  Restoration calls the button's actual `UpdateCount` and `SetTooltip` visual
+  methods, plus `UpdateFlyoutActionIcon` when present, rather than replacing
+  specialized results with generic action values. Its flyout count override
+  (lines 812–832) displays spell reagent/charge text; its icon and tooltip
+  overrides can likewise differ from generic action APIs. A restoration guard
+  prevents recursive post-hooks and is cleared if a native callback fails.
+  Full native `Update` is not called by restoration: it also changes secure
+  action attributes. Actual gamepad visuals remain an in-client check.
 - `Blizzard_APIDocumentationGenerated/ActionBarFrameDocumentation.lua` defines
   `C_ActionBar.GetActionText`, `GetActionTexture`, and `GetActionDisplayCount`.
   The reviewed action APIs expose no direct resolved-action-to-macro-index
