@@ -17,12 +17,14 @@ read_globals = {
 	"GetCursorInfo", "ClearCursor", "PickupMacro", "PickupAction", "PlaceAction", "GetActionInfo",
 	"C_GamepadUI", "C_ClickBindings", "InClickBindingMode",
 	"C_ActionBar", "ActionBarButtonEventsFrame", "SecureCmdOptionParse",
+	"EditMacro", "UnitLevel",
 }
 
 globals = {
 	"ForeverMacroManagerDB", "SlashCmdList", "SLASH_FOREVERMACROMANAGERANNOUNCE1",
 	"SLASH_FOREVERMACROMANAGER1",
 	"SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1",
+	"SLASH_FOREVERMACROMANAGERBESTFOOD1", "SLASH_FOREVERMACROMANAGERBESTWATER1",
 }
 
 files["spec/"] = {

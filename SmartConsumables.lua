@@ -1,0 +1,443 @@
+local _, ns = ...
+local events = CreateFrame("Frame")
+local config, busy, pending
+local requested, listeners = {}, {}
+local selected, unknown, problems = {}, {}, {}
+local QUESTION_MARK = 134400
+local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
+local kinds = { "food", "water" }
+local defaults = {
+	enabled = true, foodEnabled = true, waterEnabled = true,
+	foodPriority = "CONJURED", waterPriority = "CONJURED",
+	buffFood = false, combined = "BOTH", foodIcon = "AUTO", waterIcon = "AUTO",
+}
+
+local function public(value)
+	return not issecretvalue or not issecretvalue(value)
+end
+
+local function text(value)
+	return public(value) and type(value) == "string"
+end
+
+local function number(value)
+	return public(value) and type(value) == "number"
+end
+
+local function enabled(kind)
+	return config.enabled and config[kind .. "Enabled"]
+end
+
+local function notice(message)
+	DEFAULT_CHAT_FRAME:AddMessage("Forever Macro Manager: " .. message)
+end
+
+local function notify()
+	for _, listener in ipairs(listeners) do listener() end
+end
+
+local function request()
+	pending = true
+	events:SetScript("OnUpdate", function(self)
+		self:SetScript("OnUpdate", nil)
+		if pending then ns.RefreshSmartConsumables() end
+	end)
+end
+
+function ns.WatchSmartConsumables(listener)
+	listeners[#listeners + 1] = listener
+end
+
+function ns.InitializeSmartConsumables()
+	if config then return config end
+	local db = ForeverMacroManagerDB
+	if type(db.smartConsumables) ~= "table" then db.smartConsumables = {} end
+	config = db.smartConsumables
+	for key, value in pairs(defaults) do
+		if type(config[key]) ~= type(value) then config[key] = value end
+	end
+	for _, kind in ipairs(kinds) do
+		local priority, icon = kind .. "Priority", kind .. "Icon"
+		if config[priority] ~= "CONJURED" and config[priority] ~= "RESTORATION" then config[priority] = "CONJURED" end
+		if config[icon] ~= "AUTO" and config[icon] ~= "MACRO" then config[icon] = "AUTO" end
+	end
+	if config.combined ~= "BOTH" and config.combined ~= "FOOD" and config.combined ~= "WATER"
+		and config.combined ~= "NEITHER" then config.combined = "BOTH" end
+	if type(config.records) ~= "table" then config.records = {} end
+	if type(config.entries) ~= "table" then config.entries = {} end
+	if type(config.nextToken) ~= "number" or config.nextToken ~= config.nextToken
+		or config.nextToken < 0 or config.nextToken > 1000000000 then
+		config.nextToken = 0
+	end
+	request()
+	return config
+end
+
+local function eligible(item, kind)
+	local amount = kind == "food" and item.health or item.mana
+	if amount <= 0 or (item.buff and not config.buffFood) then return false end
+	if item.health > 0 and item.mana > 0 then
+		return config.combined == "BOTH" or config.combined == kind:upper()
+	end
+	return true
+end
+
+local function better(candidate, previous, kind)
+	if not previous then return true end
+	if config[kind .. "Priority"] == "CONJURED" and candidate.conjured ~= previous.conjured then
+		return candidate.conjured
+	end
+	local stat = kind == "food" and "health" or "mana"
+	if candidate[stat] ~= previous[stat] then return candidate[stat] > previous[stat] end
+	if candidate.conjured ~= previous.conjured then return candidate.conjured end
+	return candidate.id < previous.id
+end
+
+local function scanBags()
+	selected, unknown = {}, {}
+	local seen = {}
+	local level = UnitLevel("player")
+	if not number(level) then return "Player level is unavailable; generated actions cleared." end
+	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
+		local slots = C_Container.GetContainerNumSlots(bag)
+		if not number(slots) then return "Bag data is unavailable; generated actions cleared." end
+		for slot = 1, slots do
+			local id = C_Container.GetContainerItemID(bag, slot)
+			if number(id) and not seen[id] then
+				seen[id] = true
+				local name, _, _, _, minimum, _, _, _, _, _, _, class, subclass = C_Item.GetItemInfo(id)
+				if not text(name) then
+					if not requested[id] then
+						requested[id] = true
+						C_Item.RequestLoadItemDataByID(id)
+					end
+				end
+				local _, _, _, _, _, instantClass, instantSubclass = C_Item.GetItemInfoInstant(id)
+				if not number(class) then class = instantClass end
+				if not number(subclass) then subclass = instantSubclass end
+				local data = ns.CONSUMABLES[id]
+				if number(class) and number(subclass) and class == CONSUMABLE_CLASS
+					and subclass == FOOD_DRINK_SUBCLASS and not data then
+					unknown[#unknown + 1] = { id = id, name = text(name) and name or ("item:" .. id) }
+				elseif data and text(name) and number(minimum) and minimum <= level
+					and number(class) and number(subclass) and class == CONSUMABLE_CLASS and subclass == FOOD_DRINK_SUBCLASS then
+					local usable = C_Item.IsUsableItem(id)
+					local count = C_Item.GetItemCount(id, false, false, false, false)
+					if public(usable) and usable == true and number(count) and count > 0 then
+						local candidate = { id = id, name = name, count = count,
+							health = data.health, mana = data.mana, conjured = data.conjured, buff = data.buff }
+						for _, kind in ipairs(kinds) do
+							if eligible(candidate, kind) and better(candidate, selected[kind], kind) then
+								selected[kind] = candidate
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	table.sort(unknown, function(a, b) return a.id < b.id end)
+end
+
+-- Keep offsets into the original bytes; never reserialize the user's lines.
+local function parse(body)
+	local result = { markers = {}, tokens = {}, body = body }
+	local position = 1
+	while position <= #body do
+		local newline = body:find("\n", position, true)
+		local last = newline and newline - 1 or #body
+		if body:sub(last, last) == "\r" then last = last - 1 end
+		local line = body:sub(position, last)
+		local kind = line:lower():match("^%s*/fmm%-best%-(%a+)%s*$")
+		if kind == "food" or kind == "water" then
+			result.markers[#result.markers + 1] = { kind = kind, last = last,
+				separator = newline and body:sub(last + 1, newline) or "\n" }
+		end
+		local token = line:match("^#fmm%-sc:(%d+)$")
+		if token then result.tokens[#result.tokens + 1] = token end
+		if not newline then break end
+		position = newline + 1
+	end
+	return result
+end
+
+local function macros()
+	local result, tokens = {}, {}
+	local count = GetNumMacros()
+	for index = 1, count do
+		local name, _, body = GetMacroInfo(index)
+		if text(name) and text(body) then
+			local entry = parse(body)
+			entry.index, entry.name = index, name
+			result[#result + 1] = entry
+			for _, token in ipairs(entry.tokens) do tokens[token] = (tokens[token] or 0) + 1 end
+		end
+	end
+	return result, tokens
+end
+
+local function editorBlocked()
+	if MacroPopupFrame and MacroPopupFrame:IsShown() then return "Close the native name/icon picker." end
+	if not MacroFrame or not MacroFrame:IsShown() or not MacroFrame.GetMacroDataIndex then return end
+	if MacroFrameText:IsInIMECompositionMode() then return "Finish composing native macro text." end
+	local selection = MacroFrame:GetSelectedIndex()
+	if not selection then return end
+	local _, _, body = GetMacroInfo(MacroFrame:GetMacroDataIndex(selection))
+	if MacroFrameText:GetText() ~= body then return "Save or cancel the native macro draft." end
+end
+
+local function fragment(token, action, separator)
+	return separator .. "#fmm-sc:" .. token .. separator
+		.. (action and action .. separator or "") .. "#fmm-end:" .. token
+end
+
+local function newToken()
+	repeat
+		config.nextToken = math.floor(config.nextToken) + 1
+	until not config.records[tostring(config.nextToken)]
+	return tostring(config.nextToken)
+end
+
+local function plan(entry, counts)
+	local marker = #entry.markers == 1 and entry.markers[1] or nil
+	local markerProblem = #entry.markers > 1 and "Use only one food/water helper per macro." or nil
+	if #entry.tokens > 1 then return nil, "Multiple ownership blocks; preserve and resolve them in the editor." end
+	local token = entry.tokens[1]
+	local record = token and config.records[token]
+	if token and (counts[token] ~= 1 or type(record) ~= "table" or type(record.fragment) ~= "string"
+		or (record.separator ~= "\n" and record.separator ~= "\r\n")
+		or (record.kind ~= "food" and record.kind ~= "water")
+		or (record.action ~= nil and (type(record.action) ~= "string"
+			or not record.action:match("^/use %[nocombat%] item:%d+$")))) then
+		return nil, "Copied or unrecognized ownership block; remove that block manually before opting in."
+	end
+	if record and (record.fragment ~= fragment(token, record.action, record.separator)) then
+		return nil, "Ownership record is invalid; preserved macro requires manual block removal."
+	end
+	local body, separator = entry.body, marker and marker.separator or "\n"
+	local first, last
+	if record then
+		first, last = body:find(record.fragment, 1, true)
+		if not first or body:find(record.fragment, last + 1, true) then
+			return nil, "Edited ownership block preserved. Remove its comments/action manually to resume."
+		end
+		separator = record.separator
+	end
+	if not marker and not record then return nil, markerProblem end
+	local action
+	if marker and enabled(marker.kind) and selected[marker.kind] then
+		action = "/use [nocombat] item:" .. selected[marker.kind].id
+	end
+	token = token or newToken()
+	local replacement = marker and fragment(token, action, separator) or ""
+	local updated
+	if record then
+		updated = body:sub(1, first - 1) .. replacement .. body:sub(last + 1)
+	else
+		updated = body:sub(1, marker.last) .. replacement .. body:sub(marker.last + 1)
+	end
+	if #updated > 255 then return nil, "Not enough space: generated block would exceed 255 bytes." end
+	return { body = updated, token = token, record = marker and {
+		kind = marker.kind, fragment = replacement, separator = separator, action = action,
+	} or nil }, markerProblem
+end
+
+local function write(entry, change)
+	if entry.body == change.body then return true end
+	if InCombatLockdown() or editorBlocked() then return false, "Maintenance deferred; combat or native editor changed." end
+	local _, _, body = GetMacroInfo(entry.index)
+	if body ~= entry.body then return false, "Macro changed during refresh; retry after saving." end
+	local ok, index = pcall(EditMacro, entry.index, nil, nil, change.body)
+	if not ok then return false, "Native macro update failed: " .. tostring(index) end
+	local _, _, actual = GetMacroInfo(index or entry.index)
+	if actual ~= change.body then return false, "Native macro update could not be verified." end
+	config.records[change.token] = change.record
+	return true
+end
+
+local function maintain()
+	problems = {}
+	local readable, bagProblem = pcall(scanBags)
+	if not readable then bagProblem = "Item data query failed; generated actions cleared: " .. tostring(bagProblem) end
+	if bagProblem then
+		selected = {}
+		problems[#problems + 1] = bagProblem
+	end
+	local entries, counts = macros()
+	for token in pairs(config.records) do
+		if not counts[token] then config.records[token] = nil end
+	end
+	for kind, token in pairs(config.entries) do
+		if not counts[token] then config.entries[kind] = nil end
+	end
+	local blocked = editorBlocked()
+	for _, entry in ipairs(entries) do
+		local change, problem = plan(entry, counts)
+		if change and change.body ~= entry.body then
+			if blocked then
+				problem = "Pending maintenance: " .. blocked
+			else
+				local ok, failure = write(entry, change)
+				problem = failure or problem
+				if not ok then pending = true end
+			end
+		end
+		if problem then problems[#problems + 1] = entry.name .. ": " .. problem end
+	end
+end
+
+function ns.RefreshSmartConsumables()
+	if not config then return end
+	if busy then request(); return end
+	if InCombatLockdown() then
+		pending = true
+		problems = { "Combat: updates/disable cleanup pending until combat ends. Generated actions use [nocombat]." }
+		notify()
+		if ns.RefreshSmartTooltip then ns.RefreshSmartTooltip() end
+		return
+	end
+	pending, busy = false, true
+	local ok, failure = pcall(maintain)
+	busy = false
+	if not ok then problems = { "Maintenance failed safely: " .. tostring(failure) } end
+	notify()
+	if ns.RefreshSmartTooltip then ns.RefreshSmartTooltip() end
+end
+
+local function entryIndex(kind)
+	local entries, counts = macros()
+	local token = config.entries[kind]
+	for _, entry in ipairs(entries) do
+		if #entry.markers == 1 and entry.markers[1].kind == kind then
+			if #entry.tokens == 1 and entry.tokens[1] == token and counts[token] == 1 then return entry.index end
+		end
+	end
+	local found
+	for _, entry in ipairs(entries) do
+		if #entry.markers == 1 and entry.markers[1].kind == kind then
+			if found then return nil, "Multiple Shared helpers exist; drag the intended macro from the native editor." end
+			found = entry.index
+		end
+	end
+	return found
+end
+
+local function uniqueName(kind)
+	local base = kind == "food" and "FMM Food" or "FMM Water"
+	local used = {}
+	local account, character = GetNumMacros()
+	local function add(index)
+		local name = GetMacroInfo(index)
+		if text(name) then used[name] = true end
+	end
+	for index = 1, account do add(index) end
+	for index = 1, character do add(Constants.MacroConsts.MAX_ACCOUNT_MACROS + index) end
+	local name, suffix = base, 1
+	while used[name] do suffix = suffix + 1; name = base .. " " .. suffix end
+	return name
+end
+
+function ns.PickupSmartConsumable(kind)
+	if not config or (kind ~= "food" and kind ~= "water") then return end
+	if InCombatLockdown() then notice("Cannot create or pick up a managed macro in combat."); return end
+	local blocked = editorBlocked()
+	if blocked then notice(blocked); return end
+	if GetCursorInfo() then notice("Clear the cursor before picking up a managed macro."); return end
+	ns.RefreshSmartConsumables()
+	if InCombatLockdown() or editorBlocked() or GetCursorInfo() then
+		notice("Macro pickup deferred: combat, editor or cursor state changed.")
+		return
+	end
+	local index, problem = entryIndex(kind)
+	if problem then notice(problem); return end
+	if not index then
+		if GetNumMacros() >= Constants.MacroConsts.MAX_ACCOUNT_MACROS then notice("Shared macro storage is full."); return end
+		-- The returned index, not its name or an assumed appended slot, is authoritative.
+		local ok
+		local name = uniqueName(kind)
+		busy = true
+		ok, index = pcall(CreateMacro, name, QUESTION_MARK,
+			"/fmm-smart-tooltip\n/fmm-best-" .. kind, false)
+		busy = false
+		if not ok or not number(index) then notice("Could not create the Shared macro."); return end
+		ns.RefreshSmartConsumables()
+	end
+	-- Re-resolve after every macro mutation: native storage can be reordered.
+	index, problem = entryIndex(kind)
+	if not index then notice(problem or "Managed macro unavailable."); return end
+	local _, _, body = GetMacroInfo(index)
+	local entry = parse(body)
+	if #entry.tokens == 1 then config.entries[kind] = entry.tokens[1] end
+	if not InCombatLockdown() and not GetCursorInfo() then PickupMacro(index) end
+end
+
+function ns.SmartConsumableDisplayIcon(index, automatic)
+	if not config then return automatic end
+	local _, _, body = GetMacroInfo(index)
+	if not text(body) then return automatic end
+	local entry = parse(body)
+	local marker = #entry.markers == 1 and entry.markers[1]
+	if marker and config[marker.kind .. "Icon"] == "MACRO" then
+		local icon = C_Macro.GetSelectedMacroIcon(index)
+		if public(icon) then return icon or automatic end
+	end
+
+	return automatic
+end
+
+function ns.SmartConsumableEntryVisual(kind)
+	local item = selected[kind]
+	local icon = item and C_Item.GetItemIconByID(item.id) or QUESTION_MARK
+	if config[kind .. "Icon"] == "MACRO" then
+		local index = entryIndex(kind)
+		if index then icon = C_Macro.GetSelectedMacroIcon(index) end
+	end
+	if not public(icon) then icon = QUESTION_MARK end
+	return icon or QUESTION_MARK, item and enabled(kind) and tostring(item.count) or "0"
+end
+
+function ns.SmartConsumableState()
+	local lines = { "Catalogue r" .. ns.CONSUMABLE_CATALOGUE_REVISION .. ": "
+		.. ns.CONSUMABLE_CATALOGUE_SIZE .. " supported items; not every food/drink." }
+	for _, kind in ipairs(kinds) do
+		local item = selected[kind]
+		lines[#lines + 1] = kind .. ": " .. (enabled(kind)
+			and (item and (item.name .. " (" .. item.id .. ") x" .. item.count) or "No eligible supported item.")
+			or "Disabled; owned actions are removed when safe.")
+	end
+	if #unknown == 0 then lines[#lines + 1] = "Unknown carried food/drink: none."
+	else
+		lines[#lines + 1] = "Skipped unknown carried food/drink (report IDs for catalogue updates):"
+		for _, item in ipairs(unknown) do lines[#lines + 1] = item.name .. " (" .. item.id .. ")" end
+	end
+	for _, problem in ipairs(problems) do lines[#lines + 1] = problem end
+	return table.concat(lines, "\n")
+end
+
+local attached
+local function attachEditor()
+	if not MacroFrame or attached == MacroFrame then return end
+	attached = MacroFrame
+	if MacroFrame.SaveMacro then hooksecurefunc(MacroFrame, "SaveMacro", request) end
+	MacroFrame:HookScript("OnHide", request)
+	if MacroPopupFrame then MacroPopupFrame:HookScript("OnHide", request) end
+	if MacroFrameText then MacroFrameText:HookScript("OnTextChanged", request) end
+end
+
+SLASH_FOREVERMACROMANAGERBESTFOOD1 = "/fmm-best-food"
+SLASH_FOREVERMACROMANAGERBESTWATER1 = "/fmm-best-water"
+-- Refresh only. The native macro's following /use owns all item execution.
+SlashCmdList.FOREVERMACROMANAGERBESTFOOD = ns.RefreshSmartConsumables
+SlashCmdList.FOREVERMACROMANAGERBESTWATER = ns.RefreshSmartConsumables
+for _, event in ipairs({
+	"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "UPDATE_MACROS",
+	"GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
+	"PLAYER_LEVEL_UP", "ADDON_LOADED",
+}) do events:RegisterEvent(event) end
+events:SetScript("OnEvent", function(_, event)
+	if event == "BAG_UPDATE_DELAYED" then requested = {} end
+	if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" then attachEditor() end
+	if event == "PLAYER_REGEN_DISABLED" then
+		if pending then ns.RefreshSmartConsumables() end
+	else request() end
+end)

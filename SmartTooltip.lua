@@ -1,3 +1,4 @@
+local _, ns = ...
 local events = CreateFrame("Frame")
 local macros, names, buttons = {}, {}, {}
 local requestedItems, requestedSpells = {}, {}
@@ -53,10 +54,10 @@ local function macroLines(action)
 	local kind, id, subtype = GetActionInfo(action)
 	if not public(kind) or kind ~= "macro" or not public(subtype) then return end
 	if subtype == nil or subtype == "" or subtype == "macro" then
-		if public(id) then return macros[id] end
+		if public(id) then return macros[id], id end
 	else
 		local name = C_ActionBar.GetActionText(action)
-		if text(name) then return macros[names[name]] end
+		if text(name) then return macros[names[name]], names[name] end
 	end
 end
 
@@ -118,7 +119,7 @@ local function candidate(command, identifier)
 end
 
 local function resolve(action)
-	local lines = macroLines(action)
+	local lines, index = macroLines(action)
 	if not lines then return end
 	local firstItem
 	for _, line in ipairs(lines) do
@@ -130,10 +131,16 @@ local function resolve(action)
 			local readable, result, blocked = pcall(candidate, line.command, identifier)
 			if not readable or blocked then return end
 			if result then
-				if result.kind == "spell" or result.count > 0 then return result end
+				if result.kind == "spell" or result.count > 0 then
+					if ns.SmartConsumableDisplayIcon then result.icon = ns.SmartConsumableDisplayIcon(index, result.icon) end
+					return result
+				end
 				firstItem = firstItem or result
 			end
 		end
+	end
+	if firstItem and ns.SmartConsumableDisplayIcon then
+		firstItem.icon = ns.SmartConsumableDisplayIcon(index, firstItem.icon)
 	end
 	return firstItem
 end
@@ -206,6 +213,7 @@ local function refresh()
 	discover()
 	for button in pairs(buttons) do display(button) end
 end
+ns.RefreshSmartTooltip = refresh
 
 SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1 = "/fmm-smart-tooltip"
 -- This marker executes no gameplay action and does not arm a future action.

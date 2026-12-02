@@ -14,7 +14,7 @@ Open Blizzard's standard macro editor (`/macro`). The companion has four tabs:
   Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's
   Camping system. Fishing also includes Find Fish/Bait and Tackle; Skinning
   includes Tanning.
-- **Custom:** announcement settings and addon-command help, then **162 original
+- **Custom:** announcement and Smart Consumables settings and addon-command help, then **162 original
   cards**: 14 general, 141 class-specific and seven profession/camping cards.
   The class selector is shared with Class Specific; only the chosen class's
   originals appear. General and profession groups remain available for every
@@ -46,8 +46,8 @@ views rather than creating more controls on every switch.
 Insertion changes only the current native draft. Blizzard's **Save** button saves
 the draft, and its normal editor also saves when closing or switching macros/tabs.
 Review your changes before those actions; insertion does not add a separate
-save/confirmation step. The macro editor stays native; announcement preferences
-are the addon's only account-wide saved settings.
+save/confirmation step. The macro editor stays native. Announcement and Smart
+Consumables preferences/ownership records are saved account-wide.
 
 Insertion reports an error without changing the draft/cursor/selection if no
 editable macro is selected, the name/icon picker is open, text composition is
@@ -136,6 +136,105 @@ open. Missing item/spell data loads asynchronously without blocking or retry loo
 Typing searches the existing index, not item/spell ID spaces. Closing and
 reopening resets search, filter and sort. The picker saves no settings or metadata
 and downloads no external catalogue; the client owns its normal data cache.
+
+## Smart Consumables
+
+Open **Custom → Smart Consumables** in `/macro`, or `/fmm settings`.
+Click or drag **Best Food** and **Best Water** onto Blizzard action-bar slots.
+Each entry creates or reuses its **Shared/account-wide native macro**; it never
+uses character-specific slots. Repeated drags reuse the same embedded identity,
+even after a rename or macro-index shift. The initial names are unique across
+both native scopes. Action-bar placement remains character-specific.
+
+Alternatively, save either of these in a **Shared** macro:
+
+```text
+/fmm-smart-tooltip
+/fmm-best-food
+```
+
+```text
+/fmm-smart-tooltip
+/fmm-best-water
+```
+
+Use one helper per macro. The addon inserts a numeric ordinary action such as
+`/use [nocombat] item:8079` immediately after the helper, inside a
+`#fmm-sc:<identity>` / `#fmm-end:<identity>` ownership block. Do not edit that
+block. Unrelated text/actions, blank lines, line endings and custom native icon
+choices are preserved. Macro names are not ownership keys. Multiple manually
+opted-in Shared macros can be maintained; if the draggable entry cannot identify
+one unambiguously, drag the intended macro from the native editor instead.
+Character-scope helper text is not maintained.
+
+The options include:
+
+- Master and independent food/water enable controls.
+- Independent **conjured first** or **highest total restoration first** ranking.
+  Within the selected policy, compare total health for food and total mana for
+  water, not restoration per second. Ties prefer conjured items, then lower ID.
+- Buff foods excluded by default; opt in to spend them for restoration.
+- Combined health/mana items eligible for both helpers by default, or food only,
+  water only, or neither. Exclusions apply before ranking.
+- Automatic selected-item icons, or the macro's native picker choice. For a
+  custom icon, select the Shared macro in `/macro`, choose **Edit**, then pick
+  an icon. Switch that helper's icon option to **Custom**. Counts and hover
+  tooltips still describe the selected item, not the chosen artwork.
+
+Selection scans **current carried bags**, native usability and required level.
+It refreshes on login/world entry, bag/item-data/level changes, settings edits,
+macro saves and each helper press. Unavailable metadata loads asynchronously.
+Empty bags or no eligible supported item remove the owned action, leaving the
+helper/identity ready for later inventory. With automatic icons, the options
+entry shows count **0** and a question mark with no selected item; a native macro without a generated
+action retains its native empty display. The `/fmm-smart-tooltip` option below
+supplies matching native action-bar item counts/tooltips when an action exists.
+Its existing **unique-name requirement for legacy resolved actions** still
+applies; Smart Consumables ownership itself does not depend on names.
+
+**No custom slash handler consumes an item.** The helper only edits the saved
+macro outside combat. Native `/use` executes on the user's hardware-triggered
+macro press. The prefix through the helper is not moved when refreshing.
+Whether Forever reads the rewritten later line on that same press is
+**unverified**: a client that snapshots the body will use the previously selected
+line and need another press after a change. Tests cover both read-timing models,
+not the native engine. Login/bag refresh keeps the idle selection current.
+
+**Disable cleanup is deferred in combat or while a native draft/picker is open.**
+The options show the reason. Generated actions include `[nocombat]`, so stale
+generated lines cannot execute in combat. After combat, saving/cancelling the
+draft or closing the picker allows cleanup. Removing the helper also removes
+its unchanged owned block. A modified block, copied identity or unrecognized
+ownership record is preserved with a visible warning instead of risking user
+text/actions; remove that block and its action manually to resume management.
+Disable does not remove unrelated or user-edited `/use` lines. If a generated
+block cannot fit the **255-byte** native limit, the entire saved macro remains
+unchanged and settings report the problem; nothing is truncated.
+
+### Supported catalogue, not every food
+
+Catalogue **revision 1**, reviewed **2026-12-02**, contains **136** fixed-restoration
+items from primary [Forever item tooltips](https://nether.wowhead.com/forever/tooltip/item/8079).
+The [complete ID/name/effect list and response hashes](docs/smart-consumables-catalogue.json)
+pin this revision; this is not a claimed client-build identifier.
+
+Coverage includes all six standard meat/bread/cheese/fruit/mushroom tiers, all
+seven conjured food and water tiers, all seven standard water tiers, common
+cooked fish/meat buffs, 17 Forever-specific cooking additions, and **Enriched
+Manna Biscuit (13724)**, **Alterac Manna Biscuit (19301)** and **Essence Mango
+(20031)** as combined items. Forever's cooked-fish effects differ from older
+Classic databases; this catalogue uses the Forever tooltips, not assumptions
+from those databases.
+
+This is **not an exhaustive holiday, quest, percentage-based, special-effect or
+future-item catalogue**. For example, Scorpid Surprise, Dragonbreath Chili and
+Graccu's fruitcake are not supported. No English tooltip parsing runs in game.
+Every carried item that native metadata identifies as Food/Drink but is absent
+from the catalogue appears by localized name and ID under **Skipped unknown
+carried food/drink** in both settings views. Such items are never guessed or
+automatically consumed. If native classification metadata itself is unavailable,
+the addon cannot identify an unknown as food/drink until that data arrives.
+Report missing IDs for a reviewed catalogue update.
 
 ## Inventory-aware macro tooltips
 

@@ -24,7 +24,8 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		items[#items + 1] = { object = font, label = true }
 		return font
 	end
-	local function checkbox(suffix, content, key)
+	local function checkbox(suffix, content, key, owner, onChange)
+		owner = owner or config
 		local control = CreateFrame("CheckButton", prefix .. suffix, panel, "UICheckButtonTemplate")
 		control:SetSize(26, 26)
 		local caption = control:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -35,8 +36,8 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		ns.ThemeText(caption, "body")
 		items[#items + 1] = { object = control, caption = caption }
 		control:SetScript("OnClick", function(self)
-			config[key] = self:GetChecked() == true
-			changed(key)
+			owner[key] = self:GetChecked() == true
+			(onChange or changed)(key)
 		end)
 		return control
 	end
@@ -93,6 +94,78 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 	items[#items + 1] = { object = preview, maxWidth = 180 }
 	preview:SetText("Preview template locally")
 	preview:SetScript("OnClick", function() save(template); ns.PreviewAnnouncement() end)
+	local smart, smartControls, smartStatus
+	local function smartChanged()
+		ns.RefreshSmartConsumables()
+	end
+	if ns.InitializeSmartConsumables then
+		smart = ns.InitializeSmartConsumables()
+		smartControls = {}
+		label("Smart Consumables — Shared macros")
+		label("Click or drag Food/Water onto a Blizzard action bar. Creates or reuses two Shared macros, never character slots.\n"
+			.. "You can also save /fmm-smart-tooltip then /fmm-best-food (or /fmm-best-water) in a Shared macro.")
+		local function check(suffix, caption, key)
+			smartControls[key] = checkbox("Smart" .. suffix, caption, key, smart, smartChanged)
+		end
+		local function dropdown(suffix, caption, key, options)
+			label(caption)
+			local control = CreateFrame("DropdownButton", prefix .. "Smart" .. suffix, panel, "WowStyle1DropdownTemplate")
+			control:SetSize(340, 26)
+			items[#items + 1] = { object = control, maxWidth = 340 }
+			control:SetupMenu(function(_, root)
+				for _, option in ipairs(options) do
+					local value, title = option[1], option[2]
+					root:CreateRadio(title, function() return smart[key] == value end, function()
+						smart[key] = value
+						smartChanged()
+					end)
+				end
+			end)
+			smartControls[key] = { control = control, options = options }
+		end
+		check("Enabled", "Enable Smart Consumables", "enabled")
+		check("FoodEnabled", "Enable Best Food", "foodEnabled")
+		check("WaterEnabled", "Enable Best Water", "waterEnabled")
+		local priorities = { { "CONJURED", "Conjured first, then strongest" }, { "RESTORATION", "Highest total restoration first" } }
+		dropdown("FoodPriority", "Food priority", "foodPriority", priorities)
+		dropdown("WaterPriority", "Water priority", "waterPriority", priorities)
+		check("BuffFood", "Include buff foods (may spend valuable buffs)", "buffFood")
+		dropdown("Combined", "Combined health/mana items", "combined", {
+			{ "BOTH", "Eligible for food and water" }, { "FOOD", "Food only" },
+			{ "WATER", "Water only" }, { "NEITHER", "Exclude combined items" },
+		})
+		local icons = { { "AUTO", "Automatic: selected item's icon" }, { "MACRO", "Custom: native macro picker choice" } }
+		dropdown("FoodIcon", "Food icon", "foodIcon", icons)
+		dropdown("WaterIcon", "Water icon", "waterIcon", icons)
+		label("For Custom icons, select the Shared macro in /macro, then Edit and choose an icon in the native picker.\n"
+			.. "Keep /fmm-smart-tooltip for matching item counts/tooltips; legacy resolved actions need unique macro names.")
+		for _, kind in ipairs({ "food", "water" }) do
+			local button = CreateFrame("Button", prefix .. "Smart" .. kind, panel, "UIPanelButtonTemplate")
+			button:SetSize(300, 30)
+			button:SetText(kind == "food" and "Best Food — drag/click" or "Best Water — drag/click")
+			button:RegisterForDrag("LeftButton")
+			local function pickup() ns.PickupSmartConsumable(kind) end
+			button:SetScript("OnDragStart", pickup)
+			button:SetScript("OnClick", pickup)
+			button.Icon = button:CreateTexture(nil, "ARTWORK")
+			button.Icon:SetSize(24, 24)
+			button.Icon:SetPoint("LEFT", button, "LEFT", 4, 0)
+			button.Count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+			button.Count:SetPoint("BOTTOMRIGHT", button.Icon, "BOTTOMRIGHT", 0, 0)
+			items[#items + 1] = { object = button, maxWidth = 300 }
+			smartControls[kind] = button
+		end
+		label("Only supported, carried, usable items at your level are selected. Highest total health/mana wins within the chosen policy;\n"
+			.. "ties prefer conjured, then lower item ID. Buff and combined-item exclusions apply first.")
+		label("Disable removes only unchanged addon-owned generated actions, outside combat. Combat and unsaved editor/picker work defer maintenance.\n"
+			.. "Generated actions include [nocombat]. Do not edit the #fmm-sc/#fmm-end block; edited/copied blocks are preserved with a warning.\n"
+			.. "Press refreshes the saved macro, never directly uses an item. A changed item may require a second press: live engine timing is not proven.")
+		smartStatus = label("")
+		ns.WatchSmartConsumables(function()
+			panel:Refresh("smart")
+			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
+		end)
+	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end
 		if not key or key == "sayFallback" then fallback:SetChecked(config.sayFallback) end
@@ -101,6 +174,20 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			for _, option in ipairs(OUTPUTS) do
 				if option[1] == config.output then output:OverrideText(option[2]) end
 			end
+		end
+		if smart and (not key or key == "smart") then
+			for setting, control in pairs(smartControls) do
+				if control.options then
+					for _, option in ipairs(control.options) do
+						if option[1] == smart[setting] then control.control:OverrideText(option[2]) end
+					end
+				elseif setting == "food" or setting == "water" then
+					local icon, count = ns.SmartConsumableEntryVisual(setting)
+					control.Icon:SetTexture(icon)
+					control.Count:SetText(count)
+				else control:SetChecked(smart[setting]) end
+			end
+			smartStatus:SetText(ns.SmartConsumableState())
 		end
 	end
 	function panel:Layout(width)
@@ -134,12 +221,20 @@ function ns.RegisterAnnouncementSettings(config)
 	ns.AnnouncementConfig = config
 	local panel = CreateFrame("Frame")
 	panel:Hide()
-	local form = ns.CreateAnnouncementSettings(panel, config, "ForeverMacroManagerAnnounce")
-	form:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -20)
-	form:Layout(540)
+	local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -20)
+	scroll:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -32, 20)
+	local form = ns.CreateAnnouncementSettings(scroll, config, "ForeverMacroManagerAnnounce")
+	scroll:SetScrollChild(form)
+	local function layout()
+		form:Layout(math.max(1, scroll:GetWidth() > 1 and scroll:GetWidth() or 540))
+	end
+	scroll:SetScript("OnSizeChanged", layout)
+	scroll:HookScript("OnShow", layout)
+	layout()
 	form:Show()
 	panel.OnCommit = form.OnCommit
-	ns.TrackTheme(panel, false, function() form:Layout(540) end)
+	ns.TrackTheme(panel, false, layout)
 	local category = Settings.RegisterCanvasLayoutCategory(panel, "Forever Macro Manager")
 	Settings.RegisterAddOnCategory(category)
 	ns.AnnouncementSettingsCategory = category

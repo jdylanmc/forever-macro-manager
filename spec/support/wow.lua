@@ -271,6 +271,7 @@ function Wow.new()
 	function methods:SetClampedToScreen(value) self.clamped = value end
 	function methods:EnableMouse(value) self.mouse = value end
 	function methods:EnableMouseWheel(value) self.mouseWheel = value end
+	function methods:RegisterForDrag(...) self.dragButtons = { ... } end
 	function methods:SetJustifyH() end
 	function methods:SetJustifyV() end
 
@@ -304,6 +305,7 @@ function Wow.new()
 			end,
 		},
 		InCombatLockdown = function() return world.combat or false end,
+		UnitLevel = function() return world.level or 60 end,
 		UnitClass = function() return world.playerClass or "Druid", world.playerClassID or "DRUID" end,
 		UIErrorsFrame = {
 			AddMessage = function(_, message) world.errors[#world.errors + 1] = message end,

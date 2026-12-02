@@ -1,0 +1,1232 @@
+{
+  "revision": 1,
+  "observed": "2026-12-02",
+  "source": "https://nether.wowhead.com/forever/tooltip/item/{id}",
+  "pin": "Revision 1 is the reviewed 2026-12-02 response snapshot, not a server build identifier. sha256 hashes the exact original JSON response.",
+  "items": [
+    {
+      "id": 117,
+      "name": "Tough Jerky",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "076dc09270cb9b04d7778ff08291a212cf7bfa53c3c089798f73e52e89a03ae3"
+    },
+    {
+      "id": 159,
+      "name": "Refreshing Spring Water",
+      "health": 0,
+      "mana": 191,
+      "conjured": false,
+      "buff": false,
+      "sha256": "e88cd5fe7e31dfd72172a428089828beb77f6c50703d6d242ab0fa7b1d3b38c3"
+    },
+    {
+      "id": 414,
+      "name": "Dalaran Sharp",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "b86ee2f2995ab595ca915ad4baf21571ae5f7ab645d6d5899b38da0373718d67"
+    },
+    {
+      "id": 422,
+      "name": "Dwarven Mild",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "e60aacb54dd6d542212dafe00f238e79b7e2cf689c3dcb1c19196110b4a012f3"
+    },
+    {
+      "id": 787,
+      "name": "Slitherskin Mackerel",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "1bf82a79268bcc7c499c8453e44c7f0387ac7d59d1843d71396dc24a92e95575"
+    },
+    {
+      "id": 1082,
+      "name": "Redridge Goulash",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "313e30c9f2e392cf90734a8353093a8267c0667bde497aa03f4decd83dde860a"
+    },
+    {
+      "id": 1113,
+      "name": "Conjured Bread",
+      "health": 295,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "4fbaa5b108fcd17a937b95a5cb170d849bffc69f8aacaf57ba3197bb912d6ef9"
+    },
+    {
+      "id": 1114,
+      "name": "Conjured Rye",
+      "health": 665,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "b33115e846f137abd9d0802303499843b11b120668e0145231489cc28fe36095"
+    },
+    {
+      "id": 1179,
+      "name": "Ice Cold Milk",
+      "health": 0,
+      "mana": 546,
+      "conjured": false,
+      "buff": false,
+      "sha256": "c17c30399ffa43b8ef18b9fb94032a5c61b5c10fef1b8c83281180b1b2d9fcd3"
+    },
+    {
+      "id": 1205,
+      "name": "Melon Juice",
+      "health": 0,
+      "mana": 1046,
+      "conjured": false,
+      "buff": false,
+      "sha256": "b094c10c4d3a815c8fdd70170aa1c079a3e3a5ad8105e13e99a396359a9bd39e"
+    },
+    {
+      "id": 1326,
+      "name": "Sauteed Sunfish",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "fe9c970c6f3e5e2bfd21dcfb05f1f0a2c3b8fd7ac0f3b60cb6f836bb0ae6b7f2"
+    },
+    {
+      "id": 1487,
+      "name": "Conjured Pumpernickel",
+      "health": 1054,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "ebbb560f245932ce40e89cc260335b5d0113b1b8df201db1667fb823da1d9b54"
+    },
+    {
+      "id": 1645,
+      "name": "Moonberry Juice",
+      "health": 0,
+      "mana": 2394,
+      "conjured": false,
+      "buff": false,
+      "sha256": "574dfc2f0acc65c6482031e3d969362b61db23c6b5c655d6bf217f559a19b847"
+    },
+    {
+      "id": 1707,
+      "name": "Stormwind Brie",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "ad496f2e17f86bdc2580a75b37aa25bb8dc494d9c2ec7c9b6b6a010a4112fdaa"
+    },
+    {
+      "id": 1708,
+      "name": "Sweet Nectar",
+      "health": 0,
+      "mana": 1679,
+      "conjured": false,
+      "buff": false,
+      "sha256": "6184e03e85605ccc31d073155a7672c01c8ec4ace69936632b8e8f2eb5d07bf2"
+    },
+    {
+      "id": 2070,
+      "name": "Darnassian Bleu",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "7e9cb9cdc0ad5a3cefe7d72be139c413c08ad368333be16011d45e74f96f1b95"
+    },
+    {
+      "id": 2136,
+      "name": "Conjured Purified Water",
+      "health": 0,
+      "mana": 1046,
+      "conjured": true,
+      "buff": false,
+      "sha256": "1a5f545c311a53ccd8607d2e7007ca2cc65418c976961513becd06a3fb6a0aac"
+    },
+    {
+      "id": 2287,
+      "name": "Haunch of Meat",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "c4d82679b319f53a81bdd8cba91b1d34d26b389545bc6b3f1e1691c39a768ef0"
+    },
+    {
+      "id": 2288,
+      "name": "Conjured Fresh Water",
+      "health": 0,
+      "mana": 546,
+      "conjured": true,
+      "buff": false,
+      "sha256": "542253cc2549de219b0ac8dab8b3d646fae09bfac1191b54eb1189fb8408d4cd"
+    },
+    {
+      "id": 2679,
+      "name": "Charred Wolf Meat",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "977291f87f2a9b4fc33afc55c414136f10c76602099630677c5572ad939764e4"
+    },
+    {
+      "id": 2680,
+      "name": "Spiced Wolf Meat",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "85f8147d2d9de43674cf6961e7619464ca11308965bb240a1e6d359795c8085e"
+    },
+    {
+      "id": 2681,
+      "name": "Roasted Boar Meat",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "bafd994285c79330575de699da0689f790e1790fbcd0990e480f73adbdfd9f68"
+    },
+    {
+      "id": 2682,
+      "name": "Cooked Crab Claw",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "9e379a9fa277f4f8f80c2124ae10e2230c1e12b39c00dac071d9b98f5ce08fa6"
+    },
+    {
+      "id": 2683,
+      "name": "Crab Cake",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "40b657c799b835f9c24b8bc12637767fa89eabf1e95c0cc4e5f6a125fa6176b1"
+    },
+    {
+      "id": 2684,
+      "name": "Coyote Steak",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "b67e213eb75f0b1090e9b804b255df0086ecad930e6b72b848866c062742cf7d"
+    },
+    {
+      "id": 2888,
+      "name": "Beer Basted Boar Ribs",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "73f00c3b03a4905d8ae0871b8720f80127bf84753bf7a56353467ac387c8262b"
+    },
+    {
+      "id": 3220,
+      "name": "Blood Sausage",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "e3255a22768d99c70b8836eeaca13974929d506e3de10e9c64b749be50a08274"
+    },
+    {
+      "id": 3662,
+      "name": "Crocolisk Steak",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "bdd78c486fe0e2d7d2be9944987f7aba52026a6927f46d05ce3e802bdfeb5820"
+    },
+    {
+      "id": 3663,
+      "name": "Murloc Fin Soup",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "33ad366195cb1a3bca17f110b4144fd0d218fcaa4c72904623e546c10454570e"
+    },
+    {
+      "id": 3664,
+      "name": "Crocolisk Gumbo",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "86697caad10e3bf0c72c7be96dde2c0a8ffba80e97d802e4ba32da80001acc16"
+    },
+    {
+      "id": 3665,
+      "name": "Curiously Tasty Omelet",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "71cdb7d47851e9fee1f37073f11e3ed171e8f438f7e84304780b703adfd47a4b"
+    },
+    {
+      "id": 3666,
+      "name": "Gooey Spider Cake",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "29d1e2d8eb53ce2d7adb52cc6f86e76dad4e3a22a59e582eb1d2ae63cf2b3268"
+    },
+    {
+      "id": 3726,
+      "name": "Big Bear Steak",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "df6052bc6674619473c3d88725a69851e55d040941442d495d8928cea6a69951"
+    },
+    {
+      "id": 3727,
+      "name": "Hot Lion Chops",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "58df016ea7974073e70bc5b791b1fc1cafbf79188dd0dd7a91f727dc36dc9def"
+    },
+    {
+      "id": 3728,
+      "name": "Tasty Lion Steak",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "031e5c67ffa8b7eb840f919e360b45c589b8eb4fecc74820b5afe72fe0e7a54d"
+    },
+    {
+      "id": 3729,
+      "name": "Soothing Turtle Bisque",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "4ae7010f37bc55d05a16ce3ed513cae4f34c46bb9290e178148d439fa54f7212"
+    },
+    {
+      "id": 3770,
+      "name": "Mutton Chop",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "b4d63de2e2ec61438f4bafb62880684a56dea9a7c983bff2821fe4765e5c8497"
+    },
+    {
+      "id": 3771,
+      "name": "Wild Hog Shank",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "a51bc0bf7bff3270b9b4c7c5e62029244dd5c85b5e530bb1c4bc7b5963a99001"
+    },
+    {
+      "id": 3772,
+      "name": "Conjured Spring Water",
+      "health": 0,
+      "mana": 1679,
+      "conjured": true,
+      "buff": false,
+      "sha256": "b041fcc976776bb596d0ea925f7ae9b8665bbd72a9a4789dc0126f178e552673"
+    },
+    {
+      "id": 3927,
+      "name": "Fine Aged Cheddar",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "cc23587a6e1586bbab1283279da48b92840569ed9cb90170d8512a7917d15f10"
+    },
+    {
+      "id": 4457,
+      "name": "Barbecued Buzzard Wing",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "ccec5d449fa21f7793b040e305c397202ae7187cd3ae275de36a592fd26d0adc"
+    },
+    {
+      "id": 4536,
+      "name": "Shiny Red Apple",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "9eae0502f02e2275eb73b8c3fbb22be89c9b4c6714eb1668de5e282674e4c006"
+    },
+    {
+      "id": 4537,
+      "name": "Tel'Abim Banana",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "a4903770e2bdefbc162aa2e591b982f6ca4b8c8aff3563e959bf6f1258bcce46"
+    },
+    {
+      "id": 4538,
+      "name": "Snapvine Watermelon",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "4f3ffba312735da294f9a8d7f4d459f457bc9ba559cc4b4ddd499441ce577d44"
+    },
+    {
+      "id": 4539,
+      "name": "Goldenbark Apple",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "34d9781d27ec1eb11fcc391c82cd3ca16b07bcf0700d7926d24f0681a47077a4"
+    },
+    {
+      "id": 4540,
+      "name": "Tough Hunk of Bread",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "73b4118984fd632b1950bfb7193f567153973c8652463f6cca623c232b540be8"
+    },
+    {
+      "id": 4541,
+      "name": "Freshly Baked Bread",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "872aa9221836e1176c56275a391e153082be9bdd8763454ffddc9017af0e8b8e"
+    },
+    {
+      "id": 4542,
+      "name": "Moist Cornbread",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "76f35824915633f23a761b7cf0b2980d8ef07ab9e4ce29f3e10c2be2f6d06370"
+    },
+    {
+      "id": 4544,
+      "name": "Mulgore Spice Bread",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "dd5135f13737ba8425495b3e6c9576adec22c09188ebee1ea2048760012a5fee"
+    },
+    {
+      "id": 4592,
+      "name": "Longjaw Mud Snapper",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "a76801348353b443ce94ba62fbc7e8f03d98361d4e113b36a9fdfa0513670dfa"
+    },
+    {
+      "id": 4593,
+      "name": "Bristle Whisker Catfish",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "22f2f8a283db5cf4fdf8056fdb52c5227cd520c8c2a516a426ee2674a1d82bce"
+    },
+    {
+      "id": 4594,
+      "name": "Rockscale Cod",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "116f606985b4facac113dc9496540c87dab462a90b9f32df24b04a94e97e1dbd"
+    },
+    {
+      "id": 4599,
+      "name": "Cured Ham Steak",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "4af4db47ad4ff6c8443bdede029fcf094409d9cc107e8c5b40e865540c86182d"
+    },
+    {
+      "id": 4601,
+      "name": "Soft Banana Bread",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "d8c6a73e3dbfbe0d70749b4ed53212202619bcbcad0ef047b13400af4123ffd8"
+    },
+    {
+      "id": 4602,
+      "name": "Moon Harvest Pumpkin",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "dbf08c8ddcb0fa470047069a7a6ecc5e00dcf9b5221394a9236e69754fe08d6f"
+    },
+    {
+      "id": 4604,
+      "name": "Forest Mushroom Cap",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "d54430e031e2f19b7658cdd38a90327eb273a4dd383d0bbcf14e44505837e076"
+    },
+    {
+      "id": 4605,
+      "name": "Red-speckled Mushroom",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "1ea7750d787a5bca277bdc800bea012f0fdfc41bacc148b6bf67baa01d2a7ccc"
+    },
+    {
+      "id": 4606,
+      "name": "Spongy Morel",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "3a6438d8dacedbba45fbe0dc27a7ea68382a15757be8fbe2a3f475844ceb553d"
+    },
+    {
+      "id": 4607,
+      "name": "Delicious Cave Mold",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "1c25cc51340be96d10c86a0e4cf04567f62adcc80b25bca07d914c3d14c8bb00"
+    },
+    {
+      "id": 4608,
+      "name": "Raw Black Truffle",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "913c073b13328827d50455ea39021fd5215ef244785903b017801b59f46d32ba"
+    },
+    {
+      "id": 5095,
+      "name": "Rainbow Fin Albacore",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "727baa06a585c0848db9243479ff7992f71c90bb355d822825778e0d8ee5c45c"
+    },
+    {
+      "id": 5349,
+      "name": "Conjured Muffin",
+      "health": 73,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "43c77af207e946dee24fc6cf1ebc4f7ef223f2db3e92ed44f05f1747f3e1b464"
+    },
+    {
+      "id": 5350,
+      "name": "Conjured Water",
+      "health": 0,
+      "mana": 191,
+      "conjured": true,
+      "buff": false,
+      "sha256": "374ed4c9df144370679a6586041a8746178d5b51a19d924a7e0cfd053f7159e0"
+    },
+    {
+      "id": 5472,
+      "name": "Kaldorei Spider Kabob",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "4032a64bf1675c3f3031d5f1a9899aa806acf9867037c3d82ac4a0f9b29ce34b"
+    },
+    {
+      "id": 5474,
+      "name": "Roasted Kodo Meat",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "a167512b5f2c84f876588ae409e2a82213e543aa822f10e8ba820656e3490e02"
+    },
+    {
+      "id": 5476,
+      "name": "Fillet of Frenzy",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "6ff51253910bcc9e731946560c7c8dd9449ec654bb461aa62d6f61a24fa8c5b5"
+    },
+    {
+      "id": 5477,
+      "name": "Strider Stew",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "e204c7d0563ef06cff428cd442407d5d4fdf6cb26525f9bca9b458d6b8c2321b"
+    },
+    {
+      "id": 5478,
+      "name": "Dig Rat Stew",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "d56b93e757c6a8794b139861a57f9bb6f6177ba6a3c9aed2785d96eca03acdf6"
+    },
+    {
+      "id": 5479,
+      "name": "Crispy Lizard Tail",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "050bf3d8d9e67fb6738a2da3966cb27208a5be1f72ee9511b536a5c0e5e131d6"
+    },
+    {
+      "id": 5480,
+      "name": "Lean Venison",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "98a6b930ef2c6697dda908c7968d1e2929b1d128aae24d80634108dff6228b07"
+    },
+    {
+      "id": 6290,
+      "name": "Brilliant Smallfish",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "01438a72656c7e1ece2a8b3491d4de268eac0f2c00f72f14d8c22464320bc6a9"
+    },
+    {
+      "id": 6888,
+      "name": "Herb Baked Egg",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "a54669ea3a8118402ce6856c4feef44615b960f033db96cf8de00e01aea11cc2"
+    },
+    {
+      "id": 6890,
+      "name": "Smoked Bear Meat",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "baf5d1b0ca035f3e2811e970b19ec246a50fb8cc511f4541ad3059560dfd261c"
+    },
+    {
+      "id": 8075,
+      "name": "Conjured Sourdough",
+      "health": 1673,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "819538b92c86d1ea86af4ca94356a5599ceed8bde390142e1c7ccbeb8df2277e"
+    },
+    {
+      "id": 8076,
+      "name": "Conjured Sweet Roll",
+      "health": 2585,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "a6008b8b532a10db23c333d3b8d6445c25a963f1724940ab12e4774a50c20965"
+    },
+    {
+      "id": 8077,
+      "name": "Conjured Mineral Water",
+      "health": 0,
+      "mana": 2394,
+      "conjured": true,
+      "buff": false,
+      "sha256": "ba1bf02ee64ad3fddfd1123a469394f950facdc2c17910caf321b71e2081605d"
+    },
+    {
+      "id": 8078,
+      "name": "Conjured Sparkling Water",
+      "health": 0,
+      "mana": 3525,
+      "conjured": true,
+      "buff": false,
+      "sha256": "d41cf41017b16b0bc238229247b5e811f3e6ec9d4c0396be87a032d3f385943e"
+    },
+    {
+      "id": 8079,
+      "name": "Conjured Crystal Water",
+      "health": 0,
+      "mana": 5048,
+      "conjured": true,
+      "buff": false,
+      "sha256": "ef26c4307f8cdd9bb7aa31c3691a45cce534a18d2b5ad9d40fab6513d38ce9e7"
+    },
+    {
+      "id": 8364,
+      "name": "Mithril Head Trout",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "8212c668193e2c162f5099ecc5316b966420e5c052fd3fedf2c6e39f99aca5da"
+    },
+    {
+      "id": 8766,
+      "name": "Morning Glory Dew",
+      "health": 0,
+      "mana": 3525,
+      "conjured": false,
+      "buff": false,
+      "sha256": "89f2e1bddde7d5dd575243e006fd7df7dc428388494b1c77bd89f1e49eef0a97"
+    },
+    {
+      "id": 8932,
+      "name": "Alterac Swiss",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "332949f72a08b508f35113985b2af648dbeb52103dad85deab3aa432ae014806"
+    },
+    {
+      "id": 8948,
+      "name": "Dried King Bolete",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "f0f8fb9878ec9a006e09efba978c25fec88d9645e4d7fa1d69053135b65f7d35"
+    },
+    {
+      "id": 8950,
+      "name": "Homemade Cherry Pie",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "776ca0c59d723b96c6d9429eb218e8ff9283e7f7a17a43f95f8cef49541effd0"
+    },
+    {
+      "id": 8952,
+      "name": "Roasted Quail",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "1ed4a9e34db9c2b5931756e44ebc0d8c0f048d67d6948540a2014d087f88ea3c"
+    },
+    {
+      "id": 8953,
+      "name": "Deep Fried Plantains",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "20b49b3a9f2f4d58c4871ae5a895a8daa8f185aed9e9e4a6d8658eed91525016"
+    },
+    {
+      "id": 8957,
+      "name": "Spinefin Halibut",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "5db3f4fe422741a9f4fcb55a13ab7e2b33bc2a7ca791b2e47d30b62a4bc8eab1"
+    },
+    {
+      "id": 12209,
+      "name": "Lean Wolf Steak",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "a4de5fbddfa2edde632b6f9715d64d18e160ed26446a6d69f2b5da9aa3d5fe4c"
+    },
+    {
+      "id": 12210,
+      "name": "Roast Raptor",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "abcf3b8fbb3dfac5a47d9279eec8e6e0f9a1ed5ef0c95947211685299a4a952e"
+    },
+    {
+      "id": 12212,
+      "name": "Jungle Stew",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "fce51620b6f324ba88b78cc9d154078ade588eb040f6ff8054c00e8f67e6f54d"
+    },
+    {
+      "id": 12213,
+      "name": "Carrion Surprise",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "ce418b79ac007e46d00bd4be5a3c400e29fa1d342c4da0c5e3f3bd2cb7698251"
+    },
+    {
+      "id": 12214,
+      "name": "Mystery Stew",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "bedf491a61bdc96c324e5ec2ce041404135839e60a483ec91a4fa1588a3df478"
+    },
+    {
+      "id": 12215,
+      "name": "Heavy Kodo Stew",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "c688d595787066eb39872c68d3eedd463a82d463265667eb66b221e0d5199aeb"
+    },
+    {
+      "id": 12216,
+      "name": "Spiced Chili Crab",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "5cf4ee135dc94a9651afb0747f377cee6517db57dea67f6a16e23d191b637cf4"
+    },
+    {
+      "id": 12218,
+      "name": "Monster Omelet",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "9a7fc1d297b6d65835839f5a6b0b1d9f36c245a869fe186d035d84c2d45b45d7"
+    },
+    {
+      "id": 12224,
+      "name": "Crispy Bat Wing",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "848489d36799fe94eafc53a8b07013cd71873c9d350f9bf8276541b96b21880d"
+    },
+    {
+      "id": 13724,
+      "name": "Enriched Manna Biscuit",
+      "health": 2065,
+      "mana": 4240,
+      "conjured": false,
+      "buff": false,
+      "sha256": "cc56f2d7e140c2aeb3fc5f527ec5db495e4d396b4814fe825deb1254e565d17a"
+    },
+    {
+      "id": 13851,
+      "name": "Hot Wolf Ribs",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "7186dad97c78577fdb4bbeb8d514b782f0f5b2a0054c22d57d21c129bae70bf6"
+    },
+    {
+      "id": 13927,
+      "name": "Cooked Glossy Mightfish",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "447a7f9e3a594cd30c5eb9be60986512343c71b0e5d6767755fb547bc76f11e7"
+    },
+    {
+      "id": 13928,
+      "name": "Grilled Squid",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "c8a2a3c6ae4711c555cd45762e80997ff90639a7447038d8dc2dcae2a0c560d3"
+    },
+    {
+      "id": 13929,
+      "name": "Hot Smoked Bass",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "e9554dce4678b24f2d982614aff5000565997d694ef7c4ad695f1434e63014ea"
+    },
+    {
+      "id": 13930,
+      "name": "Filet of Redgill",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "3d50b29d5abf68c7b21dc7fd9748a15343174daacbb5c1cf6af112967dce2b41"
+    },
+    {
+      "id": 13931,
+      "name": "Nightfin Soup",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "27aecd74b48667af1c26f1f49ca8d366af53b7d177d412e4af220a0ab3ea0e2b"
+    },
+    {
+      "id": 13932,
+      "name": "Poached Sunscale Salmon",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "06c2904e475b6a944a796689bb691028b2dd72aedb752a926dfcc979bc17a9d8"
+    },
+    {
+      "id": 13933,
+      "name": "Lobster Stew",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "62661282c6d7c5b4964bbf521de8824b72e72d3a429762677fa82fe66769edd1"
+    },
+    {
+      "id": 13934,
+      "name": "Mightfish Steak",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "abc741f35828e76afdd53b7f0da4dec1899140920dae4cefd6b37cfcedf564cf"
+    },
+    {
+      "id": 13935,
+      "name": "Baked Salmon",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "4ef035a5a0aa4fcc4b86d2793323de1bfbb3153d8cb2c01e56e31f131ce08f13"
+    },
+    {
+      "id": 17222,
+      "name": "Spider Sausage",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "e376045ab0b276064e2bac1ccef096c6db3c4b997d33428563bdc1b91778d456"
+    },
+    {
+      "id": 18045,
+      "name": "Tender Wolf Steak",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "ed90743df068767281b20aab031d78c7ae510371f0e557dc3d2a7e39d215ff61"
+    },
+    {
+      "id": 18254,
+      "name": "Runn Tum Tuber Surprise",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "f01f318de08f586fcba9aca7acb8a75e8edec2a9443c84e17f7de3d0bc5894f7"
+    },
+    {
+      "id": 18300,
+      "name": "Hyjal Nectar",
+      "health": 0,
+      "mana": 5048,
+      "conjured": false,
+      "buff": false,
+      "sha256": "a10476b4af06c1dd931cde7c6b64b2c4fc3acfa1c378d6bd2949fafacc871ba9"
+    },
+    {
+      "id": 18635,
+      "name": "Bellara's Nutterbar",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": false,
+      "sha256": "b769e9060a049a45d2fcc0c1b54ecd914ac865b213d633ef02ea7d860578ca5c"
+    },
+    {
+      "id": 19301,
+      "name": "Alterac Manna Biscuit",
+      "health": 4240,
+      "mana": 4240,
+      "conjured": false,
+      "buff": false,
+      "sha256": "b8a776c06460ebe4cbe2a6358e28daf28d4ead8a809695093df3ec2984f8056a"
+    },
+    {
+      "id": 20031,
+      "name": "Essence Mango",
+      "health": 2452,
+      "mana": 4240,
+      "conjured": false,
+      "buff": false,
+      "sha256": "ee382d896cda7bd16c5ca887802c0a1538393eee6cbf2ec96e41c03c471109b7"
+    },
+    {
+      "id": 20074,
+      "name": "Heavy Crocolisk Stew",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "421c8c0b7a9c530313fcc99d4838a58043935e46a5cce8f0f6473761a7dbf9a5"
+    },
+    {
+      "id": 20452,
+      "name": "Smoked Desert Dumplings",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "18c5d39ad2d5f0779a7024fd0b0b7d7ac07e493c52570435873af595f3df38ff"
+    },
+    {
+      "id": 21023,
+      "name": "Dirge's Kickin' Chimaerok Chops",
+      "health": 3063,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "484f612fb315ea9f1d82590b37e1cc06a51ed70210b7aff233e5b4b8367c17b3"
+    },
+    {
+      "id": 21072,
+      "name": "Smoked Sagefish",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "6de3fdbc617e9e2a9f2b120d5ea53e1dd92a32280b44eb17908bed84a57f8bd4"
+    },
+    {
+      "id": 21217,
+      "name": "Sagefish Delight",
+      "health": 665,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "105f5a9616164100bc130713cc1250388052fb4724e25d33067809a62e1941a6"
+    },
+    {
+      "id": 22895,
+      "name": "Conjured Cinnamon Roll",
+      "health": 3825,
+      "mana": 0,
+      "conjured": true,
+      "buff": false,
+      "sha256": "7a183df407ce3a45e491a5b9a6a0193ebd0def39fe87563117b6e0b75e87b23a"
+    },
+    {
+      "id": 250067,
+      "name": "Bat Hachee",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "5d59e4250c8c56e2fe4f84091c2b0716af71269ddce42eb559b1814ff1ed410d"
+    },
+    {
+      "id": 250068,
+      "name": "Savory Turtle Stew",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "a9e97d5a30ffcdfbe96feac11fff69b957d65b0713212c659f709d0647445c2e"
+    },
+    {
+      "id": 250069,
+      "name": "Flank au Poivre",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "da5444f507fa560ab7ee7d3f9c7889484aa97f92fd2c57fb30b059eb7adfaade"
+    },
+    {
+      "id": 250070,
+      "name": "Bear Bruscitti",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "74f542004517e25c119b2be05f10002b960b1f6cf14e41c73d13ece74b74a0e0"
+    },
+    {
+      "id": 250071,
+      "name": "Steaming Stag Steak",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "d8fecb138535f50900b0fde816fba9469d6593e96093210007299ecace6b6890"
+    },
+    {
+      "id": 250072,
+      "name": "Swiftstrike Steak",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "c32f449e6b053dcb18dcb9699602ace936a237bc863a9125cf6c9c5a394a69c4"
+    },
+    {
+      "id": 250073,
+      "name": "Raging Raptor Ribs",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "b078fb4e8a815ff2f84aa05ac2bbcb9293a86e87dc469537b2517b9a665ab5bf"
+    },
+    {
+      "id": 250074,
+      "name": "Bear Brisket",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "684a6462926c94973701fb389871265681f7386599de83651ea7f2e5d1780410"
+    },
+    {
+      "id": 250075,
+      "name": "Prehistoric Pulled Raptor",
+      "health": 2585,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "d30a2bcc64b015aa11180e499fc793c12c4dfd234f14828ec00ddd6c85c6d0a3"
+    },
+    {
+      "id": 250076,
+      "name": "Raptor Rouladen",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "1784c63bcfc8e992035bad9d3e327e94d2cf203b50a3907efb7cdfb596da032f"
+    },
+    {
+      "id": 250077,
+      "name": "Twice-Spiced Raptor Slice",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "4ec26fd935ed96ca9d515d4ce57504b8a80b2d3e31e755b621f007329fea9db1"
+    },
+    {
+      "id": 250078,
+      "name": "Giant Scrambled Eggs",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "9c7c5bd629956ca0de425d23d9d5097303836af051cc9f49ba6c7a149df0c98c"
+    },
+    {
+      "id": 250079,
+      "name": "Tasty Raptor Bites",
+      "health": 73,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "1625396ea32630c985ff65244442a548d7796f28cbcb1b04885562284c6f8820"
+    },
+    {
+      "id": 250080,
+      "name": "Breakfast Omelette",
+      "health": 295,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "883671e49e54166aa8aa406d1907873f484c17e35f9bbd1c4e48f99935bb4a1e"
+    },
+    {
+      "id": 274971,
+      "name": "Briny Seafood Stew",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "c66db6acc2dcc2afb1b5a82751a07c92ac502e6f65b7139fadf6c31906a47a22"
+    },
+    {
+      "id": 274976,
+      "name": "Plain Ol' Paletusk",
+      "health": 1054,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "bb3a1b28a9d5bf670df7e25feb0deb91747dd5e936c17923023986c651501c4c"
+    },
+    {
+      "id": 286152,
+      "name": "Plated Armorfish",
+      "health": 1673,
+      "mana": 0,
+      "conjured": false,
+      "buff": true,
+      "sha256": "2fa39fe1fdbee0f07d0b52aa6cb88e2a5a105d3386ad6efb79ffffbc3229cb53"
+    }
+  ]
+}

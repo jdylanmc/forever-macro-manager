@@ -1,5 +1,71 @@
 # Source notes
 
+## Smart Consumables catalogue and maintenance
+
+`docs/smart-consumables-catalogue.json` revision 1 records the reviewed
+2026-12-02 factual item IDs, names, total health/mana restoration, conjured and
+buff-food flags for 136 supported items. Each SHA-256 hashes the exact JSON
+response from `https://nether.wowhead.com/forever/tooltip/item/<ID>`.
+This is a pinned observation, not an asserted server/client build number.
+Only numeric effects and flags ship in the runtime table, with names in comments.
+No reference-addon implementation, artwork or tooltip HTML is redistributed.
+Localized names, icons, bag counts, usability and required levels come from the
+running client. No English runtime parser, item-ID-space scan or network access
+is used.
+
+The primary Forever responses confirm, for example:
+
+- `8079`: 5048 mana, conjured.
+- `19301`: 4240 health and 4240 mana.
+- `13724`: 2065 health and 4240 mana.
+- `20031`: 2452 health and 4240 mana.
+- `13931`: 1673 health plus a Spell Damage well-fed buff, **not** an assumed
+  Classic mana-restoring soup.
+- `250067`: 2585 health plus a well-fed Intellect buff.
+
+The complete supported list is the JSON, not an all-food claim. Unsupported
+native Food/Drink subclass items are listed in settings and skipped. Special
+or percentage effects were not approximated by item level. The optional
+catalogue update process is: review the primary Forever response, retain its
+hash/provenance, update the factual record/revision, run
+`node scripts/build-consumables.mjs`, then
+`node scripts/build-consumables.mjs --check` and the affected tests.
+
+Reviewed native snapshot remains
+`Gethe/wow-ui-source@d9c22e32cb240afb82bb2ecefbb78ef935333f59`:
+`ItemDocumentation.lua` defines `GetItemInfo`, `GetItemInfoInstant`,
+`IsUsableItem`, carried-count flags and item-data requests;
+`ItemConstantsDocumentation.lua:300–321` has the shared Fooddrink subclass.
+Those contracts do not establish numeric restoration or buff/conjured
+classification. Hence the explicitly bounded catalogue.
+
+`Blizzard_MacroUI/Blizzard_MacroUI.lua:132–136` reselects the native editor on
+`UPDATE_MACROS`; `360–367` saves the current draft with `EditMacro`. Maintenance
+therefore defers all macro writes while any displayed native draft differs
+from its saved body, while text composition is active, or while the native
+name/icon picker is open. Save/close hooks request a later refresh rather than
+reentering native SaveMacro. Synchronous macro-update events coalesce, and
+verified unchanged bodies produce no further write. Explicit tokenized blocks
+plus persisted exact generated fragments identify owned bytes independently of
+macro names/indices; edited or copied blocks are not assumed owned.
+
+`CreateMacro` is always passed `false` for character scope, checks Shared
+capacity and uses its returned native index. `C_Macro.GetSelectedMacroIcon`
+reads custom artwork without replacing that native choice. `PickupMacro` is
+used only for the user's options-entry drag/click, never to inspect or execute
+action-bar slots.
+
+The helper slash handlers only request immediate out-of-combat maintenance;
+ordinary numeric `/use [nocombat] item:ID` remains the execution path. No
+protected item-use API, execution callback replacement, secure-button attribute
+write, cursor-based action inspection or slash bypass is used. In-combat
+cleanup waits for `PLAYER_REGEN_ENABLED`; an edited ownership block requires
+manual cleanup rather than deleting user edits. Body updates preserve the
+prefix through the helper, but the native macro engine's same-press read timing
+is not established by UI source or tests. Both snapshot and live-read contract
+models are tested. Actual consumption, combat/taint behavior, renderer,
+gamepad/keyboard placement and same-press timing require the user's game test.
+
 ## Inventory-aware macro display
 
 Primary native UI/API review uses Forever snapshot
