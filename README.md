@@ -57,54 +57,50 @@ selection-range getter, the space check conservatively requires room without
 subtracting selected text: shorten a near-limit draft first, even if replacing
 its selection would fit. Otherwise native selection replacement is preserved.
 
-## Optional Titan Panel entry
+## Optional Titan Panel entries
 
-With Titan Panel installed, **FMM (Forever Macro Manager)** provides one LibDataBroker
-data-source entry automatically. No libraries are bundled or required; without
-Titan (or another LibDataBroker display), the rest of the addon works normally.
-Titan owns entry placement and visibility: enable/hide it in Titan's plugin menu.
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
+independent LibDataBroker entries:
 
-- **Left-click Food / Water or its item icon:** consume that selected item,
-  outside combat. Each compact `Food x2 | Water x25` section has its own selected
-  item icon, label/count and native item tooltip. The separator is not a consume
-  target. No macro slots or helper macros are required.
-- **Left-click elsewhere:** open Blizzard's macro window (outside combat).
+- **FMM:** left-click to open Blizzard's macro window outside combat.
+- **FMM Food:** selected food icon and count (`x2`); left-click anywhere on
+  this entry to consume that food outside combat.
+- **FMM Water:** selected water icon and count (`x25`); left-click anywhere on
+  this entry to consume that water outside combat.
+
+Show, hide and position **each entry independently** in Titan's plugin/bar
+configuration. Food and Water work even if FMM or the other consumable entry is
+hidden or absent. Their full-entry secure targets reserve mouse input: use
+Titan's configuration (bar selection and shift left/right), not drag gestures,
+to move them. Titan also controls labels, icons and text visibility.
+
+- **Hover Food / Water:** see that selected item's native tooltip.
 - **Right-click:** open the macro window or all addon settings; toggle Smart
   Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
   Preview never sends chat, regardless of output or SAY fallback.
-- In **/fmm** settings or the macro window's **Custom** tab, choose a macro,
-  selected-food/water or hidden launcher icon, a short/full label, and food/water
-  text components. Their selected-item icons are independent of the launcher
-  icon choice. Announcement controls remain in settings/right-click, not the
-  bar text. Preferences are account-wide and stay
-  synchronized between these views and the menu. Titan also has its own
-  label/icon display switches for hiding the label or icon. With all text components hidden, `FMM` remains
-  as a minimal clickable caption.
+- **/fmm** settings and the macro window's **Custom** tab retain all Smart
+  Consumables and announcement controls. Announcement status is not shown on
+  the bar; the launcher does not duplicate Food/Water status.
 
-Food/water counts use the existing manager's supported-item selection, not a
-second selection policy. Item names remain in tooltips. Disabled, empty or hidden
-components have no consume action; unavailable items use a question-mark icon.
-Right-click on either segment opens the same settings menu, never consumes.
-Use the launcher icon/label to drag the Titan entry, or move it through Titan's
-settings if both are hidden; the food/water icons and text reserve their own
-mouse input.
+Counts and item actions use the existing manager's supported-item selection,
+not a second selection policy. No macro slots or helper macros are needed.
+Disabled (`off`), empty (`none`) or hidden entries have no consume action;
+unavailable selections use a question-mark icon. Right-click never consumes.
 
-Consumption requires Titan's visible, untruncated text, using its normal
-left-aligned layout. Labels (including custom/color labels), icons, font size,
-scale and position are followed outside combat. Unsupported markup/layout,
-hidden text or an unresolved Titan entry disables consumption; the entry tooltip
-explains why, with numeric geometry details when clipping/width checks fail.
-Only the broker's own item textures are accepted; custom-label textures/links
-are unsupported. Other LibDataBroker displays retain status and normal clicks, not
-secure consumption. A click during a layout/selection transition can be ignored;
-click again once the entry has settled.
+Targets follow each matching native Titan frame's full bounds, visibility,
+scale and position outside combat. Custom labels, colors, fonts and hidden text
+need no text parsing or measurement. Missing/invalid entry geometry or
+overlapping Food/Water entries disables the affected consume targets; tooltips
+explain unavailability. A click during a layout/selection transition can be
+ignored; click again once the entry has settled.
 
-Combat hides the secure targets and shows pending status instead of stale
-inventory; selection/count and click-region updates resume after combat.
-Existing action-bar helpers still work independently. This is native item use,
-not a general macro strip or spell launcher. Live secure-engine/taint and layout
-behavior must still be checked in the installed client after an addon update.
+Combat hides secure targets and shows pending status instead of stale inventory;
+updates resume after combat. No libraries are bundled or required. Without
+Titan, the addon works normally; other LibDataBroker displays provide these
+entries' status/settings but not secure consumption. Existing action-bar helpers
+remain independent. Live secure-engine/taint and layout behavior still require
+installed-client verification after an addon update.
 
 ## Copy or move a character macro to Shared
 

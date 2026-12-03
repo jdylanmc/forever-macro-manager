@@ -1,6 +1,6 @@
 # Source notes
 
-## Optional Titan Panel / LibDataBroker entry
+## Optional Titan Panel / LibDataBroker entries
 
 The installed Titan Panel 9.3.7 bridge was inspected on 2026-12-03:
 `Titan/TitanLDB.lua` documents and implements LibDataBroker 1.1 `data source`
@@ -9,15 +9,16 @@ objects, creation/attribute-change callbacks, click forwarding and
 callbacks and a native context menu. These files are reference-only; no Titan
 implementation, libraries or artwork were copied or bundled.
 
-`Broker.lua` registers one stable `ForeverMacroManager` object using the optional
-shared LibDataBroker library. Titan owns placement and visibility. Registration
-retries on addon/login/world events when LibStub or the library is not available
-yet, without a polling loop. Food/water components read the manager's snapshot
-and notifications; announcement controls share the existing validated settings
-and pending-cast clearing path. Display preferences do not change selection.
-Labels stay nonempty (short/full): Titan 9.3.7 captures the initial label as its
-plugin menu caption and only subscribes to label changes if it initially exists.
-Use Titan's own label-visibility switch to hide it without losing the menu caption.
+`Broker.lua` retains the stable `ForeverMacroManager` launcher identity.
+`TitanConsumables.lua` registers separate `ForeverMacroManagerFood` and
+`ForeverMacroManagerWater` data sources. Each uses the optional shared library
+and has a distinct nonempty label; Titan 9.3.7 captures this as its menu caption.
+Registration retries on addon/login/world events if the library is unavailable,
+without polling for libraries. Titan owns each entry's independent visibility,
+placement and label/icon/text preferences. No obsolete combined-entry settings
+are read or migrated. Food/Water read the manager's authoritative snapshot and
+notifications. Announcement controls share existing validated settings and the
+pending-cast clearing path; the launcher has no consumable or cast-status text.
 
 The native macro-window launcher was verified in
 `Gethe/wow-ui-source@d9c22e32cb240afb82bb2ecefbb78ef935333f59`,
@@ -26,38 +27,33 @@ The native macro-window launcher was verified in
 blocks this launcher in combat. Other callbacks only open settings, change
 preferences through existing maintenance rules or call the local preview.
 Those insecure callbacks never execute a macro, item or spell; native secure
-Food/Water regions are described below. Combat status is explicitly pending;
+Food/Water targets are described below. Combat status is explicitly pending;
 the broker does not bypass the manager's deferred inventory/maintenance rules.
 Local tests model optional-library lifecycle, settings/menu synchronization and
 combat boundaries; actual Titan rendering, placement, reload and taint behavior
 still need installed-client verification.
 
-`TitanConsumables.lua` adds independent `UIParent`-owned secure regions for the
-same broker's compact Food/Water text. The 9.3.7 sources were rechecked:
-`TitanLDB.lua:281–330` constructs label/value and color wrappers;
-`TitanTemplate.lua:529–540,599–604` substitutes the exact custom label (without
-an automatic separator); `TitanTemplate.lua:660–704` positions the native text
-relative to the icon or button. The adapter verifies the broker/frame identity,
-actual rendered text, label settings, native widths and untruncated left-aligned
-geometry before arming either action. Only numeric geometry crosses into secure
-frames; Titan is never their parent or anchor. Titan source is unchanged.
+Each consumable's independent `UIParent`-owned secure button covers its complete
+native Titan entry. `TitanLDB.lua:563–575` creates the named native frame and
+attaches `.ldb_obj`; the adapter requires exact object identity, visibility,
+finite positive bounds and effective scales. Only converted numeric bounds
+cross into secure frames; Titan is never their parent or anchor. The independent
+secure root has its own `UIParent` anchor. Buttons follow their source strata
+and frame level rather than forcing themselves above unrelated modal UI.
+Food/Water overlap disarms ambiguous targets; hiding either restores the other.
+There is no main-entry visibility requirement or text/font/span measurement.
 
-The pinned `Blizzard_APIDocumentationGenerated/SimpleFontStringAPIDocumentation.lua`
-documents `GetUnboundedStringWidthForText(text)`, returning width in UI units.
-The adapter measures on Titan's actual FontString, not a separate hidden string
-with a copied font. That preserves the native text's rendering/scale context
-and embedded texture widths; `SetSmoothScaling` in the same API documentation
-explicitly describes font-height snapping for scaled strings. Actual clipping,
-native-width disagreement and invalid scales still disable consumption, with
-measured/native/available widths, height and scales in the failure message.
+`TitanConfig.lua:737–789` exposes plugin shift-left/right and bar selection, so
+entries remain independently positionable without forwarding Titan's drag
+handlers through protected buttons. Their complete bounds reserve mouse input.
+`Titan.lua:1611–1640` implements bar hiding by moving it off screen; out-of-combat
+geometry following also follows this movement. Titan source is unchanged.
 
-The broker generates only numeric item-file-ID textures at 14 by 14 UI units.
-It records each complete icon/label/count span with the text, selected ID and
-count. Native geometry includes the whole span, not just its caption. The adapter
-requires exact rendered broker text and matching snapshot/span data, so arbitrary
-foreign textures are not accepted. Custom labels still support colors only.
-Food/Water are the only bar components; announcement controls and local preview
-remain in their existing settings/menu without an announcement-status checkbox.
+Each data source supplies the selected numeric item-file-ID icon and compact
+count. Native item tooltips are populated independently by entry, including
+through the public `OnTooltipShow` callback when secure targets are unavailable.
+Disabled/empty selections do not arm an action; other LibDataBroker displays
+receive status/settings, never insecure item execution.
 
 Native `SecureTemplates.xml:4–9` in the same pinned UI-source snapshot supplies
 the secure `OnClick` handler. It is preserved; a hook handles right-click menus.
@@ -70,9 +66,11 @@ allocation, ownership-block inspection or another inventory selector.
 insecure creation, attributes and geometry are guarded outside combat. A
 pre-click revalidation disarms stale layout/selection targets outside combat.
 Per-frame out-of-combat layout checks follow Titan without source hooks or
-attaching its insecure templates to protected frames. Font measurement and
-protected changes stop during combat. Local fixtures assert these boundaries;
-they cannot prove live-client secure execution or absence of taint.
+attaching its insecure templates to protected frames. Protected changes stop
+during combat. Local fixtures assert these boundaries; they cannot prove
+live-client secure execution or absence of taint. Earlier single-entry native
+activation failed; the exact text-geometry predicate was not established.
+This replacement deliberately removes that design, not a proven root cause.
 
 ## Smart Consumables catalogue and maintenance
 

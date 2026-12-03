@@ -1,212 +1,198 @@
 local _, ns = ...
-local events = CreateFrame("Frame")
+local ICON = 134400
+local entries = {
+	{ kind = "food", name = "ForeverMacroManagerFood", label = "FMM Food" },
+	{ kind = "water", name = "ForeverMacroManagerWater", label = "FMM Water" },
+}
 local root
-local buttons, bounds = {}, {}
-local kinds = { "food", "water" }
-local fields = { food = "showFood", water = "showWater" }
-local titles = { food = "Food", water = "Water" }
 
-local function readable(value, kind)
-	return (not issecretvalue or not issecretvalue(value)) and type(value) == kind
+local function number(value)
+	return not (issecretvalue and issecretvalue(value)) and type(value) == "number"
+		and value == value and math.abs(value) < 10000000
 end
 
-local function finite(value)
-	return readable(value, "number") and value == value and math.abs(value) < 10000000
+local function selection(entry)
+	local state = ns.SmartConsumableSnapshot(entry.kind)
+	if not state or not state.enabled then return nil, "off" end
+	if state.pending then return nil, "pending (combat)" end
+	if not number(state.id) or state.id <= 0 or state.id % 1 ~= 0
+		or not number(state.count) or state.count <= 0 then return nil, "none" end
+	return state
 end
 
-local function uncolored(value)
-	if not readable(value, "string") then return end
-	return value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-end
-
-local function label(value)
-	value = uncolored(value)
-	-- Only the broker owns inline textures. Custom labels may contain colors, not markup.
-	if not value or value:find("[\r\n]") or value:find("|[^ ]") then return end
-	return value
-end
-
-local function tooltip(self)
-	GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-	local item = ns.SmartConsumableSnapshot(self.kind)
-	if item and item.enabled and not item.pending and item.id then
-		GameTooltip:SetItemByID(item.id)
-		GameTooltip:AddLine(titles[self.kind] .. " x" .. item.count, 1, 1, 1)
+local function tooltip(tip, entry)
+	local item, status = selection(entry)
+	if item then
+		tip:SetItemByID(item.id)
+		tip:AddLine(entry.label .. " x" .. item.count, 1, 1, 1)
 	else
-		GameTooltip:SetText(titles[self.kind] .. " unavailable")
+		tip:AddLine(entry.label .. ": " .. status, 1, 1, 1)
 	end
-	GameTooltip:AddLine("Left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
+	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
+	if entry.status then tip:AddLine(entry.status, 1, 1, 1, true) end
+end
+
+local function showTooltip(button, entry)
+	GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
+	tooltip(GameTooltip, entry)
 	GameTooltip:Show()
 end
 
-local function create()
-	root = CreateFrame("Frame", "ForeverMacroManagerTitanActions", UIParent, "SecureHandlerStateTemplate")
-	root:SetSize(1, 1)
-	root:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
-	for _, kind in ipairs(kinds) do
-		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. titles[kind],
-			root, "SecureActionButtonTemplate")
-		button.kind = kind
-		button:Hide()
-		button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-		button:SetAttribute("useOnKeyDown", false)
-		button:SetScript("OnEnter", tooltip)
-		button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-		button:HookScript("OnClick", function(self, mouse)
-			if mouse == "RightButton" then ns.ShowBrokerMenu(self) end
-		end)
-		buttons[kind] = button
-	end
-	-- Titan is never a parent or anchor of a protected frame.
-	RegisterStateDriver(root, "visibility", "[combat] hide; show")
+local function project(entry)
+	if not entry.object then return end
+	local item, status = selection(entry)
+	local icon = item and C_Item.GetItemIconByID(item.id)
+	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
+	entry.object.text = item and "x" .. item.count or status
 end
 
-local function layout()
-	local object = ns.BrokerObject
-	local frame = _G.TitanPanelForeverMacroManagerButton
-	local text = _G.TitanPanelForeverMacroManagerButtonText
-	if not object or not frame or frame.ldb_obj ~= object or not frame:IsVisible()
-		or not text or not text.GetObjectType or text:GetObjectType() ~= "FontString"
-		or text:GetParent() ~= frame or not text:IsVisible() then
-		return nil, "Titan food/water clicks unavailable: entry or text absent/hidden."
+local function register()
+	if not LibStub or not ns.AnnouncementConfig then return end
+	local library = LibStub("LibDataBroker-1.1", true)
+	if not library then return end
+	for _, entry in ipairs(entries) do
+		if not entry.object then
+			entry.object = library:GetDataObjectByName(entry.name) or library:NewDataObject(entry.name, {
+				type = "data source", label = entry.label, text = "none", icon = ICON,
+				OnClick = function(frame, mouse)
+					if mouse == "RightButton" then ns.ShowBrokerMenu(frame) end
+				end,
+				OnTooltipShow = function(tip) tooltip(tip, entry) end,
+			})
+		end
+		project(entry)
 	end
-	local plugins = Titan_G and Titan_G.plugins
-	if not plugins or type(plugins.GetVar) ~= "function" then
-		return nil, "Titan food/water clicks unavailable: unsupported Titan layout."
+end
+
+local function geometry(entry)
+	local frame = _G["TitanPanel" .. entry.name .. "Button"]
+	if not entry.object or not frame or frame.ldb_obj ~= entry.object or not frame:IsVisible() then
+		return nil, "Consume target unavailable: Titan entry absent or hidden."
 	end
-	local function setting(key) return plugins.GetVar("ForeverMacroManager", key) end
-	local prefix = ""
-	if setting("ShowLabelText") then
-		if setting("CustomLabelTextShow") then
-			prefix = label(setting("CustomLabelText"))
+	local left, bottom, width, height = frame:GetLeft(), frame:GetBottom(), frame:GetWidth(), frame:GetHeight()
+	local scale, uiScale = frame:GetEffectiveScale(), UIParent:GetEffectiveScale()
+	local level = frame:GetFrameLevel()
+	if not number(left) or not number(bottom) or not number(width) or not number(height)
+		or width <= 0 or height <= 0 or not number(scale) or scale <= 0
+		or not number(uiScale) or uiScale <= 0 or not number(level) then
+		return nil, "Consume target unavailable: invalid Titan bounds or scale."
+	end
+	local ratio = scale / uiScale
+	left, bottom, width, height = left * ratio, bottom * ratio, width * ratio, height * ratio
+	if not number(left) or not number(bottom) or not number(width) or not number(height)
+		or width <= 0 or height <= 0 then return nil, "Consume target unavailable: invalid scaled Titan bounds." end
+	return { frame = frame, left = left, bottom = bottom, width = width, height = height,
+		strata = frame:GetFrameStrata(), level = level + 1 }
+end
+
+local function targets()
+	local result, rectangles = {}, {}
+	for _, entry in ipairs(entries) do
+		local rect, status = geometry(entry)
+		rectangles[entry.kind] = rect
+		local item = selection(entry)
+		if rect and item then
+			rect.id = item.id
+			result[entry.kind] = rect
+			entry.status = nil
 		else
-			prefix = label(object.label)
-			if prefix and prefix ~= "" then prefix = prefix .. ": " end
+			entry.status = status or "Consume target unavailable: no enabled selection."
 		end
 	end
-	local rendered = uncolored(text:GetText())
-	if not setting("ShowRegularText") or not prefix or not rendered
-		or rendered ~= prefix .. object.text or text:GetJustifyH() ~= "LEFT"
-		or (text.IsTruncated and text:IsTruncated()) then
-		return nil, "Titan food/water clicks unavailable: text hidden, changed or unsupported."
-	end
-	if type(text.GetUnboundedStringWidthForText) ~= "function" then
-		return nil, "Titan food/water clicks unavailable: native text measurement missing."
-	end
-	-- Use the rendered FontString's native context, including its scaling and our textures.
-	local function width(value) return text:GetUnboundedStringWidthForText(value) end
-	local renderedWidth = width(rendered)
-	local textWidth, textHeight = text:GetWidth(), text:GetHeight()
-	local nativeWidth = text:GetStringWidth()
-	local x, y = text:GetLeft(), text:GetBottom()
-	local scale, uiScale = text:GetEffectiveScale(), UIParent:GetEffectiveScale()
-	local strata, level = frame:GetFrameStrata(), frame:GetFrameLevel()
-	local validStrata = { BACKGROUND = true, LOW = true, MEDIUM = true, HIGH = true,
-		DIALOG = true, FULLSCREEN = true, FULLSCREEN_DIALOG = true, TOOLTIP = true }
-	if not readable(strata, "string") or not validStrata[strata] or not finite(level) or level < 0 then
-		return nil, "Titan food/water clicks unavailable: layer missing."
-	end
-	for _, value in ipairs({ renderedWidth or false, textWidth or false, textHeight or false, nativeWidth or false,
-		x or false, y or false, scale or false, uiScale or false }) do
-		if not finite(value) then return nil, "Titan food/water clicks unavailable: geometry missing." end
-	end
-	if renderedWidth <= 0 or textWidth + 0.5 < renderedWidth or textHeight <= 0
-		or math.abs(nativeWidth - renderedWidth) > 0.5 or scale <= 0 or uiScale <= 0 then
-		return nil, ("Titan food/water clicks unavailable: clipped or unsupported geometry "
-			.. "(measured=%.3f, native=%.3f, available=%.3f, height=%.3f, scales=%.4f/%.4f).")
-			:format(renderedWidth, nativeWidth, textWidth, textHeight, scale, uiScale)
-	end
-	local result, config = {}, ns.InitializeBrokerConfig()
-	for _, kind in ipairs(kinds) do
-		local item = ns.SmartConsumableSnapshot(kind)
-		local segment = ns.BrokerConsumableSegments and ns.BrokerConsumableSegments[kind]
-		if config[fields[kind]] and item and item.enabled and not item.pending
-			and finite(item.id) and item.id > 0 and item.id % 1 == 0
-			and finite(item.count) and item.count > 0 then
-			if not segment or segment.id ~= item.id or segment.count ~= item.count
-				or object.text:sub(segment.first, segment.last) ~= segment.text then
-				return nil, "Titan food/water clicks unavailable: selected section is refreshing."
-			end
-			local before = width(prefix .. object.text:sub(1, segment.first - 1))
-			local through = width(prefix .. object.text:sub(1, segment.last))
-			if not finite(before) or not finite(through) or through <= before or through > renderedWidth + 0.5 then
-				return nil, "Titan food/water clicks unavailable: native section geometry missing."
-			end
-			local ratio = scale / uiScale
-			result[kind] = { x = (x + before) * ratio, y = y * ratio,
-				width = (through - before) * ratio, height = textHeight * ratio, id = item.id,
-				strata = strata, level = level + 1 }
+	local food, water = rectangles.food, rectangles.water
+	if food and water and food.left < water.left + water.width and water.left < food.left + food.width
+		and food.bottom < water.bottom + water.height and water.bottom < food.bottom + food.height then
+		for _, entry in ipairs(entries) do
+			result[entry.kind] = nil
+			entry.status = "Consume targets overlap: separate Food and Water in Titan."
 		end
 	end
-	return result, "Titan: left-click Food/Water to consume outside combat; right-click for settings."
+	return result
 end
 
 local function same(a, b)
-	return a and b and a.x == b.x and a.y == b.y and a.width == b.width
-		and a.height == b.height and a.id == b.id and a.strata == b.strata and a.level == b.level
+	return a and b and a.frame == b.frame and a.id == b.id and a.left == b.left and a.bottom == b.bottom
+		and a.width == b.width and a.height == b.height and a.strata == b.strata and a.level == b.level
 end
 
-local function disarm(kind)
-	local button = buttons[kind]
-	if bounds[kind] then
-		button:SetAttribute("type1", nil)
-		button:SetAttribute("item1", nil)
+local function disarm(entry)
+	local button = entry.button
+	if not button or not entry.bounds then return end
+	button:SetAttribute("type1", nil)
+	button:SetAttribute("item1", nil)
+	if GameTooltip:GetOwner() == button then GameTooltip:Hide() end
+	button:Hide()
+	entry.bounds = nil
+end
+
+local function create()
+	root = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
+	root:SetSize(1, 1)
+	root:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+	RegisterStateDriver(root, "visibility", "[combat] hide; show")
+	for _, entry in ipairs(entries) do
+		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. (entry.kind == "food" and "Food" or "Water"),
+			root, "SecureActionButtonTemplate")
+		entry.button = button
+		button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		button:EnableMouse(true)
+		button:SetAttribute("useOnKeyDown", false)
 		button:Hide()
-		bounds[kind] = nil
+		button:SetScript("PreClick", function()
+			if not InCombatLockdown() and not same(entry.bounds, targets()[entry.kind]) then disarm(entry) end
+		end)
+		-- Preserve SecureActionButtonTemplate's native OnClick item dispatch.
+		button:HookScript("OnClick", function(self, mouse)
+			if mouse == "RightButton" then ns.ShowBrokerMenu(self) end
+		end)
+		button:SetScript("OnEnter", function(self) showTooltip(self, entry) end)
+		button:SetScript("OnLeave", function(self)
+			if GameTooltip:GetOwner() == self then GameTooltip:Hide() end
+		end)
 	end
 end
 
-local function refresh()
-	if InCombatLockdown() then
-		ns.TitanConsumableStatus = "Titan food/water clicks hidden in combat; refresh resumes afterward."
-		return
-	end
-	if not ns.BrokerObject then return end
-	-- No protected resources are needed unless Titan actually has our broker frame.
+local function sync()
+	if InCombatLockdown() then return end
+	local current = targets()
 	if not root then
-		local frame = _G.TitanPanelForeverMacroManagerButton
-		if not frame or frame.ldb_obj ~= ns.BrokerObject then
-			ns.TitanConsumableStatus = "Food/water clicks require a visible Titan text entry."
-			return
-		end
+		if not current.food and not current.water then return end
 		create()
-		for _, kind in ipairs(kinds) do
-			buttons[kind]:SetScript("PreClick", function(_, mouse)
-				if InCombatLockdown() or mouse ~= "LeftButton" then return end
-				local current = layout()
-				-- A click arriving between a layout/selection change and OnUpdate must not use the old target.
-				for _, candidate in ipairs(kinds) do
-					if not same(bounds[candidate], current and current[candidate]) then disarm(candidate) end
-				end
-			end)
-		end
 	end
-	local current, status = layout()
-	ns.TitanConsumableStatus = status
-	for _, kind in ipairs(kinds) do
-		local target, button = current and current[kind], buttons[kind]
-		if not target then
-			disarm(kind)
-		elseif not same(bounds[kind], target) then
-			button:SetAttribute("type1", nil)
+	for _, entry in ipairs(entries) do
+		local rect = current[entry.kind]
+		if not rect then
+			disarm(entry)
+		elseif not same(entry.bounds, rect) then
+			local button = entry.button
+			button:SetFrameStrata(rect.strata)
+			button:SetFrameLevel(rect.level)
 			button:ClearAllPoints()
-			button:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", target.x, target.y)
-			button:SetSize(target.width, target.height)
-			button:SetFrameStrata(target.strata)
-			button:SetFrameLevel(target.level)
-			button:SetAttribute("item1", "item:" .. target.id)
+			button:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", rect.left, rect.bottom)
+			button:SetSize(rect.width, rect.height)
 			button:SetAttribute("type1", "item")
+			button:SetAttribute("item1", "item:" .. rect.id)
 			button:Show()
-			bounds[kind] = target
+			entry.bounds = rect
 		end
 	end
 end
 
-ns.WatchSmartConsumables(refresh)
-ns.WatchBrokerSettings(refresh)
-for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "ADDON_LOADED",
-	"PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UI_SCALE_CHANGED" }) do
-	events:RegisterEvent(event)
-end
-events:SetScript("OnEvent", refresh)
-events:SetScript("OnUpdate", refresh)
+ns.WatchSmartConsumables(function()
+	for _, entry in ipairs(entries) do project(entry) end
+	sync()
+	for _, entry in ipairs(entries) do
+		if entry.button and GameTooltip:GetOwner() == entry.button then
+			if InCombatLockdown() or not entry.button:IsVisible() then GameTooltip:Hide()
+			else showTooltip(entry.button, entry) end
+		end
+	end
+end)
+local events = CreateFrame("Frame")
+for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
+	"PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(event) end
+events:SetScript("OnEvent", function()
+	register()
+	sync()
+end)
+events:SetScript("OnUpdate", sync)

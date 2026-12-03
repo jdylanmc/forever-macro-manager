@@ -166,34 +166,12 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
 		end)
 	end
-	local broker, brokerControls
-	if ns.InitializeBrokerConfig then
-		broker, brokerControls = ns.InitializeBrokerConfig(), {}
-		label("Titan Panel / broker entry")
-		label("Available automatically with Titan Panel or another LibDataBroker display. Hide or place it through your display addon.\n"
-			.. "In Titan, click the selected-item icon or Food/Water text to consume outside combat; hover for the native item tooltip.\n"
-			.. "Right-click either section for settings. Other displays provide status only. Combat hides the consume targets.")
-		for _, option in ipairs({
-			{ "showFood", "Show food in entry text" }, { "showWater", "Show water in entry text" },
-		}) do
-			brokerControls[option[1]] = checkbox("Broker" .. option[1], option[2], option[1], ns.SetBrokerSetting)
-		end
-		for _, field in ipairs({ "icon", "label" }) do
-			local key = field
-			label("Entry " .. key)
-			local control = CreateFrame("DropdownButton", prefix .. "Broker" .. key, panel, "WowStyle1DropdownTemplate")
-			control:SetSize(340, 26)
-			items[#items + 1] = { object = control, maxWidth = 340 }
-			control:SetupMenu(function(_, root)
-				for _, option in ipairs(ns.BrokerDisplayChoices[key]) do
-					local value, caption = option[1], option[2]
-					root:CreateRadio(caption, function() return broker[key] == value end,
-						function() ns.SetBrokerSetting(key, value) end)
-				end
-			end)
-			brokerControls[key] = control
-		end
-		ns.WatchBrokerSettings(function() panel:Refresh("broker") end)
+	if ns.ShowBrokerMenu then
+		label("Titan Panel entries")
+		label("FMM opens macros/settings. FMM Food and FMM Water show selected-item icons and counts.\n"
+			.. "Show, hide and position each independently in Titan's plugin/bar configuration; hiding one does not disable another.\n"
+			.. "Click a whole consumable entry outside combat to consume; hover for its native item tooltip. Right-click for settings.\n"
+			.. "Combat hides consume targets. Other LibDataBroker displays provide status and settings only.")
 	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end
@@ -217,15 +195,6 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 				else control:SetChecked(smart[setting]) end
 			end
 			smartStatus:SetText(ns.SmartConsumableState())
-		end
-		if broker and (not key or key == "broker") then
-			for setting, control in pairs(brokerControls) do
-				if ns.BrokerDisplayChoices[setting] then
-					for _, option in ipairs(ns.BrokerDisplayChoices[setting]) do
-						if broker[setting] == option[1] then control:OverrideText(option[2]) end
-					end
-				else control:SetChecked(broker[setting]) end
-			end
 		end
 	end
 	function panel:Layout(width)
