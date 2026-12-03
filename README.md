@@ -57,6 +57,32 @@ selection-range getter, the space check conservatively requires room without
 subtracting selected text: shorten a near-limit draft first, even if replacing
 its selection would fit. Otherwise native selection replacement is preserved.
 
+## Optional Titan Panel entry
+
+With Titan Panel installed, **FMM (Forever Macro Manager)** provides one LibDataBroker
+data-source entry automatically. No libraries are bundled or required; without
+Titan (or another LibDataBroker display), the rest of the addon works normally.
+Titan owns entry placement and visibility: enable/hide it in Titan's plugin menu.
+
+- **Left-click:** open Blizzard's macro window (outside combat).
+- **Right-click:** open the macro window or all addon settings; toggle Smart
+  Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
+  fallback; select existing announcement output; preview the template locally.
+  Preview never sends chat, regardless of output or SAY fallback.
+- In **/fmm** settings or the macro window's **Custom** tab, choose a macro,
+  selected-food/water or hidden icon, a short/full label, and food, water
+  and cast-announcement text components. Preferences are account-wide and stay
+  synchronized between these views and the menu. Titan also has its own
+  label/icon display switches for hiding the label or icon. With all text components hidden, `FMM` remains
+  as a minimal clickable caption.
+
+Food/water text shows the existing manager's selected supported item and carried
+count, not a second selection policy. Combat shows pending status rather than
+stale inventory; selection/count updates resume after combat. Tooltips include
+the manager's eligibility, catalogue and deferred-maintenance diagnostics.
+**No broker click casts spells, uses items or runs macros.** Use the existing
+food/water macros on Blizzard action bars. A secure macro strip is not included.
+
 ## Copy or move a character macro to Shared
 
 Select a macro in Blizzard's character-specific tab. Two buttons appear below

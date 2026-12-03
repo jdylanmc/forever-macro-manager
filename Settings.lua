@@ -6,15 +6,22 @@ local OUTPUTS = {
 	{ "PREVIEW", "Local preview (no chat)" },
 }
 local views = {}
+local listeners = {}
+
+function ns.WatchAnnouncementSettings(listener)
+	listeners[#listeners + 1] = listener
+end
+
+function ns.AnnouncementSettingsChanged(key)
+	ns.ClearAnnouncement()
+	for _, view in ipairs(views) do view:Refresh(key) end
+	for _, listener in ipairs(listeners) do listener() end
+end
 
 function ns.CreateAnnouncementSettings(parent, config, prefix)
 	local panel = CreateFrame("Frame", nil, parent)
 	panel:Hide()
 	local items = {}
-	local function changed(key)
-		ns.ClearAnnouncement()
-		for _, view in ipairs(views) do view:Refresh(key) end
-	end
 	local function label(content)
 		local font = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		font:SetJustifyH("LEFT")
@@ -24,8 +31,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		items[#items + 1] = { object = font, label = true }
 		return font
 	end
-	local function checkbox(suffix, content, key, owner, onChange)
-		owner = owner or config
+	local function checkbox(suffix, content, key, onChange)
 		local control = CreateFrame("CheckButton", prefix .. suffix, panel, "UICheckButtonTemplate")
 		control:SetSize(26, 26)
 		local caption = control:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -36,8 +42,8 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		ns.ThemeText(caption, "body")
 		items[#items + 1] = { object = control, caption = caption }
 		control:SetScript("OnClick", function(self)
-			owner[key] = self:GetChecked() == true
-			(onChange or changed)(key)
+			if onChange then onChange(key, self:GetChecked() == true)
+			else ns.SetAnnouncementSetting(key, self:GetChecked() == true) end
 		end)
 		return control
 	end
@@ -53,8 +59,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		for _, option in ipairs(OUTPUTS) do
 			local value, caption = option[1], option[2]
 			root:CreateRadio(caption, function() return config.output == value end, function()
-				config.output = value
-				changed("output")
+				ns.SetAnnouncementSetting("output", value)
 			end)
 		end
 	end)
@@ -69,8 +74,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		local value = self:GetText()
 		if ns.ValidAnnouncementTemplate(value) then
 			if config.template ~= value then
-				config.template = value
-				changed("template")
+				ns.SetAnnouncementSetting("template", value)
 			end
 		else
 			ns.AnnouncementNotice("template not saved: use 1–200 bytes, no control characters or | markup.")
@@ -95,9 +99,6 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 	preview:SetText("Preview template locally")
 	preview:SetScript("OnClick", function() save(template); ns.PreviewAnnouncement() end)
 	local smart, smartControls, smartStatus
-	local function smartChanged()
-		ns.RefreshSmartConsumables()
-	end
 	if ns.InitializeSmartConsumables then
 		smart = ns.InitializeSmartConsumables()
 		smartControls = {}
@@ -105,7 +106,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		label("Click or drag Food/Water onto a Blizzard action bar. Creates or reuses two Shared macros, never character slots.\n"
 			.. "You can also save /fmm-smart-tooltip then /fmm-best-food (or /fmm-best-water) in a Shared macro.")
 		local function check(suffix, caption, key)
-			smartControls[key] = checkbox("Smart" .. suffix, caption, key, smart, smartChanged)
+			smartControls[key] = checkbox("Smart" .. suffix, caption, key, ns.SetSmartConsumableSetting)
 		end
 		local function dropdown(suffix, caption, key, options)
 			label(caption)
@@ -116,8 +117,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 				for _, option in ipairs(options) do
 					local value, title = option[1], option[2]
 					root:CreateRadio(title, function() return smart[key] == value end, function()
-						smart[key] = value
-						smartChanged()
+						ns.SetSmartConsumableSetting(key, value)
 					end)
 				end
 			end)
@@ -166,6 +166,35 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
 		end)
 	end
+	local broker, brokerControls
+	if ns.InitializeBrokerConfig then
+		broker, brokerControls = ns.InitializeBrokerConfig(), {}
+		label("Titan Panel / broker entry")
+		label("Available automatically with Titan Panel or another LibDataBroker display. Hide or place it through your display addon.\n"
+			.. "Status only: food/water use stays on Blizzard action bars. Combat selection/count updates wait until combat ends.")
+		for _, option in ipairs({
+			{ "showFood", "Show food in entry text" }, { "showWater", "Show water in entry text" },
+			{ "showAnnouncements", "Show cast announcements in entry text" },
+		}) do
+			brokerControls[option[1]] = checkbox("Broker" .. option[1], option[2], option[1], ns.SetBrokerSetting)
+		end
+		for _, field in ipairs({ "icon", "label" }) do
+			local key = field
+			label("Entry " .. key)
+			local control = CreateFrame("DropdownButton", prefix .. "Broker" .. key, panel, "WowStyle1DropdownTemplate")
+			control:SetSize(340, 26)
+			items[#items + 1] = { object = control, maxWidth = 340 }
+			control:SetupMenu(function(_, root)
+				for _, option in ipairs(ns.BrokerDisplayChoices[key]) do
+					local value, caption = option[1], option[2]
+					root:CreateRadio(caption, function() return broker[key] == value end,
+						function() ns.SetBrokerSetting(key, value) end)
+				end
+			end)
+			brokerControls[key] = control
+		end
+		ns.WatchBrokerSettings(function() panel:Refresh("broker") end)
+	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end
 		if not key or key == "sayFallback" then fallback:SetChecked(config.sayFallback) end
@@ -188,6 +217,15 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 				else control:SetChecked(smart[setting]) end
 			end
 			smartStatus:SetText(ns.SmartConsumableState())
+		end
+		if broker and (not key or key == "broker") then
+			for setting, control in pairs(brokerControls) do
+				if ns.BrokerDisplayChoices[setting] then
+					for _, option in ipairs(ns.BrokerDisplayChoices[setting]) do
+						if broker[setting] == option[1] then control:OverrideText(option[2]) end
+					end
+				else control:SetChecked(broker[setting]) end
+			end
 		end
 	end
 	function panel:Layout(width)

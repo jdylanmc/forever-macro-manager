@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1819592
 ## SavedVariables: ForeverMacroManagerDB
-## OptionalDeps: ForeverThemes
+## OptionalDeps: ForeverThemes, Titan
 
 Themes.lua
 Settings.lua
@@ -13,6 +13,7 @@ ConsumableCatalog.lua
 SmartConsumables.lua
 Announcements.lua
 SmartTooltip.lua
+Broker.lua
 Changelog.lua
 Reference.lua
 OriginalRecipes.lua

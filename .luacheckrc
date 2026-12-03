@@ -18,6 +18,7 @@ read_globals = {
 	"C_GamepadUI", "C_ClickBindings", "InClickBindingMode",
 	"C_ActionBar", "ActionBarButtonEventsFrame", "SecureCmdOptionParse",
 	"EditMacro", "UnitLevel",
+	"LibStub", "MenuUtil", "ShowMacroFrame",
 }
 
 globals = {

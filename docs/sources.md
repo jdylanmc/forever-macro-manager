@@ -1,5 +1,36 @@
 # Source notes
 
+## Optional Titan Panel / LibDataBroker entry
+
+The installed Titan Panel 9.3.7 bridge was inspected on 2026-12-03:
+`Titan/TitanLDB.lua` documents and implements LibDataBroker 1.1 `data source`
+objects, creation/attribute-change callbacks, click forwarding and
+`OnTooltipShow`. `TitanUI/Tools.lua:297–325` demonstrates those public broker
+callbacks and a native context menu. These files are reference-only; no Titan
+implementation, libraries or artwork were copied or bundled.
+
+`Broker.lua` registers one stable `ForeverMacroManager` object using the optional
+shared LibDataBroker library. Titan owns placement and visibility. Registration
+retries on addon/login/world events when LibStub or the library is not available
+yet, without a polling loop. Food/water components read the manager's snapshot
+and notifications; announcement controls share the existing validated settings
+and pending-cast clearing path. Display preferences do not change selection.
+Labels stay nonempty (short/full): Titan 9.3.7 captures the initial label as its
+plugin menu caption and only subscribes to label changes if it initially exists.
+Use Titan's own label-visibility switch to hide it without losing the menu caption.
+
+The native macro-window launcher was verified in
+`Gethe/wow-ui-source@d9c22e32cb240afb82bb2ecefbb78ef935333f59`,
+`Interface/AddOns/Blizzard_MacroUI/Blizzard_MacroUI_Bootstrap.lua:3–10`:
+`ShowMacroFrame()` loads the native addon then shows its editor. The broker
+blocks this launcher in combat. Other callbacks only open settings, change
+preferences through existing maintenance rules or call the local preview.
+They never execute a macro, item or spell. Combat status is explicitly pending;
+the broker does not bypass the manager's deferred inventory/maintenance rules.
+Local tests model optional-library lifecycle, settings/menu synchronization and
+combat boundaries; actual Titan rendering, placement, reload and taint behavior
+still need installed-client verification.
+
 ## Smart Consumables catalogue and maintenance
 
 `docs/smart-consumables-catalogue.json` revision 1 records the reviewed
