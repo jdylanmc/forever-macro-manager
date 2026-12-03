@@ -3,7 +3,7 @@ local events = CreateFrame("Frame")
 local NAME, ICON = "ForeverMacroManager", 134400
 local config, object
 local listeners = {}
-local defaults = { icon = "ADDON", label = "SHORT", showFood = true, showWater = true, showAnnouncements = true }
+local defaults = { icon = "ADDON", label = "SHORT", showFood = true, showWater = true }
 ns.BrokerDisplayChoices = {
 	icon = { { "ADDON", "Macro icon" }, { "FOOD", "Selected food" }, { "WATER", "Selected water" }, { "NONE", "No icon" } },
 	label = { { "SHORT", "FMM" }, { "FULL", "Forever Macro Manager" } },
@@ -33,48 +33,52 @@ function ns.WatchBrokerSettings(listener)
 	listeners[#listeners + 1] = listener
 end
 
-local function consumable(kind, compact)
-	local state = ns.SmartConsumableSnapshot(kind)
+local function consumable(kind, compact, state)
+	state = state or ns.SmartConsumableSnapshot(kind)
 	if not state or not state.enabled then return "off" end
 	if state.pending then return "pending (combat)" end
 	if not state.id then return "none" end
 	return (compact and "" or state.name .. " ") .. "x" .. state.count
 end
 
-local function announcements()
-	local state = ns.AnnouncementConfig
-	if not state.enabled then return "off" end
-	return state.output .. (state.sayFallback and " + SAY fallback" or "")
+local function itemIcon(state)
+	local texture = state and state.enabled and not state.pending and state.id
+		and C_Item.GetItemIconByID(state.id)
+	if (issecretvalue and issecretvalue(texture)) or type(texture) ~= "number"
+		or texture <= 0 or texture % 1 ~= 0 then return ICON end
+	return texture
 end
 
 -- Each component projects authoritative state; the Titan adapter owns secure regions.
 local components = {
 	{ setting = "showFood", title = "Food", kind = "food", read = function() return consumable("food") end },
 	{ setting = "showWater", title = "Water", kind = "water", read = function() return consumable("water") end },
-	{ setting = "showAnnouncements", title = "Casts", read = announcements },
 }
 
 local function icon()
 	if config.icon == "NONE" then return "" end
 	if config.icon == "FOOD" or config.icon == "WATER" then
 		local state = ns.SmartConsumableSnapshot(config.icon:lower())
-		if state and state.enabled and not state.pending and state.id then
-			local texture = C_Item.GetItemIconByID(state.id)
-			if (not issecretvalue or not issecretvalue(texture)) and texture then return texture end
-		end
+		return itemIcon(state)
 	end
 	return ICON
 end
 
 local function refresh()
 	if not object then return end
-	local parts = {}
+	local parts, segments, offset = {}, {}, 0
 	for _, component in ipairs(components) do
 		if config[component.setting] then
-			parts[#parts + 1] = component.title .. (component.kind and " " or ": ")
-				.. (component.kind and consumable(component.kind, true) or component.read())
+			local state = ns.SmartConsumableSnapshot(component.kind)
+			local part = "|T" .. itemIcon(state) .. ":14:14:0:0|t " .. component.title
+				.. " " .. consumable(component.kind, true, state)
+			segments[component.kind] = { first = offset + 1, last = offset + #part,
+				text = part, id = state and state.id, count = state and state.count }
+			parts[#parts + 1] = part
+			offset = offset + #part + #" | "
 		end
 	end
+	ns.BrokerConsumableSegments = segments
 	object.label = config.label == "FULL" and "Forever Macro Manager" or "FMM"
 	object.text = #parts > 0 and table.concat(parts, " | ") or "FMM"
 	object.icon = icon()
@@ -168,7 +172,6 @@ local function register()
 end
 
 ns.WatchSmartConsumables(refresh)
-ns.WatchAnnouncementSettings(refresh)
 for _, event in ipairs({
 	"ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
 }) do events:RegisterEvent(event) end

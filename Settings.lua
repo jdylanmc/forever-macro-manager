@@ -171,10 +171,10 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		broker, brokerControls = ns.InitializeBrokerConfig(), {}
 		label("Titan Panel / broker entry")
 		label("Available automatically with Titan Panel or another LibDataBroker display. Hide or place it through your display addon.\n"
-			.. "Status only: food/water use stays on Blizzard action bars. Combat selection/count updates wait until combat ends.")
+			.. "In Titan, click the selected-item icon or Food/Water text to consume outside combat; hover for the native item tooltip.\n"
+			.. "Right-click either section for settings. Other displays provide status only. Combat hides the consume targets.")
 		for _, option in ipairs({
 			{ "showFood", "Show food in entry text" }, { "showWater", "Show water in entry text" },
-			{ "showAnnouncements", "Show cast announcements in entry text" },
 		}) do
 			brokerControls[option[1]] = checkbox("Broker" .. option[1], option[2], option[1], ns.SetBrokerSetting)
 		end

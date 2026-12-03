@@ -86,11 +86,16 @@ local function setup(withTitan)
 			function text:GetSpacing() return self.spacing or 0 end
 			function text:GetJustifyH() return self.justify or "LEFT" end
 			function text:IsTruncated() return self.truncated or false end
-			function text:GetStringWidth()
-				local value = self.text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+			function text:GetUnboundedStringWidthForText(value)
+				local icons = 0
+				value = value:gsub("|T%d+:14:14:0:0|t", function()
+					icons = icons + 14
+					return ""
+				end):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
 				local _, size = self:GetFont()
-				return #value * size / 2
+				return icons + #value * size / 2 * (self.nativeGlyphScale or 1)
 			end
+			function text:GetStringWidth() return self:GetUnboundedStringWidthForText(self.text) end
 			return text
 		end
 		return frame
@@ -144,15 +149,15 @@ end
 describe("single-entry Titan secure consumables", function()
 	it("independently consumes authoritative food and water using native item actions and no macros", function()
 		local world = setup()
-		assert.equals("Food x2 | Water x25 | Casts: AUTO", world.object.text)
+		assert.equals("|T117:14:14:0:0|t Food x2 | |T159:14:14:0:0|t Water x25", world.object.text)
 		local food, water = world:button("food"), world:button("water")
 		assert.same({ "LeftButtonUp", "RightButtonUp" }, food.clicks)
 		assert.is_false(food.attributes.useOnKeyDown)
 		assert.equals(world.env.UIParent, food.parent.parent)
 		assert.equals(world.env.UIParent, food.anchorRelative)
 		assert.equals(135, food:GetLeft()) -- 100 + "FMM: " (5 * 7).
-		assert.equals(49, food:GetWidth())
-		assert.equals(205, water:GetLeft()) -- Food plus separator occupies 10 * 7.
+		assert.equals(70, food:GetWidth()) -- Icon (14), space (7) and Food x2 (49).
+		assert.equals(226, water:GetLeft())
 		world:click("food")
 		assert.equals("item:117", world.used)
 		world:click("water")
@@ -166,6 +171,8 @@ describe("single-entry Titan secure consumables", function()
 		assert.equals(117, world.env.GameTooltip.item)
 		assert.equals(food, world.env.GameTooltip.owner)
 		assert.is_true(world.env.GameTooltip.shown)
+		world:button("water"):Fire("OnEnter")
+		assert.equals(159, world.env.GameTooltip.item)
 		food:Fire("OnLeave")
 		assert.is_false(world.env.GameTooltip.shown)
 		world:click("food", "RightButton")
@@ -240,7 +247,7 @@ describe("single-entry Titan secure consumables", function()
 		world:tick()
 		local food = world:button("food")
 		assert.near((300 + 80) * 0.75, food:GetLeft(), 0.00001)
-		assert.near(70 * 0.75, food:GetWidth(), 0.00001)
+		assert.near(94 * 0.75, food:GetWidth(), 0.00001)
 		assert.near(600 * 0.75, food:GetBottom(), 0.00001)
 		world.titanSettings.ShowLabelText = false
 		world:render()
@@ -267,6 +274,57 @@ describe("single-entry Titan secure consumables", function()
 		world:tick()
 		assert.equals(mutations, world.mutations)
 		assert.is_true(food:IsVisible())
+	end)
+
+	it("measures in the rendered native font context rather than a copied font at a different scale", function()
+		local world = setup()
+		world.text.nativeGlyphScale = 1.125
+		world:render()
+		world:tick()
+		local food = world:button("food")
+		assert.is_true(food:IsVisible())
+		assert.near(139.375, food:GetLeft(), 0.00001)
+		assert.near(77, food:GetWidth(), 0.00001)
+		world:click("food")
+		assert.equals("item:117", world.used)
+		world.text:SetWidth(1)
+		world:tick()
+		assert.is_false(food:IsVisible())
+		assert.matches("available=1.000", world.namespace.TitanConsumableStatus, 1, true)
+		assert.matches("native=", world.namespace.TitanConsumableStatus, 1, true)
+	end)
+
+	it("updates trusted item icons with selection and rejects foreign embedded textures and missing native measurement", function()
+		local world = setup()
+		world.namespace.SetBrokerSetting("icon", "NONE")
+		assert.equals("", world.object.icon)
+		world.items.food.id = 1113
+		world:changed()
+		world:render()
+		world:tick()
+		assert.matches("|T1113:14:14:0:0|t Food x2", world.object.text, 1, true)
+		world:click("food")
+		assert.equals("item:1113", world.used)
+		world.text:SetText(world.text:GetText():gsub("|T1113:", "|T999:"))
+		world:tick()
+		assert.is_false(world:button("food"):IsVisible())
+		world:render()
+		world.text.GetUnboundedStringWidthForText = false
+		world:tick()
+		assert.matches("native text measurement missing", world.namespace.TitanConsumableStatus, 1, true)
+		assert.is_false(world:button("water"):IsVisible())
+	end)
+
+	it("does not inject untrusted icon paths into the broker", function()
+		local world = setup()
+		world.env.C_Item.GetItemIconByID = function() return "|T999:14|t" end
+		world:changed()
+		world:render()
+		world:tick()
+		assert.matches("|T134400:14:14:0:0|t Food x2", world.object.text, 1, true)
+		assert.is_nil(world.object.text:find("|T999:", 1, true))
+		world:click("food")
+		assert.equals("item:117", world.used)
 	end)
 
 	it("omits disabled/empty/hidden components independently and restores available selections", function()
@@ -311,6 +369,8 @@ describe("single-entry Titan secure consumables", function()
 		world.items.food.id = 1113
 		world:click("food")
 		assert.is_nil(world.used)
+		world:changed()
+		world:render()
 		world:tick()
 		world:click("food")
 		assert.equals("item:1113", world.used)

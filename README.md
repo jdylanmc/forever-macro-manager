@@ -64,33 +64,39 @@ data-source entry automatically. No libraries are bundled or required; without
 Titan (or another LibDataBroker display), the rest of the addon works normally.
 Titan owns entry placement and visibility: enable/hide it in Titan's plugin menu.
 
-- **Left-click Food / Water:** consume that selected item, outside combat.
-  The compact `Food x2 | Water x25` segments are independent click targets;
-  hover either for its native item tooltip. No macro slots or helper macros
-  are required.
+- **Left-click Food / Water or its item icon:** consume that selected item,
+  outside combat. Each compact `Food x2 | Water x25` section has its own selected
+  item icon, label/count and native item tooltip. The separator is not a consume
+  target. No macro slots or helper macros are required.
 - **Left-click elsewhere:** open Blizzard's macro window (outside combat).
 - **Right-click:** open the macro window or all addon settings; toggle Smart
   Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
   Preview never sends chat, regardless of output or SAY fallback.
 - In **/fmm** settings or the macro window's **Custom** tab, choose a macro,
-  selected-food/water or hidden icon, a short/full label, and food, water
-  and cast-announcement text components. Preferences are account-wide and stay
+  selected-food/water or hidden launcher icon, a short/full label, and food/water
+  text components. Their selected-item icons are independent of the launcher
+  icon choice. Announcement controls remain in settings/right-click, not the
+  bar text. Preferences are account-wide and stay
   synchronized between these views and the menu. Titan also has its own
   label/icon display switches for hiding the label or icon. With all text components hidden, `FMM` remains
   as a minimal clickable caption.
 
 Food/water counts use the existing manager's supported-item selection, not a
 second selection policy. Item names remain in tooltips. Disabled, empty or hidden
-components have no consume action. Right-click on either segment opens the same
-settings menu, never consumes. Use the icon/label or other text to drag the Titan
-entry; the food/water targets reserve their own mouse input.
+components have no consume action; unavailable items use a question-mark icon.
+Right-click on either segment opens the same settings menu, never consumes.
+Use the launcher icon/label to drag the Titan entry, or move it through Titan's
+settings if both are hidden; the food/water icons and text reserve their own
+mouse input.
 
 Consumption requires Titan's visible, untruncated text, using its normal
 left-aligned layout. Labels (including custom/color labels), icons, font size,
 scale and position are followed outside combat. Unsupported markup/layout,
 hidden text or an unresolved Titan entry disables consumption; the entry tooltip
-explains why. Other LibDataBroker displays retain status and normal clicks, not
+explains why, with numeric geometry details when clipping/width checks fail.
+Only the broker's own item textures are accepted; custom-label textures/links
+are unsupported. Other LibDataBroker displays retain status and normal clicks, not
 secure consumption. A click during a layout/selection transition can be ignored;
 click again once the entry has settled.
 

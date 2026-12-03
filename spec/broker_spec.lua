@@ -148,17 +148,19 @@ describe("optional Titan / LibDataBroker entry", function()
 		entry(world:context(), "Enable cast announcements").action()
 		assert.is_false(world.named.BrokerCustomEnabled:GetChecked())
 		assert.is_false(world.named.ForeverMacroManagerAnnounceEnabled:GetChecked())
-		assert.matches("Casts: off", world:object().text, 1, true)
+		assert.is_nil(world:object().text:find("Casts", 1, true))
 		world.named.ForeverMacroManagerAnnounceEnabled:Click()
 		local outputs = entry(world:context(), "Cast-announcement output")
 		entry(outputs, "PREVIEW").action()
 		assert.equals("PREVIEW", db.output)
 		assert.equals("Local preview (no chat)", world.named.BrokerCustomOutput.text)
-		assert.matches("Casts: PREVIEW", world:object().text, 1, true)
+		assert.is_nil(world:object().text:find("PREVIEW", 1, true))
 	end)
 
 	it("persists one customized entry across reload and validates malformed saved choices", function()
-		local world, db = setup("ready", { broker = { icon = "invalid", label = 5, showFood = "yes" } })
+		local world, db = setup("ready", {
+			broker = { icon = "invalid", label = 5, showFood = "yes", showAnnouncements = true },
+		})
 		local ns = world.namespace
 		assert.equals("ADDON", db.broker.icon)
 		assert.is_false(ns.SetBrokerSetting("icon", "invalid"))
@@ -168,7 +170,7 @@ describe("optional Titan / LibDataBroker entry", function()
 		world.named.ForeverMacroManagerAnnounceBrokershowFood:Click()
 		assert.is_false(db.broker.showFood)
 		ns.SetBrokerSetting("showWater", false)
-		ns.SetBrokerSetting("showAnnouncements", false)
+		assert.is_false(ns.SetBrokerSetting("showAnnouncements", false))
 		ns.SetBrokerSetting("label", "FULL")
 		ns.SetBrokerSetting("icon", "NONE")
 		assert.equals("Forever Macro Manager", world:object().label)
@@ -185,6 +187,8 @@ describe("optional Titan / LibDataBroker entry", function()
 	it("updates entry display dropdowns in both settings views without creating another object", function()
 		local world, db = setup("ready")
 		world.namespace.CreateAnnouncementSettings(world.env.UIParent, db, "BrokerCustom")
+		assert.is_nil(world.named.BrokerCustomBrokershowAnnouncements)
+		assert.is_nil(world.named.ForeverMacroManagerAnnounceBrokershowAnnouncements)
 		local labels = world.named.BrokerCustomBrokerlabel.menu
 		for _, option in ipairs(labels) do
 			if option.label == "Forever Macro Manager" then option.action() end
@@ -202,6 +206,7 @@ describe("optional Titan / LibDataBroker entry", function()
 		world.env.C_Item.GetItemIconByID = function() return texture end
 		world:event("PLAYER_ENTERING_WORLD")
 		assert.equals(134400, world:object().icon)
+		assert.is_nil(world:object().text:find("Casts", 1, true))
 		assert.equals(1, world.creations)
 	end)
 

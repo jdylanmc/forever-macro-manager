@@ -38,15 +38,33 @@ same broker's compact Food/Water text. The 9.3.7 sources were rechecked:
 `TitanTemplate.lua:529–540,599–604` substitutes the exact custom label (without
 an automatic separator); `TitanTemplate.lua:660–704` positions the native text
 relative to the icon or button. The adapter verifies the broker/frame identity,
-actual rendered text, label settings, font metrics and untruncated left-aligned
+actual rendered text, label settings, native widths and untruncated left-aligned
 geometry before arming either action. Only numeric geometry crosses into secure
 frames; Titan is never their parent or anchor. Titan source is unchanged.
+
+The pinned `Blizzard_APIDocumentationGenerated/SimpleFontStringAPIDocumentation.lua`
+documents `GetUnboundedStringWidthForText(text)`, returning width in UI units.
+The adapter measures on Titan's actual FontString, not a separate hidden string
+with a copied font. That preserves the native text's rendering/scale context
+and embedded texture widths; `SetSmoothScaling` in the same API documentation
+explicitly describes font-height snapping for scaled strings. Actual clipping,
+native-width disagreement and invalid scales still disable consumption, with
+measured/native/available widths, height and scales in the failure message.
+
+The broker generates only numeric item-file-ID textures at 14 by 14 UI units.
+It records each complete icon/label/count span with the text, selected ID and
+count. Native geometry includes the whole span, not just its caption. The adapter
+requires exact rendered broker text and matching snapshot/span data, so arbitrary
+foreign textures are not accepted. Custom labels still support colors only.
+Food/Water are the only bar components; announcement controls and local preview
+remain in their existing settings/menu without an announcement-status checkbox.
 
 Native `SecureTemplates.xml:4–9` in the same pinned UI-source snapshot supplies
 the secure `OnClick` handler. It is preserved; a hook handles right-click menus.
 `type1 = "item"`, `item1 = "item:<ID>"`, release-click registration and explicit
 `useOnKeyDown = false` use native hardware-click item dispatch, not an insecure
-execution API (`SecureTemplates.lua:418–439,792–825`). The existing snapshot supplies the selected item without macro
+execution API (`SecureTemplates.lua:418–439,792–825`). The existing snapshot
+supplies the selected item without macro
 allocation, ownership-block inspection or another inventory selector.
 `SecureHandlerStateTemplate` with a combat visibility driver hides the regions;
 insecure creation, attributes and geometry are guarded outside combat. A

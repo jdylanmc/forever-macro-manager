@@ -1,6 +1,6 @@
 local _, ns = ...
 local events = CreateFrame("Frame")
-local root, measure
+local root
 local buttons, bounds = {}, {}
 local kinds = { "food", "water" }
 local fields = { food = "showFood", water = "showWater" }
@@ -14,11 +14,15 @@ local function finite(value)
 	return readable(value, "number") and value == value and math.abs(value) < 10000000
 end
 
-local function plain(value)
+local function uncolored(value)
 	if not readable(value, "string") then return end
-	value = value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-	-- Color is the only supported markup; textures, links and line breaks fail closed.
-	if value:find("[\r\n]") or value:find("|[^ ]") then return end
+	return value:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+end
+
+local function label(value)
+	value = uncolored(value)
+	-- Only the broker owns inline textures. Custom labels may contain colors, not markup.
+	if not value or value:find("[\r\n]") or value:find("|[^ ]") then return end
 	return value
 end
 
@@ -39,10 +43,6 @@ local function create()
 	root = CreateFrame("Frame", "ForeverMacroManagerTitanActions", UIParent, "SecureHandlerStateTemplate")
 	root:SetSize(1, 1)
 	root:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
-	measure = events:CreateFontString(nil, "OVERLAY")
-	measure:Hide()
-	measure:SetWordWrap(false)
-	measure:SetNonSpaceWrap(false)
 	for _, kind in ipairs(kinds) do
 		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. titles[kind],
 			root, "SecureActionButtonTemplate")
@@ -59,11 +59,6 @@ local function create()
 	end
 	-- Titan is never a parent or anchor of a protected frame.
 	RegisterStateDriver(root, "visibility", "[combat] hide; show")
-end
-
-local function width(text)
-	measure:SetText(text)
-	return measure:GetStringWidth()
 end
 
 local function layout()
@@ -83,26 +78,23 @@ local function layout()
 	local prefix = ""
 	if setting("ShowLabelText") then
 		if setting("CustomLabelTextShow") then
-			prefix = plain(setting("CustomLabelText"))
+			prefix = label(setting("CustomLabelText"))
 		else
-			prefix = plain(object.label)
+			prefix = label(object.label)
 			if prefix and prefix ~= "" then prefix = prefix .. ": " end
 		end
 	end
-	local rendered = plain(text:GetText())
+	local rendered = uncolored(text:GetText())
 	if not setting("ShowRegularText") or not prefix or not rendered
 		or rendered ~= prefix .. object.text or text:GetJustifyH() ~= "LEFT"
 		or (text.IsTruncated and text:IsTruncated()) then
 		return nil, "Titan food/water clicks unavailable: text hidden, changed or unsupported."
 	end
-	local font, size, flags = text:GetFont()
-	local spacing = text:GetSpacing()
-	if not readable(font, "string") or not finite(size) or size <= 0 or not finite(spacing)
-		or not readable(flags, "string") then
-		return nil, "Titan food/water clicks unavailable: font metrics missing."
+	if type(text.GetUnboundedStringWidthForText) ~= "function" then
+		return nil, "Titan food/water clicks unavailable: native text measurement missing."
 	end
-	measure:SetFont(font, size, flags)
-	measure:SetSpacing(spacing)
+	-- Use the rendered FontString's native context, including its scaling and our textures.
+	local function width(value) return text:GetUnboundedStringWidthForText(value) end
 	local renderedWidth = width(rendered)
 	local textWidth, textHeight = text:GetWidth(), text:GetHeight()
 	local nativeWidth = text:GetStringWidth()
@@ -120,28 +112,30 @@ local function layout()
 	end
 	if renderedWidth <= 0 or textWidth + 0.5 < renderedWidth or textHeight <= 0
 		or math.abs(nativeWidth - renderedWidth) > 0.5 or scale <= 0 or uiScale <= 0 then
-		return nil, "Titan food/water clicks unavailable: clipped or unsupported geometry."
+		return nil, ("Titan food/water clicks unavailable: clipped or unsupported geometry "
+			.. "(measured=%.3f, native=%.3f, available=%.3f, height=%.3f, scales=%.4f/%.4f).")
+			:format(renderedWidth, nativeWidth, textWidth, textHeight, scale, uiScale)
 	end
 	local result, config = {}, ns.InitializeBrokerConfig()
 	for _, kind in ipairs(kinds) do
 		local item = ns.SmartConsumableSnapshot(kind)
+		local segment = ns.BrokerConsumableSegments and ns.BrokerConsumableSegments[kind]
 		if config[fields[kind]] and item and item.enabled and not item.pending
 			and finite(item.id) and item.id > 0 and item.id % 1 == 0
 			and finite(item.count) and item.count > 0 then
-			local caption = titles[kind] .. " x" .. item.count
-			-- Search only the broker value, never a custom label which may repeat the caption.
-			local first, last = object.text:find(caption, 1, true)
-			if first and (first == 1 or object.text:sub(first - 3, first - 1) == " | ")
-				and (last == #object.text or object.text:sub(last + 1, last + 3) == " | ") then
-				local before = width(prefix .. object.text:sub(1, first - 1))
-				local through = width(prefix .. object.text:sub(1, last))
-				if finite(before) and finite(through) and through > before and through <= renderedWidth + 0.5 then
-					local ratio = scale / uiScale
-					result[kind] = { x = (x + before) * ratio, y = y * ratio,
-						width = (through - before) * ratio, height = textHeight * ratio, id = item.id,
-						strata = strata, level = level + 1 }
-				end
+			if not segment or segment.id ~= item.id or segment.count ~= item.count
+				or object.text:sub(segment.first, segment.last) ~= segment.text then
+				return nil, "Titan food/water clicks unavailable: selected section is refreshing."
 			end
+			local before = width(prefix .. object.text:sub(1, segment.first - 1))
+			local through = width(prefix .. object.text:sub(1, segment.last))
+			if not finite(before) or not finite(through) or through <= before or through > renderedWidth + 0.5 then
+				return nil, "Titan food/water clicks unavailable: native section geometry missing."
+			end
+			local ratio = scale / uiScale
+			result[kind] = { x = (x + before) * ratio, y = y * ratio,
+				width = (through - before) * ratio, height = textHeight * ratio, id = item.id,
+				strata = strata, level = level + 1 }
 		end
 	end
 	return result, "Titan: left-click Food/Water to consume outside combat; right-click for settings."
