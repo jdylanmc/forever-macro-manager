@@ -40,7 +40,8 @@ finite positive bounds and effective scales. Only converted numeric bounds
 cross into secure frames; Titan is never their parent or anchor. The independent
 secure root has its own `UIParent` anchor, 1x1 bounds, mouse input disabled and
 `FULLSCREEN_DIALOG` strata. Buttons inherit that stratum and default child
-levels instead of copying Titan's. Only each exact entry rectangle accepts mouse input.
+levels instead of copying Titan's. Only each exact entry rectangle accepts
+mouse input.
 This layer also puts those rectangles above lower-layer modal UI; overlapping
 windows must be closed or the entry hidden when that UI needs the space.
 Source-layer changes still invalidate the pre-click snapshot.
@@ -72,56 +73,19 @@ pre-click revalidation disarms stale layout/selection targets outside combat.
 Per-frame out-of-combat layout checks follow Titan without source hooks or
 attaching its insecure templates to protected frames. Protected changes stop
 during combat. Local fixtures assert these boundaries; they cannot prove
-live-client secure execution or absence of taint. Earlier single-entry native
-activation failed; the exact text-geometry predicate was not established.
-This replacement deliberately removes that design, not a proven root cause.
+live-client secure execution or absence of taint. Unavailable broker clicks and
+stale pre-click rejections show a local error; tooltips retain availability
+status. Successful secure clicks have no addon status output.
 
-The installed split candidate subsequently rendered selected icons/counts but
-native clicks did nothing. Human samples reported visible buttons with
-`type1=item`, `item1=item:4599` (Food) and `item1=item:8766` (Water), plus the
-selected Food tooltip without an unavailable status. These samples do not prove
-pointer delivery, the hover route or the state at `PreClick`. A chat edit-box
-mouse-focus sample is not evidence of a blocker over a consumable entry.
-
-The temporary click-trace build distinguishes the broker callback
-(`TitanLDB.lua:242–246`), secure `PreClick`, and the hook after native `OnClick`.
-It reports only local receipts through the existing error-message frame and
-local chat. Tooltips identify which callback populated them. Native attributes,
-visibility and source/overlay/root layers are read, never altered by tracing;
-stale-target rejection remains unchanged, with a specific visible reason.
-The installed trace build subsequently reported an actual Water click as
-`BROKER: visible=true type1=item item1=item:8766; overlay did not receive this click`
-with `source=MEDIUM/1 overlay=MEDIUM/2 root=MEDIUM/1`. This establishes a
-pointer-routing miss, not a native item-dispatch failure. Layer numbers alone
-do not establish the engine's reason for that miss.
-
-The bounded routing repair restores the successful prototype's independent
-`FULLSCREEN_DIALOG` root and inherited child strata/levels. Its root bounds,
-entry bounds, native direct-item action and combat driver are otherwise
-unchanged. No raising, top-level changes, input propagation overrides or Titan
-mutations are introduced. The following native contracts were rechecked in
-the same pinned snapshot:
-
-- `Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua:1281–1303`
-  defines `SetFrameLevel` and `SetFrameStrata` as protected operations.
-- `SimpleScriptRegionAPIDocumentation.lua:73–82` defines protected `EnableMouse`;
-  root input is explicitly disabled, while the existing buttons enable it.
-- `Blizzard_FrameXML/SecureTemplatesBase.xml:4` gives `SecureFrameTemplate`
-  `protected="true"` and `propagateMouseInputMask="Clicks"`. The XML schema
-  (`Blizzard_SharedXML/UI.xsd:558–567`) distinguishes this mask from
-  `propagateMouseInput`; it does not explain the client's hit-test behavior.
-  The mask is not evidence that these buttons propagate or miss clicks.
-- `SecureTemplates.xml:4–9` and `SecureTemplates.lua:418–439,792–825` retain
-  native secure item dispatch and release-click gating.
-
-The strata order and default parent/child inheritance are described in
-[Frame Strata](https://warcraft.wiki.gg/wiki/Frame_Strata), a secondary
-reference; the successful prototype is the available native observation for
-this root policy. Its macro action is deliberately not copied. Local tests
-cover the API boundary, source immutability and guards, and replay the recorded
-broker event; they do not simulate the client's physical hit testing.
-Receipts remain enabled for installed-client confirmation. Neither a precise
-engine root cause nor successful routing/consumption is claimed.
+The pinned `Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua:1281–1303`
+defines protected frame-level/strata operations, and
+`SimpleScriptRegionAPIDocumentation.lua:73–82` defines protected `EnableMouse`.
+The strata order and default inheritance are described in
+[Frame Strata](https://warcraft.wiki.gg/wiki/Frame_Strata), a secondary reference.
+The independent-root policy was confirmed to consume items in the native client
+on 2026-12-03 (`59fd3c7`); that observation does not establish the exact engine
+reason the previous source-following layer failed. Independent hiding, combat
+transitions, modal overlap and taint behavior still require native acceptance.
 
 ## Smart Consumables catalogue and maintenance
 

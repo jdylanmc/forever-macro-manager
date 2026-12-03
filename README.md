@@ -95,10 +95,11 @@ need no text parsing or measurement. Secure buttons inherit an independent
 capture mouse input. Only the exact Food/Water rectangles reserve input. This
 puts those rectangles above lower-layer windows too: close an overlapping
 window or hide the entry in Titan when its controls need that space.
-Missing/invalid entry geometry or
-overlapping Food/Water entries disables the affected consume targets; tooltips
-explain unavailability. A click during a layout/selection transition can be
-ignored; click again once the entry has settled.
+Missing/invalid entry geometry or overlapping Food/Water entries disable the
+affected consume targets; tooltips explain unavailability. An unavailable
+consume click shows a local error, not an insecure fallback. A click during a
+layout/selection transition can be rejected; click again once the entry has
+settled. Successful secure clicks do not add status messages.
 
 Combat hides secure targets and shows pending status instead of stale inventory;
 updates resume after combat. No libraries are bundled or required. Without
@@ -106,29 +107,6 @@ Titan, the addon works normally; other LibDataBroker displays provide these
 entries' status/settings but not secure consumption. Existing action-bar helpers
 remain independent. Live secure-engine/taint and layout behavior still require
 installed-client verification after an addon update.
-
-### Temporary click-trace build
-
-This diagnostic candidate shows yellow **FMM Food/Water DIAG** receipts on
-left-click, also copied to local chat. No console command or setting is needed.
-Click each entry once and capture the screen:
-
-- **BROKER:** the display received the click, not the secure action button.
-  The receipt shows overlay visibility, actual `type1`/`item1`, an unavailable
-  reason if present, and source/overlay/root `strata/level`.
-- **PRE:** the secure button's `PreClick` ran. A rejected stale target includes
-  its disarming reason and cleared attributes.
-- **OVERLAY:** the hook after the native `OnClick` handler ran. `down` and
-  `keyDown` show the received phase and release-click setting. This is a
-  **receipt only, not confirmation of item use**.
-
-The item tooltip labels its hover route as **secure overlay** or **broker
-display**. Right-click settings remain unchanged and do not emit receipts.
-The installed build's Water receipt showed **BROKER** despite a visible,
-armed overlay at `MEDIUM/2` above a `MEDIUM/1` source. This candidate restores
-the working prototype's independent overlay layer, without changing direct
-item actions. Tracing itself remains read-only. Receipts stay enabled to check
-the next native click; **native routing and consumption are not yet verified**.
 
 ## Copy or move a character macro to Shared
 
