@@ -169,6 +169,9 @@ local function create()
 	root = CreateFrame("Frame", nil, UIParent, "SecureHandlerStateTemplate")
 	root:SetSize(1, 1)
 	root:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+	-- Keep the working prototype's independent layer instead of copying Titan's.
+	root:SetFrameStrata("FULLSCREEN_DIALOG")
+	root:EnableMouse(false)
 	RegisterStateDriver(root, "visibility", "[combat] hide; show")
 	for _, entry in ipairs(entries) do
 		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. (entry.kind == "food" and "Food" or "Water"),
@@ -220,8 +223,6 @@ local function sync()
 			disarm(entry)
 		elseif not same(entry.bounds, rect) then
 			local button = entry.button
-			button:SetFrameStrata(rect.strata)
-			button:SetFrameLevel(rect.level)
 			button:ClearAllPoints()
 			button:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", rect.left, rect.bottom)
 			button:SetSize(rect.width, rect.height)

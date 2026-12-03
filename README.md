@@ -90,7 +90,12 @@ unavailable selections use a question-mark icon. Right-click never consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
 scale and position outside combat. Custom labels, colors, fonts and hidden text
-need no text parsing or measurement. Missing/invalid entry geometry or
+need no text parsing or measurement. Secure buttons inherit an independent
+`FULLSCREEN_DIALOG` layer, rather than Titan's layer; their small root does not
+capture mouse input. Only the exact Food/Water rectangles reserve input. This
+puts those rectangles above lower-layer windows too: close an overlapping
+window or hide the entry in Titan when its controls need that space.
+Missing/invalid entry geometry or
 overlapping Food/Water entries disables the affected consume targets; tooltips
 explain unavailability. A click during a layout/selection transition can be
 ignored; click again once the entry has settled.
@@ -119,9 +124,11 @@ Click each entry once and capture the screen:
 
 The item tooltip labels its hover route as **secure overlay** or **broker
 display**. Right-click settings remain unchanged and do not emit receipts.
-Tracing does not alter layering, item actions, geometry or combat guards.
-This temporary build diagnoses the reported no-action clicks; it does not
-claim that native consumption is fixed.
+The installed build's Water receipt showed **BROKER** despite a visible,
+armed overlay at `MEDIUM/2` above a `MEDIUM/1` source. This candidate restores
+the working prototype's independent overlay layer, without changing direct
+item actions. Tracing itself remains read-only. Receipts stay enabled to check
+the next native click; **native routing and consumption are not yet verified**.
 
 ## Copy or move a character macro to Shared
 

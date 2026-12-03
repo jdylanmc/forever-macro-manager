@@ -38,8 +38,12 @@ native Titan entry. `TitanLDB.lua:563–575` creates the named native frame and
 attaches `.ldb_obj`; the adapter requires exact object identity, visibility,
 finite positive bounds and effective scales. Only converted numeric bounds
 cross into secure frames; Titan is never their parent or anchor. The independent
-secure root has its own `UIParent` anchor. Buttons follow their source strata
-and frame level rather than forcing themselves above unrelated modal UI.
+secure root has its own `UIParent` anchor, 1x1 bounds, mouse input disabled and
+`FULLSCREEN_DIALOG` strata. Buttons inherit that stratum and default child
+levels instead of copying Titan's. Only each exact entry rectangle accepts mouse input.
+This layer also puts those rectangles above lower-layer modal UI; overlapping
+windows must be closed or the entry hidden when that UI needs the space.
+Source-layer changes still invalidate the pre-click snapshot.
 Food/Water overlap disarms ambiguous targets; hiding either restores the other.
 There is no main-entry visibility requirement or text/font/span measurement.
 
@@ -85,12 +89,39 @@ It reports only local receipts through the existing error-message frame and
 local chat. Tooltips identify which callback populated them. Native attributes,
 visibility and source/overlay/root layers are read, never altered by tracing;
 stale-target rejection remains unchanged, with a specific visible reason.
-The pinned native `SecureTemplates.xml:4–9` and
-`SecureTemplates.lua:792–825` were rechecked. The successful prototype's
-`FULLSCREEN_DIALOG` root and macro action differ from production's
-source-following layers and direct item action. Neither difference is an
-established cause; neither was changed speculatively. A receipt proves a
-callback ran, not successful item dispatch or consumption.
+The installed trace build subsequently reported an actual Water click as
+`BROKER: visible=true type1=item item1=item:8766; overlay did not receive this click`
+with `source=MEDIUM/1 overlay=MEDIUM/2 root=MEDIUM/1`. This establishes a
+pointer-routing miss, not a native item-dispatch failure. Layer numbers alone
+do not establish the engine's reason for that miss.
+
+The bounded routing repair restores the successful prototype's independent
+`FULLSCREEN_DIALOG` root and inherited child strata/levels. Its root bounds,
+entry bounds, native direct-item action and combat driver are otherwise
+unchanged. No raising, top-level changes, input propagation overrides or Titan
+mutations are introduced. The following native contracts were rechecked in
+the same pinned snapshot:
+
+- `Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua:1281–1303`
+  defines `SetFrameLevel` and `SetFrameStrata` as protected operations.
+- `SimpleScriptRegionAPIDocumentation.lua:73–82` defines protected `EnableMouse`;
+  root input is explicitly disabled, while the existing buttons enable it.
+- `Blizzard_FrameXML/SecureTemplatesBase.xml:4` gives `SecureFrameTemplate`
+  `protected="true"` and `propagateMouseInputMask="Clicks"`. The XML schema
+  (`Blizzard_SharedXML/UI.xsd:558–567`) distinguishes this mask from
+  `propagateMouseInput`; it does not explain the client's hit-test behavior.
+  The mask is not evidence that these buttons propagate or miss clicks.
+- `SecureTemplates.xml:4–9` and `SecureTemplates.lua:418–439,792–825` retain
+  native secure item dispatch and release-click gating.
+
+The strata order and default parent/child inheritance are described in
+[Frame Strata](https://warcraft.wiki.gg/wiki/Frame_Strata), a secondary
+reference; the successful prototype is the available native observation for
+this root policy. Its macro action is deliberately not copied. Local tests
+cover the API boundary, source immutability and guards, and replay the recorded
+broker event; they do not simulate the client's physical hit testing.
+Receipts remain enabled for installed-client confirmation. Neither a precise
+engine root cause nor successful routing/consumption is claimed.
 
 ## Smart Consumables catalogue and maintenance
 
