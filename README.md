@@ -102,6 +102,27 @@ entries' status/settings but not secure consumption. Existing action-bar helpers
 remain independent. Live secure-engine/taint and layout behavior still require
 installed-client verification after an addon update.
 
+### Temporary click-trace build
+
+This diagnostic candidate shows yellow **FMM Food/Water DIAG** receipts on
+left-click, also copied to local chat. No console command or setting is needed.
+Click each entry once and capture the screen:
+
+- **BROKER:** the display received the click, not the secure action button.
+  The receipt shows overlay visibility, actual `type1`/`item1`, an unavailable
+  reason if present, and source/overlay/root `strata/level`.
+- **PRE:** the secure button's `PreClick` ran. A rejected stale target includes
+  its disarming reason and cleared attributes.
+- **OVERLAY:** the hook after the native `OnClick` handler ran. `down` and
+  `keyDown` show the received phase and release-click setting. This is a
+  **receipt only, not confirmation of item use**.
+
+The item tooltip labels its hover route as **secure overlay** or **broker
+display**. Right-click settings remain unchanged and do not emit receipts.
+Tracing does not alter layering, item actions, geometry or combat guards.
+This temporary build diagnoses the reported no-action clicks; it does not
+claim that native consumption is fixed.
+
 ## Copy or move a character macro to Shared
 
 Select a macro in Blizzard's character-specific tab. Two buttons appear below

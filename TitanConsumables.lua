@@ -20,7 +20,7 @@ local function selection(entry)
 	return state
 end
 
-local function tooltip(tip, entry)
+local function tooltip(tip, entry, route)
 	local item, status = selection(entry)
 	if item then
 		tip:SetItemByID(item.id)
@@ -30,11 +30,12 @@ local function tooltip(tip, entry)
 	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
 	if entry.status then tip:AddLine(entry.status, 1, 1, 1, true) end
+	tip:AddLine("Temporary click trace: hover=" .. route .. ". Receipts do not confirm item use.", 1, 0.82, 0, true)
 end
 
 local function showTooltip(button, entry)
 	GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
-	tooltip(GameTooltip, entry)
+	tooltip(GameTooltip, entry, "secure overlay")
 	GameTooltip:Show()
 end
 
@@ -44,24 +45,6 @@ local function project(entry)
 	local icon = item and C_Item.GetItemIconByID(item.id)
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
 	entry.object.text = item and "x" .. item.count or status
-end
-
-local function register()
-	if not LibStub or not ns.AnnouncementConfig then return end
-	local library = LibStub("LibDataBroker-1.1", true)
-	if not library then return end
-	for _, entry in ipairs(entries) do
-		if not entry.object then
-			entry.object = library:GetDataObjectByName(entry.name) or library:NewDataObject(entry.name, {
-				type = "data source", label = entry.label, text = "none", icon = ICON,
-				OnClick = function(frame, mouse)
-					if mouse == "RightButton" then ns.ShowBrokerMenu(frame) end
-				end,
-				OnTooltipShow = function(tip) tooltip(tip, entry) end,
-			})
-		end
-		project(entry)
-	end
 end
 
 local function geometry(entry)
@@ -110,6 +93,63 @@ local function targets()
 	return result
 end
 
+local function traceValue(value)
+	if issecretvalue and issecretvalue(value) then return "secret" end
+	if type(value) == "string" then return value:gsub("[%c|]", ""):sub(1, 80) end
+	if value == nil or type(value) == "boolean" or number(value) then return tostring(value) end
+	return "?"
+end
+
+local function layer(frame)
+	return frame and (traceValue(frame:GetFrameStrata()) .. "/" .. traceValue(frame:GetFrameLevel())) or "absent"
+end
+
+-- Temporary, local-only receipt tracing. Never dispatch or infer item use here.
+local function clickTrace(entry, route, down, display)
+	local button, source = entry.button, _G["TitanPanel" .. entry.name .. "Button"]
+	local reason, broker = entry.clickReason, route == "BROKER"
+	if broker then
+		targets()
+		reason = InCombatLockdown() and "combat" or entry.status or "overlay did not receive this click"
+		if display ~= source then route = "BROKER(other display)" end
+	end
+	local prefix = entry.label .. " DIAG "
+	local message = prefix .. route .. ": visible=" .. (button and traceValue(button:IsVisible()) or "absent")
+		.. " type1=" .. traceValue(button and button:GetAttribute("type1"))
+		.. " item1=" .. traceValue(button and button:GetAttribute("item1"))
+	if route == "OVERLAY" then
+		message = message .. " down=" .. traceValue(down)
+			.. " keyDown=" .. traceValue(button:GetAttribute("useOnKeyDown")) .. "; receipt only; item use unconfirmed"
+	end
+	if reason then message = message .. "; " .. reason end
+	UIErrorsFrame:AddMessage(message, 1, 0.82, 0)
+	ns.AnnouncementNotice(message)
+	if broker or (route == "PRE" and reason) then
+		local details = prefix .. "layers: source=" .. layer(source) .. " overlay=" .. layer(button) .. " root=" .. layer(root)
+		UIErrorsFrame:AddMessage(details, 1, 0.82, 0)
+		ns.AnnouncementNotice(details)
+	end
+end
+
+local function register()
+	if not LibStub or not ns.AnnouncementConfig then return end
+	local library = LibStub("LibDataBroker-1.1", true)
+	if not library then return end
+	for _, entry in ipairs(entries) do
+		if not entry.object then
+			entry.object = library:GetDataObjectByName(entry.name) or library:NewDataObject(entry.name, {
+				type = "data source", label = entry.label, text = "none", icon = ICON,
+				OnClick = function(frame, mouse)
+					if mouse == "RightButton" then ns.ShowBrokerMenu(frame)
+					elseif mouse == "LeftButton" then clickTrace(entry, "BROKER", nil, frame) end
+				end,
+				OnTooltipShow = function(tip) tooltip(tip, entry, "broker display") end,
+			})
+		end
+		project(entry)
+	end
+end
+
 local function same(a, b)
 	return a and b and a.frame == b.frame and a.id == b.id and a.left == b.left and a.bottom == b.bottom
 		and a.width == b.width and a.height == b.height and a.strata == b.strata and a.level == b.level
@@ -138,12 +178,27 @@ local function create()
 		button:EnableMouse(true)
 		button:SetAttribute("useOnKeyDown", false)
 		button:Hide()
-		button:SetScript("PreClick", function()
-			if not InCombatLockdown() and not same(entry.bounds, targets()[entry.kind]) then disarm(entry) end
+		button:SetScript("PreClick", function(_, mouse)
+			entry.clickReason = nil
+			if not InCombatLockdown() then
+				local previous, current = entry.bounds, targets()[entry.kind]
+				if not same(previous, current) then
+					local reason = entry.status or "target not armed"
+					if previous and current then
+						if previous.id ~= current.id then reason = "selection changed"
+						elseif previous.strata ~= current.strata or previous.level ~= current.level then reason = "Titan layer changed"
+						else reason = "Titan bounds/frame changed" end
+					end
+					disarm(entry)
+					entry.clickReason = "PreClick disarmed: " .. reason
+				end
+			end
+			if mouse == "LeftButton" then clickTrace(entry, "PRE") end
 		end)
 		-- Preserve SecureActionButtonTemplate's native OnClick item dispatch.
-		button:HookScript("OnClick", function(self, mouse)
-			if mouse == "RightButton" then ns.ShowBrokerMenu(self) end
+		button:HookScript("OnClick", function(self, mouse, down)
+			if mouse == "RightButton" then ns.ShowBrokerMenu(self)
+			elseif mouse == "LeftButton" then clickTrace(entry, "OVERLAY", down) end
 		end)
 		button:SetScript("OnEnter", function(self) showTooltip(self, entry) end)
 		button:SetScript("OnLeave", function(self)

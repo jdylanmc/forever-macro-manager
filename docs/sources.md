@@ -72,6 +72,26 @@ live-client secure execution or absence of taint. Earlier single-entry native
 activation failed; the exact text-geometry predicate was not established.
 This replacement deliberately removes that design, not a proven root cause.
 
+The installed split candidate subsequently rendered selected icons/counts but
+native clicks did nothing. Human samples reported visible buttons with
+`type1=item`, `item1=item:4599` (Food) and `item1=item:8766` (Water), plus the
+selected Food tooltip without an unavailable status. These samples do not prove
+pointer delivery, the hover route or the state at `PreClick`. A chat edit-box
+mouse-focus sample is not evidence of a blocker over a consumable entry.
+
+The temporary click-trace build distinguishes the broker callback
+(`TitanLDB.lua:242–246`), secure `PreClick`, and the hook after native `OnClick`.
+It reports only local receipts through the existing error-message frame and
+local chat. Tooltips identify which callback populated them. Native attributes,
+visibility and source/overlay/root layers are read, never altered by tracing;
+stale-target rejection remains unchanged, with a specific visible reason.
+The pinned native `SecureTemplates.xml:4–9` and
+`SecureTemplates.lua:792–825` were rechecked. The successful prototype's
+`FULLSCREEN_DIALOG` root and macro action differ from production's
+source-following layers and direct item action. Neither difference is an
+established cause; neither was changed speculatively. A receipt proves a
+callback ran, not successful item dispatch or consumption.
+
 ## Smart Consumables catalogue and maintenance
 
 `docs/smart-consumables-catalogue.json` revision 1 records the reviewed

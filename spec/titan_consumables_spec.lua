@@ -52,6 +52,7 @@ local function setup(withTitan)
 			self.attributes[attribute] = value
 			world.mutations = (world.mutations or 0) + 1
 		end
+		function frame:GetAttribute(attribute) return self.attributes[attribute] end
 		function frame:RegisterForClicks(...) self.clicks = { ... } end
 		if template and template:find("Secure", 1, true) then
 			assert.is_false(world.combat == true, "No combat protected creation")
@@ -71,6 +72,7 @@ local function setup(withTitan)
 					world.used = self.attributes.item1
 				end
 			end
+			frame.nativeClick = frame.scripts.OnClick
 		end
 		local visible = frame.IsVisible
 		function frame:IsVisible()
@@ -148,22 +150,107 @@ describe("independent Titan secure consumables", function()
 			assert.equals(item.id, world.env.GameTooltip.item)
 			assert.equals(button, world.env.GameTooltip.owner)
 			assert.is_true(world.env.GameTooltip.shown)
+			assert.matches("hover=secure overlay", world.env.GameTooltip.line, 1, true)
 			object.OnTooltipShow(world.env.GameTooltip)
 			assert.equals(item.id, world.env.GameTooltip.item)
+			assert.matches("hover=broker display", world.env.GameTooltip.line, 1, true)
 			button:Fire("OnLeave")
 			assert.is_false(world.env.GameTooltip.shown)
+			local receipts = #world.errors
 			world:click(kind, "RightButton")
 			assert.equals(button, world.menuFrame)
 			local generator = world.menuGenerator
 			object.OnClick(world.titanFrames[kind], "RightButton")
 			assert.equals(world.titanFrames[kind], world.menuFrame)
 			assert.equals(generator, world.menuGenerator)
+			assert.equals(receipts, #world.errors)
 			object.OnClick(world.titanFrames[kind], "LeftButton")
 		end
 		assert.is_nil(world.used)
 		assert.is_nil(world.macroOpens)
 		world:object().OnClick(world.env.UIParent, "LeftButton")
 		assert.equals(1, world.macroOpens)
+	end)
+
+	it("visibly distinguishes an underlying broker click from an armed overlay without consuming or changing protected state", function()
+		local world = setup()
+		local mutations = world.mutations
+		world:object("food").OnClick(world.titanFrames.food, "LeftButton")
+		assert.equals(2, #world.errors)
+		assert.matches("FMM Food DIAG BROKER: visible=true type1=item item1=item:117", world.errors[1], 1, true)
+		assert.matches("overlay did not receive this click", world.errors[1], 1, true)
+		assert.matches("source=MEDIUM/1 overlay=MEDIUM/2 root=MEDIUM/1", world.errors[2], 1, true)
+		assert.equals(world.errors[2], world.messages[#world.messages])
+		assert.equals(mutations, world.mutations)
+		assert.is_nil(world.used)
+		assert.is_nil(world.macroOpens)
+		assert.same({}, world.chat)
+	end)
+
+	it("emits separate PreClick and post-native OnClick receipts without replacing native dispatch or confirming consumption", function()
+		local world = setup()
+		local food = world:button("food")
+		assert.equals(food.nativeClick, food.scripts.OnClick)
+		local phases = {}
+		world.env.UIErrorsFrame.AddMessage = function(_, message)
+			phases[#phases + 1] = { message = message, used = world.used }
+		end
+		food:Fire("PreClick", "LeftButton")
+		food:Fire("OnClick", "LeftButton", false)
+		assert.equals(2, #phases)
+		assert.matches("DIAG PRE: visible=true type1=item item1=item:117", phases[1].message, 1, true)
+		assert.is_nil(phases[1].used)
+		assert.matches("DIAG OVERLAY:", phases[2].message, 1, true)
+		assert.matches("down=false keyDown=false; receipt only; item use unconfirmed", phases[2].message, 1, true)
+		assert.equals("item:117", phases[2].used)
+	end)
+
+	it("reports a PreClick layer rejection and cleared attributes rather than a silent ignored click", function()
+		local world = setup()
+		world.titanFrames.food:SetFrameLevel(30)
+		world:click("food")
+		assert.matches("DIAG PRE: visible=false type1=nil item1=nil; PreClick disarmed: Titan layer changed",
+			world.errors[1], 1, true)
+		assert.matches("source=MEDIUM/30 overlay=MEDIUM/2 root=MEDIUM/1", world.errors[2], 1, true)
+		assert.matches("DIAG OVERLAY:", world.errors[3], 1, true)
+		assert.is_nil(world.used)
+	end)
+
+	it("explains absent/hidden or disabled consume targets when the display receives the click", function()
+		local world = setup(false)
+		world:object("food").OnClick(world.env.UIParent, "LeftButton")
+		assert.matches("BROKER(other display): visible=absent type1=nil item1=nil", world.errors[1], 1, true)
+		assert.matches("Titan entry absent or hidden", world.errors[1], 1, true)
+		assert.is_nil(world:button("food"))
+		world:titan("food")
+		world.items.food.enabled = false
+		world:changed()
+		world:object("food").OnClick(world.titanFrames.food, "LeftButton")
+		assert.matches("visible=false type1=nil item1=nil", world.errors[3], 1, true)
+		assert.matches("no enabled selection", world.errors[3], 1, true)
+		assert.is_nil(world.used)
+	end)
+
+	it("keeps combat diagnostics read-only while explaining the hidden armed overlay", function()
+		local world = setup()
+		local mutations = world.mutations
+		world.combat = true
+		world:event("PLAYER_REGEN_DISABLED")
+		world:object("water").OnClick(world.titanFrames.water, "LeftButton")
+		assert.matches("FMM Water DIAG BROKER: visible=false type1=item item1=item:159; combat", world.errors[1], 1, true)
+		assert.equals(mutations, world.mutations)
+		assert.is_nil(world.used)
+	end)
+
+	it("redacts secret native attributes rather than copying them into visible receipts", function()
+		local world = setup()
+		local secret = "item:private-value"
+		world.secrets[secret] = true
+		world:button("food").attributes.item1 = secret
+		world:object("food").OnClick(world.titanFrames.food, "LeftButton")
+		assert.matches("item1=secret", world.errors[1], 1, true)
+		assert.is_nil(world.errors[1]:find(secret, 1, true))
+		assert.is_nil(world.used)
 	end)
 
 	it("does not need a main Titan frame or either other consumable frame", function()
