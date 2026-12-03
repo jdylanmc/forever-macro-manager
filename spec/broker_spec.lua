@@ -120,21 +120,40 @@ describe("optional Titan / LibDataBroker entry", function()
 		assert.equals(object, world:object())
 	end)
 
-	it("projects actual selections into separate item-icon/count objects without duplicating them in the launcher", function()
+	it("projects selected and usable bag quantities per kind from snapshots without per-frame inventory queries", function()
 		local world = setup("ready")
 		local food, water = world.objects.ForeverMacroManagerFood, world.objects.ForeverMacroManagerWater
 		world:carry({ 117, 159 }, { [117] = 4, [159] = 7 })
-		assert.equals("x4", food.text)
-		assert.equals("x7", water.text)
+		assert.equals("x4 (x4)", food.text)
+		assert.equals("x7 (x7)", water.text)
 		assert.equals(100117, food.icon)
 		assert.equals(100159, water.icon)
 		assert.is_nil(world:object().text)
-		world:carry({ 1113, 117 }, { [1113] = 2, [117] = 4 })
-		assert.equals("x2", food.text)
-		assert.equals("none", water.text)
+		world:carry({ 1113, 117, 159, 2288 }, { [1113] = 2, [117] = 4, [159] = 3, [2288] = 7 })
+		assert.equals("x2 (x6)", food.text)
+		assert.equals("x7 (x10)", water.text)
 		assert.equals(101113, food.icon)
+		world.counts[117], world.counts[159] = 9, 1
+		world:event("BAG_UPDATE_DELAYED")
+		world:tick()
+		assert.equals("x2 (x11)", food.text)
+		assert.equals("x7 (x8)", water.text)
+		local tip = { lines = {} }
+		function tip:SetItemByID(id) self.item = id end
+		function tip:AddLine(line) self.lines[#self.lines + 1] = line end
+		food.OnTooltipShow(tip)
+		assert.equals(1113, tip.item)
+		assert.matches("Total usable food in bags: x11 (includes selected item).", table.concat(tip.lines, "\n"), 1, true)
+		local scans, getCount = world.bagScans, world.env.C_Item.GetItemCount
+		world.env.C_Item.GetItemCount = function() error("Frame updates must use cached quantities") end
+		for _ = 1, 3 do world:tick() end
+		world.env.C_Item.GetItemCount = getCount
+		assert.equals(scans, world.bagScans)
+		assert.equals("x2 (x11)", food.text)
+		assert.equals("x7 (x8)", water.text)
 		world:carry({}, {})
 		assert.equals("none", food.text)
+		assert.equals("none", water.text)
 		assert.equals(134400, food.icon)
 	end)
 
@@ -195,7 +214,7 @@ describe("optional Titan / LibDataBroker entry", function()
 		world.env.C_Item.GetItemIconByID = function() return "|T999:16|t" end
 		world:event("PLAYER_ENTERING_WORLD")
 		assert.equals(134400, world.objects.ForeverMacroManagerWater.icon)
-		assert.equals("x8", world.objects.ForeverMacroManagerWater.text)
+		assert.equals("x8 (x8)", world.objects.ForeverMacroManagerWater.text)
 		assert.equals(3, world.creations)
 	end)
 
@@ -259,7 +278,7 @@ describe("optional Titan / LibDataBroker entry", function()
 		world.combat = false
 		world:event("PLAYER_REGEN_ENABLED")
 		world:tick()
-		assert.equals("x1", world.objects.ForeverMacroManagerFood.text)
+		assert.equals("x1 (x1)", world.objects.ForeverMacroManagerFood.text)
 		assert.equals(3, world.creations)
 	end)
 end)

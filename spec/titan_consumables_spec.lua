@@ -8,8 +8,8 @@ local function setup(withTitan)
 	local listeners = {}
 	world.objects, world.titanFrames = {}, {}
 	world.items = {
-		food = { enabled = true, id = 117, name = "Tough Jerky", count = 2 },
-		water = { enabled = true, id = 159, name = "Refreshing Spring Water", count = 25 },
+		food = { enabled = true, id = 117, name = "Tough Jerky", count = 2, totalCount = 12 },
+		water = { enabled = true, id = 159, name = "Refreshing Spring Water", count = 25, totalCount = 40 },
 	}
 	local function name(kind) return "ForeverMacroManager" .. (kind == "food" and "Food" or "Water") end
 	ns.SmartConsumableSnapshot = function(kind)
@@ -149,7 +149,7 @@ describe("independent Titan secure consumables", function()
 		for _, kind in ipairs({ "food", "water" }) do
 			local item, button, object = world.items[kind], world:button(kind), world:object(kind)
 			assert.equals(item.id + 100000, object.icon)
-			assert.equals("x" .. item.count, object.text)
+			assert.equals("x" .. item.count .. " (x" .. item.totalCount .. ")", object.text)
 			button:Fire("OnEnter")
 			assert.equals(item.id, world.env.GameTooltip.item)
 			assert.equals(button, world.env.GameTooltip.owner)
@@ -392,7 +392,7 @@ describe("independent Titan secure consumables", function()
 		world.items.food.enabled, world.items.food.id, world.items.food.count = true, 1113, 5
 		world:changed()
 		assert.equals(101113, world:object("food").icon)
-		assert.equals("x5", world:object("food").text)
+		assert.equals("x5 (x12)", world:object("food").text)
 		world:click("food")
 		assert.equals("item:1113", world.used)
 	end)

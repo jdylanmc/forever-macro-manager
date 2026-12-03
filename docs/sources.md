@@ -55,8 +55,24 @@ handlers through protected buttons. Their complete bounds reserve mouse input.
 geometry following also follows this movement. Titan source is unchanged.
 
 Each data source supplies the selected numeric item-file-ID icon and compact
-count. Native item tooltips are populated independently by entry, including
-through the public `OnTooltipShow` callback when secure targets are unavailable.
+`xN (xY)` quantities. `N` is the selected item's carried quantity; `Y` sums
+eligible usable units of that kind, including the selected item. The existing
+`SmartConsumables.lua` bag scan deduplicates item IDs and uses
+`C_Item.GetItemCount(id, false, false, false, false)` for each carried candidate,
+not slot/stack counts, bank contents or use charges. Totals accumulate inside
+the same eligibility branch before the unchanged ranking comparison. Existing
+level/usability, supported-catalogue, buff-food and combined-item rules apply.
+Combined items contribute independently to each eligible kind.
+
+The authoritative `SmartConsumableSnapshot` carries cached `totalCount` beside
+the selected `count`; existing listeners publish both after maintenance.
+Inventory/settings/item-data refreshes replace both, scan failures clear both,
+and pending combat snapshots retain the cache without displaying actionable
+counts in Titan. Late item metadata contributes on the existing data events.
+Titan only projects these snapshots; geometry polling does not scan inventory.
+Native item tooltips explain selected versus total quantities independently by
+entry, including through the public `OnTooltipShow` callback when secure targets
+are unavailable.
 Disabled/empty selections do not arm an action; other LibDataBroker displays
 receive status/settings, never insecure item execution.
 

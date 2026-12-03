@@ -24,7 +24,9 @@ local function tooltip(tip, entry)
 	local item, status = selection(entry)
 	if item then
 		tip:SetItemByID(item.id)
-		tip:AddLine(entry.label .. " x" .. item.count, 1, 1, 1)
+		tip:AddLine(entry.label .. ": selected x" .. item.count, 1, 1, 1)
+		tip:AddLine("Total usable " .. entry.kind .. " in bags: x" .. item.totalCount
+			.. " (includes selected item).", 1, 1, 1, true)
 	else
 		tip:AddLine(entry.label .. ": " .. status, 1, 1, 1)
 	end
@@ -43,7 +45,7 @@ local function project(entry)
 	local item, status = selection(entry)
 	local icon = item and C_Item.GetItemIconByID(item.id)
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
-	entry.object.text = item and "x" .. item.count or status
+	entry.object.text = item and ("x" .. item.count .. " (x" .. item.totalCount .. ")") or status
 end
 
 local function geometry(entry)

@@ -63,10 +63,10 @@ With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
-- **FMM Food:** selected food icon and count (`x2`); left-click anywhere on
-  this entry to consume that food outside combat.
-- **FMM Water:** selected water icon and count (`x25`); left-click anywhere on
-  this entry to consume that water outside combat.
+- **FMM Food:** selected food icon and quantities (`x2 (x20)`); left-click
+  anywhere on this entry to consume that food outside combat.
+- **FMM Water:** selected water icon and quantities (`x25 (x40)`); left-click
+  anywhere on this entry to consume that water outside combat.
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
 configuration. Food and Water work even if FMM or the other consumable entry is
@@ -83,8 +83,18 @@ to move them. Titan also controls labels, icons and text visibility.
   Consumables and announcement controls. Announcement status is not shown on
   the bar; the launcher does not duplicate Food/Water status.
 
-Counts and item actions use the existing manager's supported-item selection,
-not a second selection policy. No macro slots or helper macros are needed.
+Each entry shows **`xN (xY)`**: **N** is the selected item's quantity across
+bag stacks; **Y** is the total usable quantity of that kind in bags, including
+the selected item. These are individual items, not stack counts. Totals exclude
+banks, unusable/above-level items and unsupported items, and respect the existing
+buff-food/combined-item settings. A combined item contributes to each kind it
+is eligible for. Hover explains the selected and total quantities.
+
+Counts and item actions use the existing manager's supported-item scan and
+selection, not a second selection policy. Totals update with inventory,
+settings and item-data events, not per-frame bag scans. Unloaded metadata
+contributes after it becomes available. No macro slots or helper macros are
+needed.
 Disabled (`off`), empty (`none`) or hidden entries have no consume action;
 unavailable selections use a question-mark icon. Right-click never consumes.
 
