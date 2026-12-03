@@ -64,7 +64,11 @@ data-source entry automatically. No libraries are bundled or required; without
 Titan (or another LibDataBroker display), the rest of the addon works normally.
 Titan owns entry placement and visibility: enable/hide it in Titan's plugin menu.
 
-- **Left-click:** open Blizzard's macro window (outside combat).
+- **Left-click Food / Water:** consume that selected item, outside combat.
+  The compact `Food x2 | Water x25` segments are independent click targets;
+  hover either for its native item tooltip. No macro slots or helper macros
+  are required.
+- **Left-click elsewhere:** open Blizzard's macro window (outside combat).
 - **Right-click:** open the macro window or all addon settings; toggle Smart
   Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
@@ -76,12 +80,25 @@ Titan owns entry placement and visibility: enable/hide it in Titan's plugin menu
   label/icon display switches for hiding the label or icon. With all text components hidden, `FMM` remains
   as a minimal clickable caption.
 
-Food/water text shows the existing manager's selected supported item and carried
-count, not a second selection policy. Combat shows pending status rather than
-stale inventory; selection/count updates resume after combat. Tooltips include
-the manager's eligibility, catalogue and deferred-maintenance diagnostics.
-**No broker click casts spells, uses items or runs macros.** Use the existing
-food/water macros on Blizzard action bars. A secure macro strip is not included.
+Food/water counts use the existing manager's supported-item selection, not a
+second selection policy. Item names remain in tooltips. Disabled, empty or hidden
+components have no consume action. Right-click on either segment opens the same
+settings menu, never consumes. Use the icon/label or other text to drag the Titan
+entry; the food/water targets reserve their own mouse input.
+
+Consumption requires Titan's visible, untruncated text, using its normal
+left-aligned layout. Labels (including custom/color labels), icons, font size,
+scale and position are followed outside combat. Unsupported markup/layout,
+hidden text or an unresolved Titan entry disables consumption; the entry tooltip
+explains why. Other LibDataBroker displays retain status and normal clicks, not
+secure consumption. A click during a layout/selection transition can be ignored;
+click again once the entry has settled.
+
+Combat hides the secure targets and shows pending status instead of stale
+inventory; selection/count and click-region updates resume after combat.
+Existing action-bar helpers still work independently. This is native item use,
+not a general macro strip or spell launcher. Live secure-engine/taint and layout
+behavior must still be checked in the installed client after an addon update.
 
 ## Copy or move a character macro to Shared
 

@@ -19,6 +19,7 @@ read_globals = {
 	"C_ActionBar", "ActionBarButtonEventsFrame", "SecureCmdOptionParse",
 	"EditMacro", "UnitLevel",
 	"LibStub", "MenuUtil", "ShowMacroFrame",
+	"RegisterStateDriver", "Titan_G",
 }
 
 globals = {

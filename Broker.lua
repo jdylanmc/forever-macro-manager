@@ -33,12 +33,12 @@ function ns.WatchBrokerSettings(listener)
 	listeners[#listeners + 1] = listener
 end
 
-local function consumable(kind)
+local function consumable(kind, compact)
 	local state = ns.SmartConsumableSnapshot(kind)
 	if not state or not state.enabled then return "off" end
 	if state.pending then return "pending (combat)" end
 	if not state.id then return "none" end
-	return state.name .. " x" .. state.count
+	return (compact and "" or state.name .. " ") .. "x" .. state.count
 end
 
 local function announcements()
@@ -47,10 +47,10 @@ local function announcements()
 	return state.output .. (state.sayFallback and " + SAY fallback" or "")
 end
 
--- Each component projects authoritative state; none selects items or owns actions.
+-- Each component projects authoritative state; the Titan adapter owns secure regions.
 local components = {
-	{ setting = "showFood", title = "Food", read = function() return consumable("food") end },
-	{ setting = "showWater", title = "Water", read = function() return consumable("water") end },
+	{ setting = "showFood", title = "Food", kind = "food", read = function() return consumable("food") end },
+	{ setting = "showWater", title = "Water", kind = "water", read = function() return consumable("water") end },
 	{ setting = "showAnnouncements", title = "Casts", read = announcements },
 }
 
@@ -70,7 +70,10 @@ local function refresh()
 	if not object then return end
 	local parts = {}
 	for _, component in ipairs(components) do
-		if config[component.setting] then parts[#parts + 1] = component.title .. ": " .. component.read() end
+		if config[component.setting] then
+			parts[#parts + 1] = component.title .. (component.kind and " " or ": ")
+				.. (component.kind and consumable(component.kind, true) or component.read())
+		end
 	end
 	object.label = config.label == "FULL" and "Forever Macro Manager" or "FMM"
 	object.text = #parts > 0 and table.concat(parts, " | ") or "FMM"
@@ -131,6 +134,10 @@ local function menu(_, root)
 	root:CreateButton("Preview announcement locally (no chat)", ns.PreviewAnnouncement)
 end
 
+function ns.ShowBrokerMenu(frame)
+	MenuUtil.CreateContextMenu(frame, menu)
+end
+
 local function tooltip(tip)
 	tip:AddLine("Forever Macro Manager")
 	for _, component in ipairs(components) do
@@ -139,7 +146,7 @@ local function tooltip(tip)
 	tip:AddLine(InCombatLockdown() and "Inventory and maintenance updates resume after combat."
 		or ns.SmartConsumableState(), 1, 1, 1, true)
 	tip:AddLine("Left-click: macro window. Right-click: settings and common toggles.", 1, 1, 1, true)
-	tip:AddLine("Status only. Use food/water through native action-bar macros.", 1, 1, 1, true)
+	tip:AddLine(ns.TitanConsumableStatus or "Food/water clicks require a visible Titan text entry.", 1, 1, 1, true)
 end
 
 local function register()
@@ -153,9 +160,10 @@ local function register()
 		OnTooltipShow = tooltip,
 		OnClick = function(frame, button)
 			if button == "LeftButton" then openMacros()
-			elseif button == "RightButton" then MenuUtil.CreateContextMenu(frame, menu) end
+			elseif button == "RightButton" then ns.ShowBrokerMenu(frame) end
 		end,
 	})
+	ns.BrokerObject = object
 	refresh()
 end
 

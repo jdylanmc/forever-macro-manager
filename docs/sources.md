@@ -25,11 +25,36 @@ The native macro-window launcher was verified in
 `ShowMacroFrame()` loads the native addon then shows its editor. The broker
 blocks this launcher in combat. Other callbacks only open settings, change
 preferences through existing maintenance rules or call the local preview.
-They never execute a macro, item or spell. Combat status is explicitly pending;
+Those insecure callbacks never execute a macro, item or spell; native secure
+Food/Water regions are described below. Combat status is explicitly pending;
 the broker does not bypass the manager's deferred inventory/maintenance rules.
 Local tests model optional-library lifecycle, settings/menu synchronization and
 combat boundaries; actual Titan rendering, placement, reload and taint behavior
 still need installed-client verification.
+
+`TitanConsumables.lua` adds independent `UIParent`-owned secure regions for the
+same broker's compact Food/Water text. The 9.3.7 sources were rechecked:
+`TitanLDB.lua:281–330` constructs label/value and color wrappers;
+`TitanTemplate.lua:529–540,599–604` substitutes the exact custom label (without
+an automatic separator); `TitanTemplate.lua:660–704` positions the native text
+relative to the icon or button. The adapter verifies the broker/frame identity,
+actual rendered text, label settings, font metrics and untruncated left-aligned
+geometry before arming either action. Only numeric geometry crosses into secure
+frames; Titan is never their parent or anchor. Titan source is unchanged.
+
+Native `SecureTemplates.xml:4–9` in the same pinned UI-source snapshot supplies
+the secure `OnClick` handler. It is preserved; a hook handles right-click menus.
+`type1 = "item"`, `item1 = "item:<ID>"`, release-click registration and explicit
+`useOnKeyDown = false` use native hardware-click item dispatch, not an insecure
+execution API (`SecureTemplates.lua:418–439,792–825`). The existing snapshot supplies the selected item without macro
+allocation, ownership-block inspection or another inventory selector.
+`SecureHandlerStateTemplate` with a combat visibility driver hides the regions;
+insecure creation, attributes and geometry are guarded outside combat. A
+pre-click revalidation disarms stale layout/selection targets outside combat.
+Per-frame out-of-combat layout checks follow Titan without source hooks or
+attaching its insecure templates to protected frames. Font measurement and
+protected changes stop during combat. Local fixtures assert these boundaries;
+they cannot prove live-client secure execution or absence of taint.
 
 ## Smart Consumables catalogue and maintenance
 
