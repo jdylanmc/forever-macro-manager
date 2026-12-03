@@ -2,4 +2,4 @@
 "forever-macro-manager": minor
 ---
 
-Add one optional Titan Panel entry with separate selected-item icons, compact Food/Water counts, out-of-combat consumption, item tooltips and quick settings. Food and Water use the existing Smart Consumables selection without macro slots; icon/text click targets hide in combat. Announcement controls and local preview stay in settings instead of bar status.
+Add three independent optional Titan Panel entries: the FMM macro/settings launcher, FMM Food and FMM Water. Food and Water show selected-item icons/counts, item tooltips and out-of-combat consumption without macro slots. Each entry can be shown, hidden and positioned separately. Announcement controls and local preview remain in settings, not bar status.
