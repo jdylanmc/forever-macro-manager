@@ -134,6 +134,82 @@ local function setup(bodies, fullPackage, savedConfig)
 end
 
 describe("managed Smart Consumables", function()
+	for _, carried in ipairs({ false, true }) do
+		for _, combat in ipairs({ false, true }) do
+			it("ignores unrelated events across frames with bandages=" .. tostring(carried) .. " combat=" .. tostring(combat), function()
+				local world = setup(carried and { "/fmm-best-bandage" } or {})
+				world:carry(carried and { 1251 } or {})
+				world:refresh()
+				world:tick()
+				world:tick()
+				world.combat = combat
+				if combat then world:event("PLAYER_REGEN_DISABLED") end
+				world:tick()
+				local items, macros, notifications, tooltips = 0, 0, 0, 0
+				local itemInfo, macroCount = world.env.C_Item.GetItemInfo, world.env.GetNumMacros
+				world.env.C_Item.GetItemInfo = function(...)
+					items = items + 1
+					return itemInfo(...)
+				end
+				world.env.GetNumMacros = function(...)
+					macros = macros + 1
+					return macroCount(...)
+				end
+				world.namespace.WatchSmartConsumables(function() notifications = notifications + 1 end)
+				world.namespace.RefreshSmartTooltip = function() tooltips = tooltips + 1 end
+				local scans = world.bagScans
+				for _ = 1, 3 do
+					for _, event in ipairs({ "SPELL_UPDATE_USABLE", "BAG_UPDATE_COOLDOWN", "UPDATE_FACTION" }) do
+						world:event(event)
+						world:tick()
+						assert.equals(scans, world.bagScans)
+						assert.same({ 0, 0, 0, 0 }, { items, macros, notifications, tooltips })
+					end
+				end
+			end)
+		end
+	end
+
+	for _, event in ipairs({ "BAG_UPDATE_DELAYED", "SKILL_LINES_CHANGED", "ITEM_LOCK_CHANGED",
+		"ZONE_CHANGED_NEW_AREA", "ITEM_DATA_LOAD_RESULT" }) do
+		it("refreshes the bandage selection after " .. event, function()
+			local world = setup({ "/fmm-best-bandage" })
+			local best = event == "ZONE_CHANGED_NEW_AREA" and 19066 or 14530
+			world:carry({ 1251, best })
+			local unlock
+			if event == "BAG_UPDATE_DELAYED" then
+				world:carry({ 1251 })
+				unlock = function() world:carry({ 1251, best }) end
+			elseif event == "SKILL_LINES_CHANGED" then
+				world.rank = 200
+				unlock = function() world.rank = 225 end
+			elseif event == "ITEM_LOCK_CHANGED" then
+				world.stacks["0:2"] = { itemID = best, stackCount = 1, isLocked = true }
+				unlock = function() world.stacks["0:2"].isLocked = false end
+			elseif event == "ZONE_CHANGED_NEW_AREA" then
+				local zone = "elsewhere"
+				world.env.C_Map = { GetAreaInfo = function() return "Goulet" end }
+				world.env.GetInstanceInfo = function() return zone, "pvp" end
+				unlock = function() zone = "Goulet" end
+			else
+				world.items[best].loading = true
+				unlock = function() world.items[best].loading = nil end
+			end
+			world:refresh()
+			world:tick()
+			world:tick()
+			assert.equals(1251, world.namespace.SmartConsumableSnapshot("bandage").id)
+			local scans, notifications = world.bagScans, 0
+			world.namespace.WatchSmartConsumables(function() notifications = notifications + 1 end)
+			unlock()
+			world:event(event, best, true)
+			world:tick()
+			assert.equals(best, world.namespace.SmartConsumableSnapshot("bandage").id)
+			assert.is_true(world.bagScans > scans)
+			assert.is_true(notifications > 0)
+		end)
+	end
+
 	it("admits restricted bandages only in their native localized battleground and fails closed on area-query failure", function()
 		local world = setup({ "/fmm-best-bandage" })
 		world:carry({ 1251, 19066, 20234 })
@@ -225,8 +301,7 @@ describe("managed Smart Consumables", function()
 		world:tick()
 		assert.equals(14530, world.namespace.SmartConsumableSnapshot("bandage").id)
 		world.usable[23684] = true
-		world:event("SPELL_UPDATE_USABLE")
-		world:tick()
+		world:refresh()
 		assert.equals(23684, world.namespace.SmartConsumableSnapshot("bandage").id)
 	end)
 
