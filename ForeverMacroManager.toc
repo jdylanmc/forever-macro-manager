@@ -11,6 +11,8 @@ Themes.lua
 Settings.lua
 ConsumableCatalog.lua
 SmartConsumables.lua
+FoodBuffCatalog.lua
+FoodBuffs.lua
 Announcements.lua
 SmartTooltip.lua
 Broker.lua
