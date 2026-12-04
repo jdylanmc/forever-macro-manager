@@ -4,6 +4,7 @@ local config
 local inventory, listeners, expirations, requested = {}, {}, {}, {}
 local inventoryProblem, auraProblem
 local auraAvailable = false
+local inventoryDirty, auraDirty = false, false
 
 local function public(value)
 	return not issecretvalue or not issecretvalue(value)
@@ -99,22 +100,43 @@ local function refreshAuras()
 	auraProblem = not ok and "Food Buffs aura status unavailable; protected use is disabled." or nil
 end
 
-function ns.RefreshFoodBuffs(silent)
+local function refreshPending(silent)
+	events:SetScript("OnUpdate", nil)
+	local bags, auras = inventoryDirty, auraDirty
+	inventoryDirty, auraDirty = false, false
 	if not ns.InitializeFoodBuffs() then return end
-	if not InCombatLockdown() then
-		local ok, result = pcall(scanInventory)
-		inventory = ok and result or {}
-		inventoryProblem = not ok and "Food Buffs inventory unavailable." or nil
+	if bags then
+		if InCombatLockdown() then
+			-- Retain bag dirtiness for combat exit without polling it every frame.
+			inventoryDirty = true
+		else
+			local ok, result = pcall(scanInventory)
+			inventory = ok and result or {}
+			inventoryProblem = not ok and "Food Buffs inventory unavailable." or nil
+		end
 	end
-	refreshAuras()
-	if not silent then notify() end
+	if auras then refreshAuras() end
+	if not silent and (bags or auras) then notify() end
+end
+
+local function update()
+	refreshPending()
+end
+
+local function request(bags, auras)
+	inventoryDirty, auraDirty = inventoryDirty or bags, auraDirty or auras
+	events:SetScript("OnUpdate", update)
+end
+
+function ns.RefreshFoodBuffs(silent)
+	inventoryDirty, auraDirty = true, true
+	refreshPending(silent)
 end
 
 function ns.FoodBuffSnapshot(immediate)
-	if not config then ns.RefreshFoodBuffs(true) end
-	if not config then return end
 	-- A hardware click rechecks bags and auras before native secure dispatch.
-	if immediate then ns.RefreshFoodBuffs(true) end
+	if immediate or not config then ns.RefreshFoodBuffs(true) end
+	if not config then return end
 	local chosen, total, remaining = nil, 0, 0
 	for _, id in ipairs(config.selected) do
 		local item = inventory[id]
@@ -134,13 +156,19 @@ end
 
 function ns.SetFoodBuffSelected(id, selected)
 	if not config or not ns.FOOD_BUFFS[id] or type(selected) ~= "boolean" then return false end
+	local pending = inventoryDirty or auraDirty
+	if pending then refreshPending(true) end
 	for index, current in ipairs(config.selected) do
 		if current == id then
-			if not selected then table.remove(config.selected, index); ns.RefreshFoodBuffs() end
+			if not selected then table.remove(config.selected, index); ns.RefreshFoodBuffs()
+			elseif pending then notify() end
 			return true
 		end
 	end
-	if not selected or not inventory[id] then return false end
+	if not selected or not inventory[id] then
+		if pending then notify() end
+		return false
+	end
 	config.selected[#config.selected + 1] = id
 	ns.RefreshFoodBuffs()
 	return true
@@ -162,6 +190,7 @@ end
 
 function ns.SetFoodBuffPrevention(value)
 	if not config or type(value) ~= "boolean" then return false end
+	if inventoryDirty or auraDirty then refreshPending(true) end
 	config.preventWhileBuffed = value
 	notify()
 	return true
@@ -209,11 +238,14 @@ end
 for _, event in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED",
 	"GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT", "PLAYER_LEVEL_UP", "PLAYER_REGEN_ENABLED",
 	"PLAYER_REGEN_DISABLED", "UNIT_AURA" }) do events:RegisterEvent(event) end
-events:SetScript("OnEvent", function(_, event, unit)
-	if event == "BAG_UPDATE_DELAYED" then requested = {} end
+events:SetScript("OnEvent", function(_, event, value)
 	if event == "UNIT_AURA" then
-		if not public(unit) or unit ~= "player" or not config then return end
-		refreshAuras()
-		notify()
-	else ns.RefreshFoodBuffs() end
+		if public(value) and value == "player" and config then request(false, true) end
+	elseif event == "GET_ITEM_INFO_RECEIVED" or event == "ITEM_DATA_LOAD_RESULT" then
+		if number(value) and ns.FOOD_BUFFS[value] then request(true, false) end
+	elseif event == "BAG_UPDATE_DELAYED" then
+		requested = {}
+		request(true, false)
+	elseif event == "PLAYER_LEVEL_UP" then request(true, false)
+	else request(true, true) end
 end)

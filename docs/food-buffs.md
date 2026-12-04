@@ -148,10 +148,16 @@ Reviewed native source remains
   selected food aura lacks a readable finite positive expiration. It does not
   invent a timer.
 
-Inventory/item-data/lifecycle events refresh bag data. Player `UNIT_AURA`
-refreshes only selected aura queries, not inventory or macros. No cast-event
-timer is used. Cached expirations drive the visible countdown at the existing
-five-per-second cadence; those ticks query neither bags nor auras. Cached
+Inventory/item-data/lifecycle bursts share one next-frame refresh and listener
+notification. Item-data events for unsupported or unreadable IDs are ignored.
+Bag and item-data changes refresh inventory without querying unchanged selected
+auras. Lifecycle events also refresh selected aura status. Player `UNIT_AURA`
+bursts query only selected aura IDs once per frame, not inventory or macros.
+Combat retains dirty inventory until combat exit without polling; player aura
+bursts still coalesce. Hardware clicks, menu opening and changed settings
+resolve pending data synchronously rather than waiting for the queued batch.
+No cast-event timer is used. Cached expirations drive the visible countdown
+at the existing five-per-second cadence; those ticks query neither bags nor auras. Cached
 countdown projection continues through combat while its native Food Buffs
 entry exists, including normal expiry. Protected-target layout sync still
 stops in combat. Combat-only visual tracking stops when that entry disappears.
@@ -181,7 +187,9 @@ protection. Unsupported/failed inventory data never arms an item.
 Lua tests exercise selection, totals, priority, database reload, food-grant
 identity, unrelated/expired/restricted auras, guard toggles, depletion, native
 dispatch modeling, immediate stale clicks, all-target overlap, combat and
-absent-entry timing. They do **not** execute WoW's secure engine.
+absent-entry timing, filtered event bursts, deferred combat inventory and
+synchronous actions ahead of queued updates. They do **not** execute WoW's
+secure engine.
 
 Native-only proof remains **unverified**. No addon was installed and no actual
 SavedVariables file was read or edited. In the client, verify:

@@ -130,6 +130,7 @@ local function setup(withTitan, withLibrary, saved)
 			return getLeft(self)
 		end
 		env[key], self.titanFrames[kind] = frame, frame
+		self:event("PLAYER_ENTERING_WORLD")
 		self:tick()
 		return frame
 	end
@@ -153,6 +154,7 @@ local function setup(withTitan, withLibrary, saved)
 			self.items[id] = self.items[id] or { name = "Food " .. id }
 		end
 		self:event("BAG_UPDATE_DELAYED")
+		self:tick(0)
 		if order then
 			for _, id in ipairs(order) do ns.SetFoodBuffSelected(id, true) end
 		end
@@ -190,6 +192,7 @@ describe("independent Titan secure consumables", function()
 			assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
 			world.combat = true
 			world:event("PLAYER_REGEN_DISABLED")
+			world:tick(0)
 			local mutations, reads, bags = world.mutations, world.auraReads, world.bagScans
 			local geometry, snapshots = world.geometryReads, world.snapshots
 			world.now = 60
@@ -206,6 +209,51 @@ describe("independent Titan secure consumables", function()
 			assert.equals(geometry, world.geometryReads)
 			assert.equals(snapshots, world.snapshots)
 			assert.is_false(world:button("foodBuffs"):IsVisible())
+		end)
+
+		it("coalesces combat aura bursts without bag scans or protected writes, then projects only cached time", function()
+			local world = setup(false)
+			world:buffFoods({ [13932] = 4 }, { 13932 })
+			world:titan("foodBuffs")
+			world.combat = true
+			world:event("PLAYER_REGEN_DISABLED")
+			world:tick(0)
+			local mutations, reads, bags = world.mutations, world.auraReads, world.bagScans
+			world.auras[1249519] = { spellId = 1249519, expirationTime = 120 }
+			for _ = 1, 100 do world:event("UNIT_AURA", "player") end
+			assert.equals(reads, world.auraReads)
+			world:tick(0)
+			assert.equals(reads + 1, world.auraReads)
+			assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
+			world.now = 60
+			world:tick()
+			assert.equals("x4 (4) [1:00]", world:object("foodBuffs").text)
+			world.now = 120
+			world:tick()
+			assert.equals("x4 (4) [No buff]", world:object("foodBuffs").text)
+			assert.equals(reads + 1, world.auraReads)
+			assert.equals(bags, world.bagScans)
+			assert.equals(mutations, world.mutations)
+		end)
+
+		it("checks a queued matching aura synchronously at native PreClick and cancels the queued duplicate", function()
+			local world = setup(false)
+			world:buffFoods({ [13932] = 4 }, { 13932 })
+			world:titan("foodBuffs")
+			local reads, bags = world.auraReads, world.bagScans
+			world.auras[1249519] = { spellId = 1249519, expirationTime = 120 }
+			for _ = 1, 100 do world:event("UNIT_AURA", "player") end
+			assert.equals(reads, world.auraReads)
+			world:click("foodBuffs")
+			assert.is_nil(world.used)
+			assert.is_nil(world:button("foodBuffs").attributes.type1)
+			assert.equals(reads + 1, world.auraReads)
+			local currentBags = world.bagScans
+			assert.is_true(currentBags > bags)
+			world:tick()
+			assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
+			assert.equals(reads + 1, world.auraReads)
+			assert.equals(currentBags, world.bagScans)
 		end)
 
 		it("stops combat-only visual tracking when the Food Buffs entry disappears", function()
@@ -250,6 +298,7 @@ describe("independent Titan secure consumables", function()
 				assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
 				scenario[2](world)
 				world:event("UNIT_AURA", "player")
+				world:tick(0)
 				assert.equals("x4 (4) [Unavailable]", world:object("foodBuffs").text)
 				assert.is_false(world.namespace.FoodBuffSnapshot().auraAvailable)
 				world:click("foodBuffs")
@@ -351,6 +400,7 @@ describe("independent Titan secure consumables", function()
 			assert.equals("item:13932", world.used)
 			world.items[13932].unusable = true
 			world:event("BAG_UPDATE_DELAYED")
+			world:tick(0)
 			assert.equals("x0 (7) [No buff]", world:object("foodBuffs").text)
 			assert.is_nil(world:button("foodBuffs").attributes.item1)
 		end)
@@ -369,6 +419,7 @@ describe("independent Titan secure consumables", function()
 			world.used = nil
 			world.auras[1249927] = { spellId = 1249927, expirationTime = 900 }
 			world:event("UNIT_AURA", "player")
+			world:tick(0)
 			assert.equals("x3 (3) [15:00]", world:object("foodBuffs").text)
 			assert.is_true(world:button("foodBuffs"):IsVisible())
 			assert.is_nil(world:button("foodBuffs").attributes.type1)
@@ -457,6 +508,7 @@ describe("independent Titan secure consumables", function()
 			assert.same({ 249870 }, world.itemRequests)
 			world.items[249870].loading = false
 			world:event("ITEM_DATA_LOAD_RESULT", 249870, true)
+			world:tick(0)
 			assert.equals("x3 (3) [No buff]", world:object("foodBuffs").text)
 			world:click("foodBuffs")
 			assert.equals("item:249870", world.used)
@@ -468,9 +520,11 @@ describe("independent Titan secure consumables", function()
 			world.auras[1249519] = { spellId = 1249519, expirationTime = 600 }
 			world.env.C_Container.GetContainerNumSlots = function() error("unavailable") end
 			world:event("BAG_UPDATE_DELAYED")
+			world:event("UNIT_AURA", "player")
 			world:titan("foodBuffs")
 			assert.equals("x0 (0) [10:00]", world:object("foodBuffs").text)
-			assert.is_nil(world:button("foodBuffs"))
+			assert.is_false(world:button("foodBuffs"):IsVisible())
+			assert.is_nil(world:button("foodBuffs").attributes.item1)
 			assert.matches("inventory unavailable", world.namespace.FoodBuffSnapshot().problem)
 			assert.is_nil(world.used)
 		end)
@@ -575,6 +629,7 @@ describe("independent Titan secure consumables", function()
 			assert.is_not_nil(world.titanEvents.scripts.OnUpdate)
 			world.combat = false
 			world:event("PLAYER_REGEN_ENABLED")
+			world:tick(0)
 			assert.equals("x0 (0) [15:00]", world:object("foodBuffs").text)
 			assert.is_nil(world:button("foodBuffs").attributes.item1)
 		end)
@@ -592,6 +647,7 @@ describe("independent Titan secure consumables", function()
 			assert.is_nil(world.titanEvents.scripts.OnUpdate)
 			world:titan("foodBuffs")
 			world:event("PLAYER_ENTERING_WORLD")
+			world:tick(0)
 			local activeReads, activeBags = world.auraReads, world.bagScans
 			for _ = 1, 20 do world:tick(0.05) end
 			assert.equals(activeReads, world.auraReads)
