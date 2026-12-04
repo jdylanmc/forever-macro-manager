@@ -51,7 +51,7 @@ local function project(entry)
 	local item, status = selection(entry)
 	local icon = item and C_Item.GetItemIconByID(item.id)
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
-	entry.object.text = item and ("x" .. item.count .. " (x" .. item.totalCount .. ")") or status
+	entry.object.text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
 end
 
 local function geometry(entry)

@@ -63,9 +63,9 @@ With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
-- **FMM Food:** selected food icon and quantities (`x2 (x20)`); left-click
+- **FMM Food:** selected food icon and quantities (`x2 (20)`); left-click
   anywhere on this entry to consume that food outside combat.
-- **FMM Water:** selected water icon and quantities (`x25 (x40)`); left-click
+- **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
   anywhere on this entry to consume that water outside combat.
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
@@ -83,7 +83,7 @@ to move them. Titan also controls labels, icons and text visibility.
   Consumables and announcement controls. Announcement status is not shown on
   the bar; the launcher does not duplicate Food/Water status.
 
-Each entry shows **`xN (xY)`**: **N** is the selected item's quantity across
+Each entry shows **`xN (Y)`**: **N** is the selected item's quantity across
 bag stacks; **Y** is the total usable quantity of that kind in bags, including
 the selected item. These are individual items, not stack counts. Totals exclude
 banks, unusable/above-level items and unsupported items, and respect the existing

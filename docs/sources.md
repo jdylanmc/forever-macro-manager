@@ -61,7 +61,7 @@ handlers through protected buttons. Their complete bounds reserve mouse input.
 geometry following also follows this movement. Titan source is unchanged.
 
 Each data source supplies the selected numeric item-file-ID icon and compact
-`xN (xY)` quantities. `N` is the selected item's carried quantity; `Y` sums
+`xN (Y)` quantities. `N` is the selected item's carried quantity; `Y` sums
 eligible usable units of that kind, including the selected item. The existing
 `SmartConsumables.lua` bag scan deduplicates item IDs and uses
 `C_Item.GetItemCount(id, false, false, false, false)` for each carried candidate,
