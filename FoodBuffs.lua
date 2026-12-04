@@ -3,6 +3,7 @@ local events = CreateFrame("Frame")
 local config
 local inventory, listeners, expirations, requested = {}, {}, {}, {}
 local inventoryProblem, auraProblem
+local auraAvailable = false
 
 local function public(value)
 	return not issecretvalue or not issecretvalue(value)
@@ -78,18 +79,24 @@ local function scanAuras()
 			seen[spell] = true
 			local aura = C_UnitAuras.GetPlayerAuraBySpellID(spell)
 			if not public(aura) then error("Player aura data restricted.") end
-			if aura then
-				if not number(aura.spellId) or not number(aura.expirationTime) then
+			if aura ~= nil then
+				if type(aura) ~= "table" or not number(aura.spellId) or aura.spellId ~= spell
+					or not number(aura.expirationTime) then
 					error("Player aura identity or expiration unavailable.")
 				end
-				if aura.spellId == spell then
-					if aura.expirationTime <= 0 then error("Food buff expiration unavailable.") end
-					result[spell] = aura.expirationTime
-				end
+				if aura.expirationTime <= 0 then error("Food buff expiration unavailable.") end
+				result[spell] = aura.expirationTime
 			end
 		end
 	end
 	return result
+end
+
+local function refreshAuras()
+	local ok, result = pcall(scanAuras)
+	auraAvailable = ok
+	expirations = ok and result or {}
+	auraProblem = not ok and "Food Buffs aura status unavailable; protected use is disabled." or nil
 end
 
 function ns.RefreshFoodBuffs(silent)
@@ -99,9 +106,7 @@ function ns.RefreshFoodBuffs(silent)
 		inventory = ok and result or {}
 		inventoryProblem = not ok and "Food Buffs inventory unavailable." or nil
 	end
-	local ok, result = pcall(scanAuras)
-	expirations = ok and result or {}
-	auraProblem = not ok and "Food Buffs aura status unavailable; protected use is disabled." or nil
+	refreshAuras()
 	if not silent then notify() end
 end
 
@@ -122,7 +127,8 @@ function ns.FoodBuffSnapshot(immediate)
 	end
 	return { enabled = true, pending = InCombatLockdown(), id = chosen and chosen.id,
 		name = chosen and chosen.name, count = chosen and chosen.count or 0, totalCount = total,
-		remaining = remaining, blocked = config.preventWhileBuffed and (remaining > 0 or auraProblem ~= nil),
+		remaining = remaining, auraAvailable = auraAvailable,
+		blocked = config.preventWhileBuffed and (remaining > 0 or not auraAvailable),
 		problem = inventoryProblem or auraProblem }
 end
 
@@ -207,9 +213,7 @@ events:SetScript("OnEvent", function(_, event, unit)
 	if event == "BAG_UPDATE_DELAYED" then requested = {} end
 	if event == "UNIT_AURA" then
 		if not public(unit) or unit ~= "player" or not config then return end
-		local ok, result = pcall(scanAuras)
-		expirations = ok and result or {}
-		auraProblem = not ok and "Food Buffs aura status unavailable; protected use is disabled." or nil
+		refreshAuras()
 		notify()
 	else ns.RefreshFoodBuffs() end
 end)

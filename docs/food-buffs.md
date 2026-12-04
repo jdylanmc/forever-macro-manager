@@ -11,7 +11,9 @@ The icon and `N` in **`xN (Y) [m:ss]`** belong to the first selected, carried,
 usable, level-appropriate item. `Y` sums bag units of all selected foods,
 including selected items currently unusable or above level, not other foods,
 stacks, banks or charges. With no available item, `N` is zero and there is no
-consume action. A missing matching aura shows **`[No buff]`**. Matching aura
+consume action. A successful query with no matching active aura shows
+**`[No buff]`**. Missing/restricted/erroring or malformed aura data shows
+**`[Unavailable]`**, never an assertion that the buff is absent. Matching aura
 status remains visible after depletion, with a question-mark item icon.
 
 Only granted auras for the persisted selection count, even when a selected
@@ -149,7 +151,10 @@ Reviewed native source remains
 Inventory/item-data/lifecycle events refresh bag data. Player `UNIT_AURA`
 refreshes only selected aura queries, not inventory or macros. No cast-event
 timer is used. Cached expirations drive the visible countdown at the existing
-five-per-second layout cadence; those ticks query neither bags nor auras.
+five-per-second cadence; those ticks query neither bags nor auras. Cached
+countdown projection continues through combat while its native Food Buffs
+entry exists, including normal expiry. Protected-target layout sync still
+stops in combat. Combat-only visual tracking stops when that entry disappears.
 Without matching native entries there is no periodic work. Lifecycle events
 and one coalesced next-frame check discover late entries, not a repeating
 discovery timer.
@@ -164,9 +169,11 @@ The existing secure root, inherited layer and native `OnClick` remain intact.
 Combat's state driver hides the targets. No protected frame/attribute changes
 or inventory scans occur during combat; settings may change and apply on exit.
 
-Missing/restricted/erroring aura APIs fail closed with prevention enabled;
-the tooltip/menu explains unavailable status. The display has no invented
-remaining time. Disabling prevention explicitly permits use without aura
+Missing/restricted/erroring aura APIs and malformed responses fail closed
+with prevention enabled. The bar shows `[Unavailable]`; the tooltip/menu
+explains the error. A recovered successful empty query restores `[No buff]`
+and permits use. The display has no invented remaining time. Disabling
+prevention explicitly permits use without aura
 protection. Unsupported/failed inventory data never arms an item.
 
 ## Verification limits / native acceptance
@@ -187,3 +194,5 @@ SavedVariables file was read or edited. In the client, verify:
    configure. With prevention off, intentionally refresh. Verify no taint.
 5. Deplete the last selected food while its buff remains; timer must persist.
 6. Exercise combat, hidden/late entries and every pair/all-three overlaps.
+   The cached countdown must continue and expire during combat without
+   enabling consumption. Unavailable aura data must not display No buff.

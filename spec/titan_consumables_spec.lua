@@ -181,6 +181,108 @@ describe("independent Titan secure consumables", function()
 	end)
 
 	describe("Food Buffs native entry", function()
+		it("projects cached countdown and expiry during combat at bounded cadence without protected or query work", function()
+			local world = setup(false)
+			world:buffFoods({ [13932] = 4 }, { 13932 })
+			world.auras[1249519] = { spellId = 1249519, expirationTime = 120 }
+			world:event("UNIT_AURA", "player")
+			world:titan("foodBuffs")
+			assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
+			world.combat = true
+			world:event("PLAYER_REGEN_DISABLED")
+			local mutations, reads, bags = world.mutations, world.auraReads, world.bagScans
+			local geometry, snapshots = world.geometryReads, world.snapshots
+			world.now = 60
+			for _ = 1, 3 do world:tick(0.05) end
+			assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
+			world:tick(0.05)
+			assert.equals("x4 (4) [1:00]", world:object("foodBuffs").text)
+			world.now = 120
+			world:tick()
+			assert.equals("x4 (4) [No buff]", world:object("foodBuffs").text)
+			assert.equals(mutations, world.mutations)
+			assert.equals(reads, world.auraReads)
+			assert.equals(bags, world.bagScans)
+			assert.equals(geometry, world.geometryReads)
+			assert.equals(snapshots, world.snapshots)
+			assert.is_false(world:button("foodBuffs"):IsVisible())
+		end)
+
+		it("stops combat-only visual tracking when the Food Buffs entry disappears", function()
+			local world = setup()
+			world:buffFoods({ [13932] = 4 }, { 13932 })
+			world:titan("foodBuffs")
+			world.combat = true
+			world:event("PLAYER_REGEN_DISABLED")
+			world:remove("foodBuffs")
+			world:tick()
+			assert.is_nil(world.titanEvents.scripts.OnUpdate)
+			local mutations, reads, bags, snapshots = world.mutations, world.auraReads, world.bagScans, world.snapshots
+			for _ = 1, 200 do world:tick(0.05) end
+			assert.equals(mutations, world.mutations)
+			assert.equals(reads, world.auraReads)
+			assert.equals(bags, world.bagScans)
+			assert.equals(snapshots, world.snapshots)
+		end)
+
+		local unavailableCases = {
+			{ "missing API", function(w) w.env.C_UnitAuras = nil end },
+			{ "throwing API", function(w)
+				w.env.C_UnitAuras.GetPlayerAuraBySpellID = function() error("unavailable") end
+			end },
+			{ "restricted aura", function(w) w.secrets[w.auras[1249519]] = true end },
+			{ "restricted expiration", function(w) w.secrets[120] = true end },
+			{ "false response", function(w)
+				w.env.C_UnitAuras.GetPlayerAuraBySpellID = function() return false end
+			end },
+			{ "wrong identity", function(w) w.auras[1249519].spellId = 19705 end },
+			{ "missing expiration", function(w) w.auras[1249519].expirationTime = nil end },
+			{ "nonexpiring response", function(w) w.auras[1249519].expirationTime = 0 end },
+			{ "nonfinite expiration", function(w) w.auras[1249519].expirationTime = math.huge end },
+		}
+		for _, scenario in ipairs(unavailableCases) do
+			it("distinguishes " .. scenario[1] .. " from absence, fails closed, and recovers after an empty query", function()
+				local world = setup(false)
+				world:buffFoods({ [13932] = 4 }, { 13932 })
+				world.auras[1249519] = { spellId = 1249519, expirationTime = 120 }
+				world:event("UNIT_AURA", "player")
+				world:titan("foodBuffs")
+				assert.equals("x4 (4) [2:00]", world:object("foodBuffs").text)
+				scenario[2](world)
+				world:event("UNIT_AURA", "player")
+				assert.equals("x4 (4) [Unavailable]", world:object("foodBuffs").text)
+				assert.is_false(world.namespace.FoodBuffSnapshot().auraAvailable)
+				world:click("foodBuffs")
+				assert.is_nil(world.used)
+				assert.is_nil(world:button("foodBuffs").attributes.item1)
+				world.namespace.SetFoodBuffPrevention(false)
+				world:click("foodBuffs")
+				assert.equals("item:13932", world.used)
+				assert.equals("x4 (4) [Unavailable]", world:object("foodBuffs").text)
+				world.used = nil
+				world.env.C_UnitAuras = { GetPlayerAuraBySpellID = function() return nil end }
+				world:event("UNIT_AURA", "player")
+				world.namespace.SetFoodBuffPrevention(true)
+				assert.is_true(world.namespace.FoodBuffSnapshot().auraAvailable)
+				assert.is_nil(world.namespace.FoodBuffSnapshot().problem)
+				assert.equals("x4 (4) [No buff]", world:object("foodBuffs").text)
+				world:click("foodBuffs")
+				assert.equals("item:13932", world.used)
+			end)
+		end
+
+		it("projects an unavailable immediate PreClick query without claiming the prior buff expired", function()
+			local world = setup(false)
+			world:buffFoods({ [13932] = 4 }, { 13932 })
+			world:titan("foodBuffs")
+			world.env.C_UnitAuras.GetPlayerAuraBySpellID = function() error("query failed") end
+			world:click("foodBuffs")
+			assert.is_nil(world.used)
+			world:tick()
+			assert.equals("x4 (4) [Unavailable]", world:object("foodBuffs").text)
+			assert.is_false(world.namespace.FoodBuffSnapshot().auraAvailable)
+		end)
+
 		it("chooses in saved priority order and totals only selected bag units, deduplicating stacks", function()
 			local world = setup(false)
 			world:buffFoods({ [249870] = 7, [13932] = 11, [13935] = 25 }, { 249870, 13932 })
@@ -470,7 +572,7 @@ describe("independent Titan secure consumables", function()
 			world:click("foodBuffs")
 			assert.is_nil(world.used)
 			assert.equals(mutations, world.mutations)
-			assert.is_nil(world.titanEvents.scripts.OnUpdate)
+			assert.is_not_nil(world.titanEvents.scripts.OnUpdate)
 			world.combat = false
 			world:event("PLAYER_REGEN_ENABLED")
 			assert.equals("x0 (0) [15:00]", world:object("foodBuffs").text)

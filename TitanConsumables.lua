@@ -39,6 +39,7 @@ local function menu(entry, frame)
 end
 
 local function buffText(state)
+	if not state or not state.auraAvailable then return "Unavailable" end
 	local remaining = state and state.remaining or 0
 	if remaining <= 0 then return "No buff" end
 	local seconds = math.ceil(remaining)
@@ -222,17 +223,19 @@ local function create()
 	end
 end
 
+local function hasFrame(entry)
+	local frame = _G[entry.frameName]
+	return entry.object ~= nil and frame ~= nil and frame.ldb_obj == entry.object
+end
+
 local function hasFrames()
-	for _, entry in ipairs(entries) do
-		local frame = _G[entry.frameName]
-		if entry.object and frame and frame.ldb_obj == entry.object then return true end
-	end
+	for _, entry in ipairs(entries) do if hasFrame(entry) then return true end end
 	return false
 end
 
 local function sync()
 	local combat = InCombatLockdown()
-	local active = not combat and hasFrames()
+	local active = (not combat and hasFrames()) or hasFrame(entries[3])
 	if active ~= tracking then
 		tracking, elapsed = active, 0
 		events:SetScript("OnUpdate", active and update or nil)
@@ -246,8 +249,8 @@ local function sync()
 		end
 		return
 	end
+	if combat then return end
 	local current = targets()
-	project(entries[3])
 	if not root then
 		if not next(current) then return end
 		create()
@@ -274,6 +277,7 @@ update = function(_, delta)
 	if elapsed < TRACK_INTERVAL then return end
 	elapsed = 0
 	sync()
+	if tracking then project(entries[3]) end
 end
 
 local function discover()

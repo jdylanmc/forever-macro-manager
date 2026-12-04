@@ -77,6 +77,9 @@ independent LibDataBroker entries:
   `N` counts the chosen food; `Y` counts only selected-food bag units.
   Only Well Fed effects grantable by selected foods count, not unrelated buffs
   or eating/drinking. Matching timers remain visible after food depletes.
+  Cached timers keep counting down in combat. Unreadable/failed aura data shows
+  `[Unavailable]`, not `[No buff]`; prevention stays fail-closed until recovery
+  unless explicitly disabled.
   See [supported foods, grant evidence and client checks](docs/food-buffs.md).
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
@@ -127,8 +130,10 @@ consume click shows a local error, not an insecure fallback. A click during a
 layout/selection transition can be rejected; click again once the entry has
 settled. Successful secure clicks do not add status messages.
 
-Combat hides secure targets and shows pending status instead of stale inventory;
-updates resume after combat. No libraries are bundled or required. Without
+Combat hides secure targets. Food/Water show pending status instead of stale
+inventory; their updates resume after combat. Food Buffs retains cached
+quantities and advances its cached countdown without querying bags or auras.
+No libraries are bundled or required. Without
 Titan, the addon works normally; other LibDataBroker displays provide these
 entries' status/settings but not secure consumption. Existing action-bar helpers
 remain independent. Live secure-engine/taint and layout behavior still require
