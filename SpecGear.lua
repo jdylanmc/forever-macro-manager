@@ -3,6 +3,11 @@ local events = CreateFrame("Frame")
 local config, pending, status
 local listeners = {}
 local REQUEST_SECONDS = 15
+local CAST_CHECK_SECONDS = 0.1
+-- Pinned native activation-spell order, corroborated against Forever records; see docs/spec-gear.md.
+local ACTIVATION_SPELLS = { 63645, 63644 }
+local activationHooked = false
+local seenCasts, recentCasts = {}, {}
 
 local function public(value)
 	return not issecretvalue or not issecretvalue(value)
@@ -30,6 +35,15 @@ local function finish(message)
 	events:SetScript("OnUpdate", nil)
 	if message and ns.AnnouncementNotice then ns.AnnouncementNotice("Spec / Gear: " .. message) end
 	notify()
+end
+
+local function observeActivationRequests()
+	if activationHooked then return true end
+	if not hooksecurefunc then return false end
+	activationHooked = pcall(hooksecurefunc, C_SpecializationInfo, "SetActiveSpecGroup", function()
+		if pending and not pending.invoking then finish("Another talent-group request started; gear skipped.") end
+	end)
+	return activationHooked
 end
 
 function ns.WatchSpecGear(listener)
@@ -113,8 +127,7 @@ local function casting()
 	return name ~= nil or channel ~= nil
 end
 
-local equip
-equip = function(deferred)
+local function equip()
 	local request = pending
 	if not request or not request.activated or request.phase ~= "spec" then return end
 	if request.castGUID and not request.castSucceeded then return end
@@ -126,14 +139,7 @@ equip = function(deferred)
 	local busy, problem = casting()
 	if problem then finish(problem); return end
 	if busy then
-		-- Native cast teardown may finish after STOP/group handlers. Recheck once, never poll for success.
-		if not deferred and not request.equipQueued then
-			request.equipQueued = true
-			C_Timer.After(0, function()
-				request.equipQueued = false
-				if pending == request then equip(true) end
-			end)
-		end
+		request.nextCheckAt = GetTime() + CAST_CHECK_SECONDS
 		return
 	end
 	if request.setID == nil then finish("Spec changed; destination is spec-only."); return end
@@ -174,36 +180,49 @@ function ns.ToggleSpecGear()
 	end
 	local busy, problem = casting()
 	if problem or busy then finish(problem or "Cannot switch while casting or channeling."); return false end
+	if not observeActivationRequests() then finish("Talent-group request observer unavailable."); return false end
 	local destination = current == 1 and 2 or 1
 	local request = { source = current, destination = destination, setID = config[destination],
-		phase = "spec", expires = GetTime() + REQUEST_SECONDS, invoking = true }
+		spellID = ACTIVATION_SPELLS[destination], phase = "spec", expires = GetTime() + REQUEST_SECONDS,
+		nextCheckAt = 0, invoking = true }
 	pending, status = request, nil
 	events:SetScript("OnUpdate", function()
 		if pending == request and GetTime() >= request.expires then
 			finish("Switch timed out; no further gear action will run.")
+		elseif pending == request and request.phase == "spec" and request.activated
+			and (not request.castGUID or request.castSucceeded) and GetTime() >= request.nextCheckAt then
+			-- Defer effects past native API post-hooks; only confirmed success can reach this bounded check.
+			equip()
 		end
 	end)
 	-- This native API has no return value. Only a matching group event confirms activation.
 	local called = pcall(C_SpecializationInfo.SetActiveSpecGroup, destination)
 	request.invoking = false
 	if not called and pending == request then finish("Talent-group request failed."); return false end
-	if pending == request then equip(); notify() end
+	if pending == request then notify() end
 	return called
 end
 
-local function castEvent(event, unit, guid)
+local function castEvent(event, unit, guid, spellID)
 	if not pending or pending.phase ~= "spec" or not public(unit) or unit ~= "player" then return end
 	if not text(guid) then finish("Switch cast identity unavailable; gear skipped."); return end
+	if guid ~= pending.castGUID and seenCasts[guid] then return end
 	if event == "UNIT_SPELLCAST_SENT" or event == "UNIT_SPELLCAST_START" then
-		if pending.invoking and not pending.castGUID then pending.castGUID = guid
+		if not integer(spellID) or spellID ~= pending.spellID then
+			finish("Another cast started or spell identity unavailable; gear skipped.")
+		elseif not pending.castGUID then
+			pending.castGUID = guid
+			seenCasts[guid] = true
+			recentCasts[#recentCasts + 1] = guid
+			if #recentCasts > 64 then seenCasts[table.remove(recentCasts, 1)] = nil end
 		elseif guid ~= pending.castGUID then finish("Another cast started; gear skipped.") end
-	elseif guid == pending.castGUID or (pending.invoking and not pending.castGUID) then
+	elseif integer(spellID) and spellID == pending.spellID
+		and (guid == pending.castGUID or not pending.castGUID) then
 		if event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_FAILED_QUIET"
 			or event == "UNIT_SPELLCAST_INTERRUPTED" then
 			finish("Talent-group cast failed or was interrupted.")
-		else
+		elseif guid == pending.castGUID then
 			if event == "UNIT_SPELLCAST_SUCCEEDED" then pending.castSucceeded = true end
-			equip()
 		end
 	end
 end
@@ -223,7 +242,7 @@ local function onEvent(_, event, ...)
 				and current == pending.destination and previous == pending.source and activeGroup() == current
 				and (pending.castGUID or pending.invoking) then
 				pending.activated = true
-				equip()
+				pending.nextCheckAt = GetTime()
 			else finish("Unexpected talent-group change; gear skipped.") end
 		end
 	elseif event == "EQUIPMENT_SWAP_FINISHED" then
@@ -239,8 +258,8 @@ local function onEvent(_, event, ...)
 	elseif event:find("^UNIT_SPELLCAST_") then
 		-- SENT has an extra target argument before the cast GUID.
 		if event == "UNIT_SPELLCAST_SENT" then
-			local unit, _, guid = ...
-			castEvent(event, unit, guid)
+			local unit, _, guid, spellID = ...
+			castEvent(event, unit, guid, spellID)
 		else castEvent(event, ...) end
 		return
 	end
