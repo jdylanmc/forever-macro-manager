@@ -49,6 +49,11 @@ function Wow.new()
 		table.insert(self.hooks[script], callback)
 	end
 	function methods:RegisterEvent(event) self.registered[event] = true end
+	function methods:RegisterUnitEvent(event, ...)
+		local units = {}
+		for _, unit in ipairs({ ... }) do units[unit] = true end
+		self.registered[event] = units
+	end
 	function methods:UnregisterEvent(event) self.registered[event] = nil end
 	function methods:UnregisterAllEvents() self.registered = {} end
 	function methods:IsShown() return self.shown end
@@ -508,8 +513,12 @@ function Wow.new()
 		setfenv(chunk, self.env)("ForeverMacroManager", self.namespace)
 	end
 	function world:event(event, ...)
+		local unit = ...
 		for _, object in ipairs(self.frames) do
-			if object.registered[event] then object:Fire("OnEvent", event, ...) end
+			local registered = object.registered[event]
+			if registered == true or type(registered) == "table" and registered[unit] then
+				object:Fire("OnEvent", event, ...)
+			end
 		end
 	end
 	function world:tick(elapsed)

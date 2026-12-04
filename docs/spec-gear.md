@@ -38,9 +38,11 @@ are rejected while it is pending.
   has **no return value**; a nil return is not failure or success.
 - Player SENT/START must identify the requested group's verified native
   activation spell and a readable cast GUID. Those events may arrive after
-  the API returns. A later group event must also match requested destination,
-  previous group and actual current group. Without a captured cast identity,
-  only a group event delivered inside the invocation is accepted.
+  the API returns. Spellcast subscriptions are player-only, so other units'
+  traffic never reaches this coordinator. A later group event must also match
+  requested destination, previous group and actual current group. Without a
+  captured cast identity, only a group event delivered inside the invocation
+  is accepted.
   Other spells are never adopted as activation casts. Previously observed
   activation GUIDs are remembered in a bounded history to ignore stale events.
 - Matching cast failure (including FAILED_QUIET)/interruption cancels the request. Stale events from

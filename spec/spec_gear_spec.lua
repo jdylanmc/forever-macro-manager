@@ -77,6 +77,39 @@ local function setup(saved)
 end
 
 describe("native spec and gear toggle", function()
+	it("never dispatches other units' spellcast traffic while idle or pending, preserving the player switch", function()
+		local world, ns = setup({ specGear = { [2] = 7 } })
+		local dispatched = 0
+		for _, frame in ipairs(world.frames) do
+			if frame.registered.UNIT_SPELLCAST_SENT then
+				frame:HookScript("OnEvent", function(_, event)
+					if event:find("^UNIT_SPELLCAST_") then dispatched = dispatched + 1 end
+				end)
+			end
+		end
+		local function otherUnits()
+			for _, unit in ipairs({ "target", "party1", "nameplate1" }) do
+				world:event("UNIT_SPELLCAST_SENT", unit, "", "other-cast", 63644)
+				for _, event in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP",
+					"UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET",
+					"UNIT_SPELLCAST_INTERRUPTED" }) do
+					world:event(event, unit, "other-cast", 63644)
+				end
+			end
+		end
+		otherUnits()
+		assert.equals(0, dispatched)
+		ns.ToggleSpecGear()
+		assert.equals(1, dispatched)
+		otherUnits()
+		assert.equals(1, dispatched)
+		world:stop()
+		world:activate(2, 1)
+		world:tick()
+		assert.equals(3, dispatched)
+		assert.same({ 7 }, world.uses)
+	end)
+
 	it("uses native group activation with no return, waits for group and cast exit, then confirms actual gear", function()
 		local world, ns = setup()
 		ns.SetSpecGearMapping(2, 7)
