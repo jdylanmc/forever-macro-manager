@@ -204,6 +204,17 @@ local function fragment(token, action, separator)
 		.. (action and action .. separator or "") .. "#fmm-end:" .. token
 end
 
+local function recoverRecord(entry, marker, token)
+	if not marker or not token:match("^[1-9]%d*$") then return end
+	local separator, first = marker.separator, marker.last + 1
+	local header = separator .. "#fmm-sc:" .. token .. separator
+	if entry.body:sub(first, first + #header - 1) ~= header then return end
+	local action = entry.body:sub(first + #header):match("^(/use %[nocombat%] item:[1-9]%d*)")
+	local owned = fragment(token, action, separator)
+	if entry.body:sub(first, first + #owned - 1) ~= owned then return end
+	return { kind = marker.kind, fragment = owned, separator = separator, action = action }
+end
+
 local function newToken(reserved)
 	repeat
 		config.nextToken = math.floor(config.nextToken) + 1
@@ -223,6 +234,11 @@ local function plan(entry, counts, reserved)
 	if #entry.tokens > 1 then return nil, "Multiple ownership blocks; preserve and resolve them in the editor." end
 	local token = entry.tokens[1]
 	local record = token and config.records[token]
+	if token and record == nil and counts[token] == 1 then
+		record = recoverRecord(entry, marker, token)
+		-- Shared macros survive loss of local SavedVariables, even when no native edit is needed.
+		if record then config.records[token] = record end
+	end
 	if token and (counts[token] ~= 1 or type(record) ~= "table" or type(record.fragment) ~= "string"
 		or (record.separator ~= "\n" and record.separator ~= "\r\n")
 		or (record.kind ~= "food" and record.kind ~= "water")

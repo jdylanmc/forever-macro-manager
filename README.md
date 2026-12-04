@@ -210,6 +210,10 @@ text/actions; remove that block and its action manually to resume management.
 Malformed or orphan ownership comments also block regeneration, even after
 reload or disable. Their observed identities remain reserved so newly managed
 macros cannot reuse them.
+If local ownership data is lost (for example, on another PC), an exact generated
+block directly after a single helper can rebuild its record when its identity
+is unique. Existing local records still protect edited blocks; recovery never
+replaces a present record or adopts a malformed, moved or ambiguous block.
 Disable does not remove unrelated or user-edited `/use` lines. If a generated
 block cannot fit the **255-byte** native limit, the entire saved macro remains
 unchanged and settings report the problem; nothing is truncated.

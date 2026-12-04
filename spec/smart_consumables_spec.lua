@@ -303,6 +303,132 @@ describe("managed Smart Consumables", function()
 		assert.is_truthy(world:state():find("Edited ownership block preserved", 1, true))
 	end)
 
+	for _, separator in ipairs({ "\n", "\r\n" }) do
+		for _, populated in ipairs({ false, true }) do
+			it("recovers a canonical " .. (populated and "populated" or "empty") .. " block after losing local records with "
+				.. (separator == "\n" and "LF" or "CRLF"), function()
+				local original = "/say été" .. separator .. "/fmm-best-food" .. separator .. "/use item:159"
+				local world = setup({ original })
+				world:carry(populated and { 117 } or {})
+				world:refresh()
+				local generated = world:macro(1).body
+				world = setup({ generated }, false, {})
+				world:carry({ 8952 })
+				world:event("PLAYER_LOGIN")
+				world:tick()
+				assert.equals("8952", world:action(1))
+				assert.is_truthy(world:macro(1).body:find("#fmm-sc:1" .. separator, 1, true))
+				assert.is_truthy(world:macro(1).body:find(separator .. "/use item:159", 1, true))
+				world:setting("enabled", false)
+				assert.is_nil(world:action(1))
+				world:macro(1).body = world:macro(1).body:gsub("/fmm%-best%-food", "/say opted out")
+				world:refresh()
+				assert.equals(original:gsub("/fmm%-best%-food", "/say opted out"), world:macro(1).body)
+			end)
+		end
+	end
+
+	it("persists recovered ownership even when the current generated action needs no edit", function()
+		local world = setup({ "/fmm-best-food" })
+		world:carry({ 117 })
+		world:refresh()
+		local generated = world:macro(1).body
+		world = setup({ generated }, false, {})
+		world:carry({ 117 })
+		world:refresh()
+		assert.equals(0, #world.edits)
+		assert.is_nil(world:state():find("ownership block", 1, true))
+		local edited = generated:gsub("item:117", "item:4540")
+		world = setup({ edited }, false, world.env.ForeverMacroManagerDB)
+		world:carry({ 8952 })
+		world:setting("enabled", false)
+		assert.equals(edited, world:macro(1).body)
+		assert.is_truthy(world:state():find("Edited ownership block preserved", 1, true))
+	end)
+
+	it("recovers a missing record during later bag refresh without allocating a new identity", function()
+		local world = setup({ "/fmm-best-water" })
+		world:carry({ 159 })
+		world:refresh()
+		world.config.records = {}
+		world:carry({ 18300 })
+		world:event("BAG_UPDATE_DELAYED")
+		world:tick()
+		assert.equals("18300", world:action(1))
+		assert.equals("1", world:macro(1).body:match("#fmm%-sc:(%d+)"))
+		world:setting("waterEnabled", false)
+		assert.is_nil(world:action(1))
+	end)
+
+	it("cleans a canonical stale action when already disabled before the first recovery", function()
+		local body = "/fmm-best-food\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1\n/use item:159"
+		local world = setup({ body }, false, { smartConsumables = { enabled = false } })
+		world:carry({ 8952 })
+		world:refresh()
+		assert.equals("/fmm-best-food\n#fmm-sc:1\n#fmm-end:1\n/use item:159", world:macro(1).body)
+		assert.is_nil(world:action(1))
+		world:setting("enabled", true)
+		assert.equals("8952", world:action(1))
+	end)
+
+	for _, edited in ipairs({
+		"/fmm-best-food\n#fmm-sc:1 \n/use [nocombat] item:117\n#fmm-end:1",
+		"/fmm-best-food\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1 ",
+		"/fmm-best-food\n#fmm-sc:1\n/use item:117\n#fmm-end:1",
+		"/fmm-best-food\n#fmm-sc:1\n/say inside\n/use [nocombat] item:117\n#fmm-end:1",
+		"/fmm-best-food\n/say between\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1",
+		"/fmm-best-food\n#fmm-sc:1\r\n/use [nocombat] item:117\n#fmm-end:1",
+		"/fmm-best-food\n/fmm-best-water\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1",
+		"/fmm-best-food\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1\n#fmm-sc:2\n#fmm-end:2",
+	}) do
+		it("does not adopt an edited shape without a local record: " .. edited:gsub("\r", "\\r"):gsub("\n", "\\n"), function()
+			local world = setup({ edited }, false, {})
+			world:carry({ 8952 })
+			world:refresh()
+			world:setting("enabled", false)
+			assert.equals(edited, world:macro(1).body)
+			assert.equals(0, #world.edits)
+			assert.is_nil(next(world.config.records))
+			assert.is_truthy(world:state():find("ownership", 1, true))
+		end)
+	end
+
+	it("does not adopt copied canonical blocks after losing local records", function()
+		local body = "/fmm-best-food\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1"
+		local world = setup({ body, body }, false, {})
+		world:carry({ 8952 })
+		world:refresh()
+		world:setting("enabled", false)
+		assert.equals(body, world:macro(1).body)
+		assert.equals(body, world:macro(2).body)
+		assert.equals(0, #world.edits)
+		assert.is_nil(next(world.config.records))
+		assert.is_truthy(world:state():find("Copied or unrecognized", 1, true))
+	end)
+
+	for _, record in ipairs({ false, {} }) do
+		it("does not replace a present invalid ownership record with canonical adoption: " .. type(record), function()
+			local body = "/fmm-best-food\n#fmm-sc:1\n/use [nocombat] item:117\n#fmm-end:1"
+			local world = setup({ body }, false, { smartConsumables = { records = { ["1"] = record } } })
+			world:carry({ 8952 })
+			world:refresh()
+			assert.equals(body, world:macro(1).body)
+			assert.equals(record, world.config.records["1"])
+			assert.is_truthy(world:state():find("Copied or unrecognized", 1, true))
+		end)
+	end
+
+	for _, token in ipairs({ "0", "01" }) do
+		it("does not adopt a non-generated numeric identity " .. token, function()
+			local body = "/fmm-best-food\n#fmm-sc:" .. token .. "\n/use [nocombat] item:117\n#fmm-end:" .. token
+			local world = setup({ body }, false, {})
+			world:carry({ 8952 })
+			world:refresh()
+			assert.equals(body, world:macro(1).body)
+			assert.is_nil(next(world.config.records))
+		end)
+	end
+
 	for _, edit in ipairs({
 		{ "edited opening delimiter", function(body) return body:gsub("#fmm%-sc:1", "#fmm-sc:1 ") end },
 		{ "orphan closing delimiter", function(body) return body:gsub("#fmm%-sc:1\n", "") end },
