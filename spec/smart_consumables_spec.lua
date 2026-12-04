@@ -222,6 +222,7 @@ describe("managed Smart Consumables", function()
 		local body, saved = world:macro(1).body, world.env.ForeverMacroManagerDB
 		local reload = setup({ body }, false, saved)
 		reload:refresh()
+		reload.env.C_Item.GetItemIconByID = function() return nil end
 		local state = reload.namespace.SmartConsumableSnapshot("food")
 		assert.equals(8952, state.displayId)
 		assert.is_nil(state.id)
@@ -302,9 +303,11 @@ describe("managed Smart Consumables", function()
 
 	it("sanitizes remembered food and choices and preserves valid choices across a namespace reload", function()
 		local world = setup(nil, false, { smartConsumables = {
-			lastFood = 159, extraFoods = { 13932, 13932, "13935", 159, 999991, math.huge, 0 / 0, 13935 },
+			lastFood = 159, lastFoodIcon = "invalid",
+			extraFoods = { 13932, 13932, "13935", 159, 999991, math.huge, 0 / 0, 13935 },
 		} })
 		assert.is_nil(world.config.lastFood)
+		assert.is_nil(world.config.lastFoodIcon)
 		assert.same({ 13932, 13935 }, world.config.extraFoods)
 		assert.is_false(world.namespace.SetExtraFoodSelected(159, true))
 		assert.is_false(world.namespace.SetExtraFoodSelected(999991, true))

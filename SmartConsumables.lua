@@ -52,10 +52,17 @@ local function extraFood(id)
 	return false
 end
 
-local function foodDisplayIcon(id)
+local function validFoodIcon(icon)
+	return number(icon) and icon > 0 and icon < math.huge and icon % 1 == 0
+end
+
+local function nativeFoodIcon(id)
 	local ok, icon = pcall(C_Item.GetItemIconByID, id)
-	if ok and number(icon) and icon > 0 and icon < math.huge and icon % 1 == 0 then return icon end
-	return FOOD_ICON
+	if ok and validFoodIcon(icon) then return icon end
+end
+
+local function foodDisplayIcon(id)
+	return nativeFoodIcon(id) or (config.lastFood == id and config.lastFoodIcon) or FOOD_ICON
 end
 
 local function enabled(kind)
@@ -99,6 +106,7 @@ function ns.InitializeSmartConsumables()
 	end
 	config.extraFoods = foods
 	if not supportedFood(config.lastFood) then config.lastFood = nil end
+	if not config.lastFood or not validFoodIcon(config.lastFoodIcon) then config.lastFoodIcon = nil end
 	if type(config.records) ~= "table" then config.records = {} end
 	if type(config.entries) ~= "table" then config.entries = {} end
 	if type(config.nextToken) ~= "number" or config.nextToken ~= config.nextToken
@@ -218,7 +226,9 @@ refreshInventory = function()
 	if failure then
 		selected, totals, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}
 	elseif enabled("food") and selected.food then
+		if config.lastFood ~= selected.food.id then config.lastFoodIcon = nil end
 		config.lastFood = selected.food.id
+		config.lastFoodIcon = nativeFoodIcon(config.lastFood) or config.lastFoodIcon
 	end
 end
 

@@ -133,6 +133,8 @@ Disabled (`off`), empty or hidden entries have no consume action.
 Empty Best Food shows exactly **`x0`** with the last actually selected food's
 icon, remembered across reloads. Before its first selection it uses Tough
 Jerky's food icon, with reviewed food artwork if the icon query is unavailable.
+The last selected icon is cached too, so uncached item metadata after reload
+does not replace it.
 This display memory never supplies a consume action.
 Disabled/combat/inventory-query failures remain `off`/pending/`unavailable`,
 not ordinary stockouts. Empty Water remains `none` with a question-mark icon.
