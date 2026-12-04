@@ -7,7 +7,7 @@ exclude_files = { "node_modules/", ".tools/", ".lua/", ".luarocks/", ".install/"
 read_globals = {
 	"CreateFrame", "UIParent", "MacroFrame", "MacroPopupFrame", "MacroFrameText",
 	"InCombatLockdown", "UIErrorsFrame", "GameTooltip", "C_Timer",
-	"C_UIFileAsset", "C_SpellBook", "C_Flyout", "C_Spell", "C_Item", "C_Container",
+	"C_UIFileAsset", "C_SpellBook", "C_Flyout", "C_Spell", "C_Item", "C_Container", "C_UnitAuras",
 	"Enum", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED", "NUM_TOTAL_EQUIPPED_BAG_SLOTS",
 	"GetInventoryItemID", "IconDataProviderIconType", "hooksecurefunc",
 	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",

@@ -59,7 +59,7 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides four
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
@@ -67,15 +67,26 @@ independent LibDataBroker entries:
   anywhere on this entry to consume that food outside combat.
 - **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
   anywhere on this entry to consume that water outside combat.
+- **Food Buffs:** selected buff-food icon, quantities and matching Well Fed
+  timer (`x5 (20) [14:59]` or `x5 (20) [No buff]`).
+  Right-click to select multiple supported foods from bags, reorder their
+  priority, remove choices or toggle **Prevent use while buffed** (default on).
+  Left-click consumes the first available selected food outside combat.
+  Selection/order/policy persist across reloads. Disable prevention to refresh
+  intentionally; right-click configuration is available while buffed.
+  `N` counts the chosen food; `Y` counts only selected-food bag units.
+  Only Well Fed effects grantable by selected foods count, not unrelated buffs
+  or eating/drinking. Matching timers remain visible after food depletes.
+  See [supported foods, grant evidence and client checks](docs/food-buffs.md).
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
-configuration. Food and Water work even if FMM or the other consumable entry is
+configuration. Each consumable works even if FMM or the other consumable entries are
 hidden or absent. Their full-entry secure targets reserve mouse input: use
 Titan's configuration (bar selection and shift left/right), not drag gestures,
 to move them. Titan also controls labels, icons and text visibility.
 
 - **Hover Food / Water:** see that selected item's native tooltip.
-- **Right-click:** open the macro window or all addon settings; toggle Smart
+- **Right-click FMM / Food / Water:** open the macro window or all addon settings; toggle Smart
   Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
   Preview never sends chat, regardless of output or SAY fallback.
@@ -83,20 +94,21 @@ to move them. Titan also controls labels, icons and text visibility.
   Consumables and announcement controls. Announcement status is not shown on
   the bar; the launcher does not duplicate Food/Water status.
 
-Each entry shows **`xN (Y)`**: **N** is the selected item's quantity across
+Food and Water show **`xN (Y)`**: **N** is the selected item's quantity across
 bag stacks; **Y** is the total usable quantity of that kind in bags, including
 the selected item. These are individual items, not stack counts. Totals exclude
 banks, unusable/above-level items and unsupported items, and respect the existing
 buff-food/combined-item settings. A combined item contributes to each kind it
 is eligible for. Hover explains the selected and total quantities.
 
-Counts and item actions use the existing manager's supported-item scan and
+Food/Water counts and item actions use the existing manager's supported-item scan and
 selection, not a second selection policy. Totals update with inventory,
 settings and item-data events, not per-frame bag scans. Unloaded metadata
 contributes after it becomes available. No macro slots or helper macros are
 needed.
 Disabled (`off`), empty (`none`) or hidden entries have no consume action;
-unavailable selections use a question-mark icon. Right-click never consumes.
+unavailable selections use a question-mark icon. Food Buffs instead shows zero
+available quantity plus its matching-buff status. Right-click never consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
 scale and position outside combat. Custom labels, colors, fonts and hidden text
@@ -106,10 +118,10 @@ selection changes refresh immediately; every click rechecks the actual target
 without waiting for a tracking tick. Missing Titan entries have no idle tracking
 loop. Secure buttons inherit an independent
 `FULLSCREEN_DIALOG` layer, rather than Titan's layer; their small root does not
-capture mouse input. Only the exact Food/Water rectangles reserve input. This
+capture mouse input. Only the exact consumable rectangles reserve input. This
 puts those rectangles above lower-layer windows too: close an overlapping
 window or hide the entry in Titan when its controls need that space.
-Missing/invalid entry geometry or overlapping Food/Water entries disable the
+Missing/invalid entry geometry or overlapping consumable entries disable the
 affected consume targets; tooltips explain unavailability. An unavailable
 consume click shows a local error, not an insecure fallback. A click during a
 layout/selection transition can be rejected; click again once the entry has

@@ -1,5 +1,16 @@
 # Source notes
 
+## Food Buffs
+
+[Food Buffs evidence](food-buffs.md) records the verified item/use/granted-aura
+chains (including Sage's Tea and Poached Sunscale Salmon), supported catalogue,
+pinned player-aura API/time semantics, separate selection/count/persistence
+contract, immediate secure-click guard and native acceptance limits.
+The new `ForeverMacroManagerFoodBuffs` entry shares the existing secure-target
+adapter; overlap checks now cover every pair among all three consumables.
+Its bag/aura events are independent of restoration's settings and macro
+maintenance. The Food/Water description below remains specific to restoration.
+
 ## Optional Titan Panel / LibDataBroker entries
 
 The installed Titan Panel 9.3.7 bridge was inspected on 2026-12-03:

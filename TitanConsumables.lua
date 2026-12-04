@@ -5,6 +5,8 @@ local entries = {
 		frameName = "TitanPanelForeverMacroManagerFoodButton" },
 	{ kind = "water", name = "ForeverMacroManagerWater", label = "FMM Water",
 		frameName = "TitanPanelForeverMacroManagerWaterButton" },
+	{ kind = "foodBuffs", name = "ForeverMacroManagerFoodBuffs", label = "Food Buffs",
+		frameName = "TitanPanelForeverMacroManagerFoodBuffsButton" },
 }
 local root
 local events = CreateFrame("Frame")
@@ -17,8 +19,13 @@ local function number(value)
 		and value == value and math.abs(value) < 10000000
 end
 
-local function selection(entry)
-	local state = ns.SmartConsumableSnapshot(entry.kind)
+local function snapshot(entry, immediate)
+	if entry.kind == "foodBuffs" then return ns.FoodBuffSnapshot(immediate) end
+	return ns.SmartConsumableSnapshot(entry.kind)
+end
+
+local function selection(entry, immediate)
+	local state = snapshot(entry, immediate)
 	if not state or not state.enabled then return nil, "off" end
 	if state.pending then return nil, "pending (combat)" end
 	if not number(state.id) or state.id <= 0 or state.id % 1 ~= 0
@@ -26,15 +33,35 @@ local function selection(entry)
 	return state
 end
 
+local function menu(entry, frame)
+	if entry.kind == "foodBuffs" then ns.ShowFoodBuffMenu(frame)
+	else ns.ShowBrokerMenu(frame) end
+end
+
+local function buffText(state)
+	local remaining = state and state.remaining or 0
+	if remaining <= 0 then return "No buff" end
+	local seconds = math.ceil(remaining)
+	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+end
+
 local function tooltip(tip, entry)
 	local item, status = selection(entry)
 	if item then
 		tip:SetItemByID(item.id)
 		tip:AddLine(entry.label .. ": selected x" .. item.count, 1, 1, 1)
-		tip:AddLine("Total usable " .. entry.kind .. " in bags: x" .. item.totalCount
+		local totalLabel = entry.kind == "foodBuffs" and "Total selected food in bags" or ("Total usable " .. entry.kind .. " in bags")
+		tip:AddLine(totalLabel .. ": x" .. item.totalCount
 			.. " (includes selected item).", 1, 1, 1, true)
 	else
 		tip:AddLine(entry.label .. ": " .. status, 1, 1, 1)
+	end
+	if entry.kind == "foodBuffs" then
+		local state = snapshot(entry)
+		tip:AddLine("Selected-food Well Fed: " .. buffText(state), 1, 1, 1)
+		tip:AddLine("Total counts only selected foods. Right-click: selection, priority and buff protection.", 1, 1, 1, true)
+		if state and state.blocked then tip:AddLine("Prevent use while buffed: use blocked.", 1, 1, 1) end
+		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
 	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
 	if entry.status then tip:AddLine(entry.status, 1, 1, 1, true) end
@@ -51,7 +78,13 @@ local function project(entry)
 	local item, status = selection(entry)
 	local icon = item and C_Item.GetItemIconByID(item.id)
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
-	entry.object.text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
+	local text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
+	if entry.kind == "foodBuffs" then
+		local state = item or snapshot(entry)
+		text = "x" .. (state and state.count or 0) .. " (" .. (state and state.totalCount or 0)
+			.. ") [" .. buffText(state) .. "]"
+	end
+	entry.object.text = text
 end
 
 local function geometry(entry)
@@ -75,26 +108,31 @@ local function geometry(entry)
 		strata = frame:GetFrameStrata(), level = level + 1 }
 end
 
-local function targets()
+local function targets(immediate)
 	local result, rectangles = {}, {}
 	for _, entry in ipairs(entries) do
 		local rect, status = geometry(entry)
 		rectangles[entry.kind] = rect
-		local item = rect and selection(entry)
+		local item = rect and selection(entry, immediate)
 		if rect and item then
 			rect.id = item.id
+			rect.blocked = item.blocked == true
 			result[entry.kind] = rect
-			entry.status = nil
+			entry.status = rect.blocked and (item.problem or "Prevent use while buffed: use blocked.") or nil
 		else
 			entry.status = status or "Consume target unavailable: no enabled selection."
 		end
 	end
-	local food, water = rectangles.food, rectangles.water
-	if food and water and food.left < water.left + water.width and water.left < food.left + food.width
-		and food.bottom < water.bottom + water.height and water.bottom < food.bottom + food.height then
-		for _, entry in ipairs(entries) do
-			result[entry.kind] = nil
-			entry.status = "Consume targets overlap: separate Food and Water in Titan."
+	for index, first in ipairs(entries) do
+		for other = index + 1, #entries do
+			local second = entries[other]
+			local a, b = rectangles[first.kind], rectangles[second.kind]
+			if a and b and a.left < b.left + b.width and b.left < a.left + a.width
+				and a.bottom < b.bottom + b.height and b.bottom < a.bottom + a.height then
+				result[first.kind], result[second.kind] = nil, nil
+				first.status = "Consume targets overlap: separate entries in Titan."
+				second.status = first.status
+			end
 		end
 	end
 	return result
@@ -116,7 +154,7 @@ local function register()
 			entry.object = library:GetDataObjectByName(entry.name) or library:NewDataObject(entry.name, {
 				type = "data source", label = entry.label, text = "none", icon = ICON,
 				OnClick = function(frame, mouse)
-					if mouse == "RightButton" then ns.ShowBrokerMenu(frame)
+					if mouse == "RightButton" then menu(entry, frame)
 					elseif mouse == "LeftButton" then
 						targets()
 						unavailable(entry, InCombatLockdown() and "Consume target unavailable during combat."
@@ -133,6 +171,7 @@ end
 local function same(a, b)
 	return a and b and a.frame == b.frame and a.id == b.id and a.left == b.left and a.bottom == b.bottom
 		and a.width == b.width and a.height == b.height and a.strata == b.strata and a.level == b.level
+		and a.blocked == b.blocked
 end
 
 local function disarm(entry)
@@ -154,7 +193,7 @@ local function create()
 	root:EnableMouse(false)
 	RegisterStateDriver(root, "visibility", "[combat] hide; show")
 	for _, entry in ipairs(entries) do
-		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. (entry.kind == "food" and "Food" or "Water"),
+		local button = CreateFrame("Button", "ForeverMacroManagerTitan" .. entry.name:sub(#"ForeverMacroManager" + 1),
 			root, "SecureActionButtonTemplate")
 		entry.button = button
 		button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -163,16 +202,18 @@ local function create()
 		button:Hide()
 		button:SetScript("PreClick", function(_, mouse)
 			if not InCombatLockdown() then
-				if not same(entry.bounds, targets()[entry.kind]) then
+				if not same(entry.bounds, targets(true)[entry.kind]) then
 					disarm(entry)
 					entry.status = entry.status or "Consume target changed; try again once it settles."
 					if mouse == "LeftButton" then unavailable(entry, entry.status) end
+				elseif mouse == "LeftButton" and entry.bounds.blocked then
+					unavailable(entry, entry.status)
 				end
 			end
 		end)
 		-- Preserve SecureActionButtonTemplate's native OnClick item dispatch.
 		button:HookScript("OnClick", function(self, mouse)
-			if mouse == "RightButton" then ns.ShowBrokerMenu(self) end
+			if mouse == "RightButton" then menu(entry, self) end
 		end)
 		button:SetScript("OnEnter", function(self) showTooltip(self, entry) end)
 		button:SetScript("OnLeave", function(self)
@@ -206,8 +247,9 @@ local function sync()
 		return
 	end
 	local current = targets()
+	project(entries[3])
 	if not root then
-		if not current.food and not current.water then return end
+		if not next(current) then return end
 		create()
 	end
 	for _, entry in ipairs(entries) do
@@ -219,8 +261,8 @@ local function sync()
 			button:ClearAllPoints()
 			button:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", rect.left, rect.bottom)
 			button:SetSize(rect.width, rect.height)
-			button:SetAttribute("type1", "item")
-			button:SetAttribute("item1", "item:" .. rect.id)
+			button:SetAttribute("type1", not rect.blocked and "item" or nil)
+			button:SetAttribute("item1", not rect.blocked and ("item:" .. rect.id) or nil)
 			button:Show()
 			entry.bounds = rect
 		end
@@ -239,7 +281,7 @@ local function discover()
 	sync()
 end
 
-ns.WatchSmartConsumables(function()
+local function changed()
 	for _, entry in ipairs(entries) do project(entry) end
 	sync()
 	for _, entry in ipairs(entries) do
@@ -248,7 +290,9 @@ ns.WatchSmartConsumables(function()
 			else showTooltip(entry.button, entry) end
 		end
 	end
-end)
+end
+ns.WatchSmartConsumables(changed)
+ns.WatchFoodBuffs(changed)
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
 	"PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event)
@@ -256,7 +300,7 @@ events:SetScript("OnEvent", function(_, event)
 	sync()
 	-- Titan creates existing broker frames in its login handler, which may run after ours.
 	if not tracking and not discoveryQueued and not InCombatLockdown()
-		and (entries[1].object or entries[2].object)
+		and (entries[1].object or entries[2].object or entries[3].object)
 		and (event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD") then
 		discoveryQueued = true
 		C_Timer.After(0, discover)
