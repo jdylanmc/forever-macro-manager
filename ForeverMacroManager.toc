@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## X-Curse-Project-ID: 1819592
 ## SavedVariables: ForeverMacroManagerDB
+## SavedVariablesPerCharacter: ForeverMacroManagerCharacterDB
 ## OptionalDeps: ForeverThemes, Titan
 
 Themes.lua
@@ -13,9 +14,11 @@ ConsumableCatalog.lua
 SmartConsumables.lua
 FoodBuffCatalog.lua
 FoodBuffs.lua
+SpecGear.lua
 Announcements.lua
 SmartTooltip.lua
 Broker.lua
+SpecGearBroker.lua
 TitanConsumables.lua
 Changelog.lua
 Reference.lua
