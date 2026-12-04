@@ -1,10 +1,16 @@
 local _, ns = ...
 local ICON = 134400
 local entries = {
-	{ kind = "food", name = "ForeverMacroManagerFood", label = "FMM Food" },
-	{ kind = "water", name = "ForeverMacroManagerWater", label = "FMM Water" },
+	{ kind = "food", name = "ForeverMacroManagerFood", label = "FMM Food",
+		frameName = "TitanPanelForeverMacroManagerFoodButton" },
+	{ kind = "water", name = "ForeverMacroManagerWater", label = "FMM Water",
+		frameName = "TitanPanelForeverMacroManagerWaterButton" },
 }
 local root
+local events = CreateFrame("Frame")
+local update
+local tracking, elapsed, discoveryQueued = false, 0, false
+local TRACK_INTERVAL = 0.2
 
 local function number(value)
 	return not (issecretvalue and issecretvalue(value)) and type(value) == "number"
@@ -49,7 +55,7 @@ local function project(entry)
 end
 
 local function geometry(entry)
-	local frame = _G["TitanPanel" .. entry.name .. "Button"]
+	local frame = _G[entry.frameName]
 	if not entry.object or not frame or frame.ldb_obj ~= entry.object or not frame:IsVisible() then
 		return nil, "Consume target unavailable: Titan entry absent or hidden."
 	end
@@ -74,7 +80,7 @@ local function targets()
 	for _, entry in ipairs(entries) do
 		local rect, status = geometry(entry)
 		rectangles[entry.kind] = rect
-		local item = selection(entry)
+		local item = rect and selection(entry)
 		if rect and item then
 			rect.id = item.id
 			result[entry.kind] = rect
@@ -175,8 +181,30 @@ local function create()
 	end
 end
 
+local function hasFrames()
+	for _, entry in ipairs(entries) do
+		local frame = _G[entry.frameName]
+		if entry.object and frame and frame.ldb_obj == entry.object then return true end
+	end
+	return false
+end
+
 local function sync()
-	if InCombatLockdown() then return end
+	local combat = InCombatLockdown()
+	local active = not combat and hasFrames()
+	if active ~= tracking then
+		tracking, elapsed = active, 0
+		events:SetScript("OnUpdate", active and update or nil)
+	end
+	if not active then
+		if not combat then
+			for _, entry in ipairs(entries) do
+				disarm(entry)
+				entry.status = "Consume target unavailable: Titan entry absent or hidden."
+			end
+		end
+		return
+	end
 	local current = targets()
 	if not root then
 		if not current.food and not current.water then return end
@@ -199,6 +227,18 @@ local function sync()
 	end
 end
 
+update = function(_, delta)
+	elapsed = elapsed + delta
+	if elapsed < TRACK_INTERVAL then return end
+	elapsed = 0
+	sync()
+end
+
+local function discover()
+	discoveryQueued = false
+	sync()
+end
+
 ns.WatchSmartConsumables(function()
 	for _, entry in ipairs(entries) do project(entry) end
 	sync()
@@ -209,11 +249,16 @@ ns.WatchSmartConsumables(function()
 		end
 	end
 end)
-local events = CreateFrame("Frame")
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
 	"PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(event) end
-events:SetScript("OnEvent", function()
+events:SetScript("OnEvent", function(_, event)
 	register()
 	sync()
+	-- Titan creates existing broker frames in its login handler, which may run after ours.
+	if not tracking and not discoveryQueued and not InCombatLockdown()
+		and (entries[1].object or entries[2].object)
+		and (event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD") then
+		discoveryQueued = true
+		C_Timer.After(0, discover)
+	end
 end)
-events:SetScript("OnUpdate", sync)

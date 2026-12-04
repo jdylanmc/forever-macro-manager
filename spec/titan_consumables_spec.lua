@@ -1,7 +1,7 @@
 local Wow = require("spec.support.wow")
 
 -- Native dispatch/lockdown contract model, not WoW's secure execution engine.
-local function setup(withTitan)
+local function setup(withTitan, withLibrary)
 	local world = Wow.new()
 	local env, ns = world.env, world.namespace
 	env._G = env
@@ -13,6 +13,7 @@ local function setup(withTitan)
 	}
 	local function name(kind) return "ForeverMacroManager" .. (kind == "food" and "Food" or "Water") end
 	ns.SmartConsumableSnapshot = function(kind)
+		world.snapshots = (world.snapshots or 0) + 1
 		local copy = {}
 		for key, value in pairs(world.items[kind]) do copy[key] = value end
 		copy.pending = world.combat == true
@@ -29,7 +30,12 @@ local function setup(withTitan)
 		world.objects[key] = value
 		return value
 	end
-	env.LibStub = function() return broker end
+	function world:library(available)
+		env.LibStub = available and function() return broker end or nil
+	end
+	world:library(withLibrary ~= false)
+	local tick = world.tick
+	function world:tick(elapsed) tick(self, elapsed or 0.2) end
 	env.MenuUtil = { CreateContextMenu = function(frame, generator)
 		world.menuFrame, world.menuGenerator = frame, generator
 	end }
@@ -88,6 +94,7 @@ local function setup(withTitan)
 	end
 	world:load("Broker.lua")
 	world:load("TitanConsumables.lua")
+	world.titanEvents = world.frames[#world.frames]
 	world:event("PLAYER_LOGIN")
 	function world:changed()
 		for _, listener in ipairs(listeners) do listener() end
@@ -99,6 +106,11 @@ local function setup(withTitan)
 		frame.ldb_obj = self:object(kind)
 		frame.left, frame.bottom = kind == "food" and 100 or 300, 800
 		frame:SetSize(110, 20)
+		local getLeft = frame.GetLeft
+		function frame:GetLeft()
+			world.geometryReads = (world.geometryReads or 0) + 1
+			return getLeft(self)
+		end
 		env[key], self.titanFrames[kind] = frame, frame
 		self:tick()
 		return frame
@@ -121,6 +133,80 @@ local function setup(withTitan)
 end
 
 describe("independent Titan secure consumables", function()
+	it("does no idle frame or snapshot work without Titan, with or without the optional library", function()
+		for _, library in ipairs({ false, true }) do
+			local world = setup(false, library)
+			world:tick(0)
+			assert.is_nil(world.titanEvents.scripts.OnUpdate)
+			local snapshots = world.snapshots or 0
+			for _ = 1, 144 do world:tick(1 / 144) end
+			assert.equals(snapshots, world.snapshots or 0)
+			assert.is_nil(world.geometryReads)
+			assert.is_nil(world.timers)
+			assert.is_nil(world:button("food"))
+			if not library then
+				world:changed()
+				assert.equals(snapshots, world.snapshots or 0)
+			end
+		end
+	end)
+
+	it("limits active geometry/snapshot tracking to five passes per second", function()
+		local world = setup()
+		local snapshots, geometry = world.snapshots, world.geometryReads
+		for _ = 1, 3 do world:tick(0.05) end
+		assert.equals(snapshots, world.snapshots)
+		assert.equals(geometry, world.geometryReads)
+		world:tick(0.05)
+		assert.equals(snapshots + 2, world.snapshots)
+		assert.equals(geometry + 2, world.geometryReads)
+		for _ = 1, 16 do world:tick(0.05) end
+		assert.equals(snapshots + 10, world.snapshots)
+		assert.equals(geometry + 10, world.geometryReads)
+	end)
+
+	it("discovers late library/entry creation after lifecycle handlers with one coalesced deferred check", function()
+		local world = setup(false, false)
+		world:tick()
+		world:library(true)
+		world:event("ADDON_LOADED", "LibDataBroker")
+		world:event("PLAYER_LOGIN")
+		assert.equals(1, #world.timers)
+		assert.is_nil(world.titanEvents.scripts.OnUpdate)
+		-- Titan's login handler creates this frame after our handler has already run.
+		world:titan("water")
+		assert.is_nil(world.timers)
+		assert.is_not_nil(world.titanEvents.scripts.OnUpdate)
+		assert.is_true(world:button("water"):IsVisible())
+		assert.is_false(world:button("food"):IsVisible())
+		world:click("water")
+		assert.equals("item:159", world.used)
+	end)
+
+	it("stops without snapshots when both frames disappear and resumes on lifecycle discovery", function()
+		local world = setup()
+		world:remove("food")
+		world:remove("water")
+		local snapshots = world.snapshots
+		world:tick()
+		assert.equals(snapshots, world.snapshots)
+		assert.is_nil(world.titanEvents.scripts.OnUpdate)
+		assert.is_false(world:button("food"):IsVisible())
+		assert.is_false(world:button("water"):IsVisible())
+		assert.is_nil(world:button("food").attributes.item1)
+		assert.is_nil(world:button("water").attributes.item1)
+		for _ = 1, 144 do world:tick(1 / 144) end
+		assert.equals(snapshots, world.snapshots)
+		assert.is_nil(world.timers)
+		world:titan("water")
+		world:event("PLAYER_ENTERING_WORLD")
+		assert.is_not_nil(world.titanEvents.scripts.OnUpdate)
+		assert.is_true(world:button("water"):IsVisible())
+		assert.is_false(world:button("food"):IsVisible())
+		world:click("water")
+		assert.equals("item:159", world.used)
+	end)
+
 	it("reserves each whole entry for its own native item action with independent UIParent anchors", function()
 		local world = setup()
 		for _, kind in ipairs({ "food", "water" }) do
@@ -397,7 +483,7 @@ describe("independent Titan secure consumables", function()
 		assert.equals("item:1113", world.used)
 	end)
 
-	it("rejects stale movement, resizing, hiding, identity and selection at pre-click without consuming", function()
+	it("rejects stale movement, resizing, hiding, identity and selection immediately between tracking ticks", function()
 		for _, change in ipairs({
 			function(w) w.titanFrames.food.left = 450 end,
 			function(w) w.titanFrames.food:SetWidth(125) end,
@@ -408,6 +494,9 @@ describe("independent Titan secure consumables", function()
 		}) do
 			local world = setup()
 			change(world)
+			local snapshots = world.snapshots
+			world:tick(0.01)
+			assert.equals(snapshots, world.snapshots)
 			world:click("food")
 			assert.is_nil(world.used)
 			assert.is_nil(world:button("food").attributes.item1)
@@ -433,6 +522,7 @@ describe("independent Titan secure consumables", function()
 		local mutations = world.mutations
 		world.combat = true
 		world:event("PLAYER_REGEN_DISABLED")
+		assert.is_nil(world.titanEvents.scripts.OnUpdate)
 		world.items.food.id, world.items.food.count = 1113, 5
 		world.titanFrames.food.left = 500
 		world.titanFrames.water:Hide()
@@ -445,6 +535,7 @@ describe("independent Titan secure consumables", function()
 		assert.is_false(world:button("food"):IsVisible())
 		world.combat = false
 		world:event("PLAYER_REGEN_ENABLED")
+		assert.is_not_nil(world.titanEvents.scripts.OnUpdate)
 		world:changed()
 		world:tick()
 		assert.equals(500, world:button("food"):GetLeft())

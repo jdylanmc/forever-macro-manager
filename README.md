@@ -100,7 +100,11 @@ unavailable selections use a question-mark icon. Right-click never consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
 scale and position outside combat. Custom labels, colors, fonts and hidden text
-need no text parsing or measurement. Secure buttons inherit an independent
+need no text parsing or measurement. Periodic layout tracking runs at most five
+times per second, only while matching Titan entry frames exist. Lifecycle and
+selection changes refresh immediately; every click rechecks the actual target
+without waiting for a tracking tick. Missing Titan entries have no idle tracking
+loop. Secure buttons inherit an independent
 `FULLSCREEN_DIALOG` layer, rather than Titan's layer; their small root does not
 capture mouse input. Only the exact Food/Water rectangles reserve input. This
 puts those rectangles above lower-layer windows too: close an overlapping

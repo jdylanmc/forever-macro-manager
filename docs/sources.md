@@ -14,7 +14,13 @@ implementation, libraries or artwork were copied or bundled.
 `ForeverMacroManagerWater` data sources. Each uses the optional shared library
 and has a distinct nonempty label; Titan 9.3.7 captures this as its menu caption.
 Registration retries on addon/login/world events if the library is unavailable,
-without polling for libraries. Titan owns each entry's independent visibility,
+without polling for libraries. `TitanLDB.lua:706–746` creates existing broker
+frames in its login handler and then subscribes to new data objects. One
+coalesced `C_Timer.After(0)` check after a load/login/world event covers handler
+ordering when Titan creates frames after our handler. This check never reschedules
+itself. Existing lifecycle events and snapshot notifications can discover later
+entries; there is no permanent absent-entry discovery timer.
+Titan owns each entry's independent visibility,
 placement and label/icon/text preferences. No obsolete combined-entry settings
 are read or migrated. Food/Water read the manager's authoritative snapshot and
 notifications. Announcement controls share existing validated settings and the
@@ -86,9 +92,16 @@ allocation, ownership-block inspection or another inventory selector.
 `SecureHandlerStateTemplate` with a combat visibility driver hides the regions;
 insecure creation, attributes and geometry are guarded outside combat. A
 pre-click revalidation disarms stale layout/selection targets outside combat.
-Per-frame out-of-combat layout checks follow Titan without source hooks or
-attaching its insecure templates to protected frames. Protected changes stop
-during combat. Local fixtures assert these boundaries; they cannot prove
+An `OnUpdate` handler is attached only while at least one matching native entry
+frame exists outside combat. Its elapsed accumulator limits periodic layout
+checks to one pass per 0.2 seconds, without catch-up loops. Without any matching
+entry, sync returns before allocating target/snapshot/geometry tables; hidden
+or invalid entries need no selection snapshot. Losing both matching frames detaches the handler
+and clears their armed actions outside combat. No Titan source hooks or insecure
+templates are attached to protected frames. Immediate pre-click validation still
+rejects stale/hidden/moved/replaced targets between tracking ticks. Protected
+changes and periodic tracking stop during combat. Local fixtures assert these
+boundaries; they cannot prove
 live-client secure execution or absence of taint. Unavailable broker clicks and
 stale pre-click rejections show a local error; tooltips retain availability
 status. Successful secure clicks have no addon status output.
