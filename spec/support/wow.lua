@@ -271,12 +271,15 @@ function Wow.new()
 	function methods:SetClampedToScreen(value) self.clamped = value end
 	function methods:EnableMouse(value) self.mouse = value end
 	function methods:EnableMouseWheel(value) self.mouseWheel = value end
+	function methods:RegisterForDrag(...) self.dragButtons = { ... } end
 	function methods:SetJustifyH() end
 	function methods:SetJustifyV() end
 
 	world.env = setmetatable({
 		CreateFrame = frame,
 		SlashCmdList = {},
+		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
+		GetNumMacros = function() return 0, 0 end,
 		GetTime = function() return world.now end,
 		issecretvalue = function(value) return world.secrets[value] == true end,
 		DEFAULT_CHAT_FRAME = {
@@ -302,6 +305,7 @@ function Wow.new()
 			end,
 		},
 		InCombatLockdown = function() return world.combat or false end,
+		UnitLevel = function() return world.level or 60 end,
 		UnitClass = function() return world.playerClass or "Druid", world.playerClassID or "DRUID" end,
 		UIErrorsFrame = {
 			AddMessage = function(_, message) world.errors[#world.errors + 1] = message end,

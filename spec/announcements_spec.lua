@@ -360,7 +360,8 @@ describe("account-wide announcement Settings", function()
 		reloaded.env.SlashCmdList.FOREVERMACROMANAGER("settings")
 		assert.same({
 			enabled = false, sayFallback = true, output = "PARTY", template = "{target} received {spell}",
-		}, restored)
+		}, { enabled = restored.enabled, sayFallback = restored.sayFallback,
+			output = restored.output, template = restored.template })
 		assert.is_false(reloaded.named.ForeverMacroManagerAnnounceEnabled:GetChecked())
 		assert.is_true(reloaded.named.ForeverMacroManagerAnnounceSay:GetChecked())
 		assert.equals(restored.template, reloaded.named.ForeverMacroManagerAnnounceTemplate:GetText())

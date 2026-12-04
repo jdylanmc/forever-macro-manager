@@ -89,8 +89,18 @@ ns.CUSTOM_REFERENCE = {
 		title = "Addon commands",
 		text = [[/fmmannounce Spell Name
 Arm a success-only cast announcement; put it immediately before /cast.
+/fmm-smart-tooltip
+Display the first owned /use item or /cast spell in macro order; empty bags show the first applicable item with 0.
+Native conditions choose one branch per line. Display only; macro execution is unchanged.
+/fmm-best-food
+/fmm-best-water
+In a Shared macro, maintain a supported carried food/water /use line outside combat.
+Put /fmm-smart-tooltip first for item counts/tooltips. Refreshes on press; item changes may need a second press.
+Drag Food/Water from Smart Consumables above to create/reuse their Shared macros.
+Disable/settings changes wait for combat and unsaved editor/picker work. Edited generated blocks are preserved with a warning.
+Supported catalogue only; unknown carried food/drink IDs are listed in settings.
 /fmm settings
-Open the same announcement preferences in Blizzard Settings.]],
+Open the same announcement and Smart Consumables preferences in Blizzard Settings.]],
 	},
 }
 

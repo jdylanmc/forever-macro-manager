@@ -9,7 +9,10 @@
 
 Themes.lua
 Settings.lua
+ConsumableCatalog.lua
+SmartConsumables.lua
 Announcements.lua
+SmartTooltip.lua
 Changelog.lua
 Reference.lua
 OriginalRecipes.lua

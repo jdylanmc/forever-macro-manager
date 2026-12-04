@@ -182,6 +182,7 @@ function ns.CreatePanel(editor)
 		if selectedTab == "Custom" and not settings and ns.AnnouncementConfig then
 			settings = ns.CreateAnnouncementSettings(content, ns.AnnouncementConfig, "ForeverMacroManagerCustomAnnounce")
 			settings:SetPoint("TOPLEFT", content, "TOPLEFT", 0, 0)
+			settings:HookScript("OnSizeChanged", resizeContent)
 		end
 		if settings then settings:SetShown(selectedTab == "Custom") end
 		if selectedTab == "General" then

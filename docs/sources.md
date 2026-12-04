@@ -1,5 +1,136 @@
 # Source notes
 
+## Smart Consumables catalogue and maintenance
+
+`docs/smart-consumables-catalogue.json` revision 1 records the reviewed
+2026-12-02 factual item IDs, names, total health/mana restoration, conjured and
+buff-food flags for 136 supported items. Each SHA-256 hashes the exact JSON
+response from `https://nether.wowhead.com/forever/tooltip/item/<ID>`.
+This is a pinned observation, not an asserted server/client build number.
+Only numeric effects and flags ship in the runtime table, with names in comments.
+No reference-addon implementation, artwork or tooltip HTML is redistributed.
+Localized names, icons, bag counts, usability and required levels come from the
+running client. No English runtime parser, item-ID-space scan or network access
+is used.
+
+The primary Forever responses confirm, for example:
+
+- `8079`: 5048 mana, conjured.
+- `19301`: 4240 health and 4240 mana.
+- `13724`: 2065 health and 4240 mana.
+- `20031`: 2452 health and 4240 mana.
+- `13931`: 1673 health plus a Spell Damage well-fed buff, **not** an assumed
+  Classic mana-restoring soup.
+- `250067`: 2585 health plus a well-fed Intellect buff.
+
+The complete supported list is the JSON, not an all-food claim. Unsupported
+native Food/Drink subclass items are listed in settings and skipped. Special
+or percentage effects were not approximated by item level. The optional
+catalogue update process is: review the primary Forever response, retain its
+hash/provenance, update the factual record/revision, run
+`node scripts/build-consumables.mjs`, then
+`node scripts/build-consumables.mjs --check` and the affected tests.
+
+Reviewed native snapshot remains
+`Gethe/wow-ui-source@d9c22e32cb240afb82bb2ecefbb78ef935333f59`:
+`ItemDocumentation.lua` defines `GetItemInfo`, `GetItemInfoInstant`,
+`IsUsableItem`, carried-count flags and item-data requests;
+`ItemConstantsDocumentation.lua:300–321` has the shared Fooddrink subclass.
+Those contracts do not establish numeric restoration or buff/conjured
+classification. Hence the explicitly bounded catalogue.
+
+`Blizzard_MacroUI/Blizzard_MacroUI.lua:132–136` reselects the native editor on
+`UPDATE_MACROS`; `360–367` saves the current draft with `EditMacro`. Maintenance
+therefore defers all macro writes while any displayed native draft differs
+from its saved body, while text composition is active, or while the native
+name/icon picker is open. Save/close hooks request a later refresh rather than
+reentering native SaveMacro. Synchronous macro-update events coalesce, and
+verified unchanged bodies produce no further write. Explicit tokenized blocks
+plus persisted exact generated fragments identify owned bytes independently of
+macro names/indices; edited or copied blocks are not assumed owned.
+
+`CreateMacro` is always passed `false` for character scope, checks Shared
+capacity and uses its returned native index. `C_Macro.GetSelectedMacroIcon`
+reads custom artwork without replacing that native choice. `PickupMacro` is
+used only for the user's options-entry drag/click, never to inspect or execute
+action-bar slots.
+
+The helper slash handlers only request immediate out-of-combat maintenance;
+ordinary numeric `/use [nocombat] item:ID` remains the execution path. No
+protected item-use API, execution callback replacement, secure-button attribute
+write, cursor-based action inspection or slash bypass is used. In-combat
+cleanup waits for `PLAYER_REGEN_ENABLED`; an edited ownership block requires
+manual cleanup rather than deleting user edits. Body updates preserve the
+prefix through the helper, but the native macro engine's same-press read timing
+is not established by UI source or tests. Both snapshot and live-read contract
+models are tested. Actual consumption, combat/taint behavior, renderer,
+gamepad/keyboard placement and same-press timing require the user's game test.
+
+## Inventory-aware macro display
+
+Primary native UI/API review uses Forever snapshot
+[`d9c22e32cb240afb82bb2ecefbb78ef935333f59`](https://github.com/Gethe/wow-ui-source/tree/d9c22e32cb240afb82bb2ecefbb78ef935333f59/Interface/AddOns):
+
+- `Blizzard_ActionBar/Shared/ActionButton.lua` registers native buttons with
+  `ActionBarButtonEventsFrame:RegisterFrame`. Its Lua `Update`, `UpdateCount`,
+  `OnEvent` and `SetTooltip` methods own `icon`, `Count`, native action display
+  counts and the action tooltip. `OnEvent` writes the icon directly for
+  `UPDATE_SHAPESHIFT_FORM` (lines 987–993), bypassing `Update`. Secure post-hooks
+  reapply only opted-in visuals after these native updates, regardless of event
+  dispatcher order, including newly registered buttons. No frame-engine
+  method, click handler, action attribute, cooldown, or execution path is
+  replaced. Event refresh restores current native texture/count values rather
+  than stale snapshots from another page.
+- `Blizzard_GamepadActionBars/ActionBarButton.lua` extends the same native
+  action-button contract, including count/tooltip overrides. Discovery uses
+  the native registry, not a hardcoded list of button names or action slots.
+  Restoration calls the button's actual `UpdateCount` and `SetTooltip` visual
+  methods, plus `UpdateFlyoutActionIcon` when present, rather than replacing
+  specialized results with generic action values. Its flyout count override
+  (lines 812–832) displays spell reagent/charge text; its icon and tooltip
+  overrides can likewise differ from generic action APIs. A restoration guard
+  prevents recursive post-hooks and is cleared if a native callback fails.
+  Full native `Update` is not called by restoration: it also changes secure
+  action attributes. Actual gamepad visuals remain an in-client check.
+- `Blizzard_APIDocumentationGenerated/ActionBarFrameDocumentation.lua` defines
+  `C_ActionBar.GetActionText`, `GetActionTexture`, and `GetActionDisplayCount`.
+  The reviewed action APIs expose no direct resolved-action-to-macro-index
+  lookup. `GetActionInfo` macro subtypes can expose resolved IDs, as described
+  in the transfer evidence below. Unique names identify these actions without
+  cursor mutation; ambiguous names deliberately retain native visuals so a
+  normal macro cannot inherit another macro's opt-in. This is a known native
+  identity boundary, not a promise of duplicate-name support.
+- `Blizzard_APIDocumentationGenerated/ItemDocumentation.lua` defines
+  `C_Item.GetItemCount(itemInfo, includeBank, includeUses, includeReagentBank,
+  includeAccountBank)`, `GetItemInfo`, `GetItemIconByID`, and async load APIs.
+  All count flags are false: carried/equipped stack counts, not bank inventory
+  or use charges. Missing metadata does not make an owned item lose priority.
+- `Blizzard_APIDocumentationGenerated/SpellDocumentation.lua` defines
+  `C_Spell.GetSpellInfo`, `GetSpellDisplayCount` and load requests.
+  Display count is a **string**, potentially secret when cooldowns are
+  restricted. Restricted results are not compared, formatted or used to
+  choose an alternative. Native display is retained.
+- `Blizzard_ChatFrameBase/Shared/MacroExecutionManager.lua` owns the native
+  macro-line execution callback; the addon never hooks or replaces it.
+  `/fmm-smart-tooltip` is only a registered inert slash command, discovered
+  from saved macro text for display.
+
+The native restricted environment also exposes `SecureCmdOptionParse`.
+Its public [API contract](https://warcraft.wiki.gg/wiki/API:SecureCmdOptionParse)
+returns the **first satisfied clause** and its target. The addon delegates each
+entire `/use` or `/cast` expression to it; it does not implement a second
+condition evaluator or scan inactive semicolon branches. Supplemental
+[`GetActionInfo`](https://warcraft.wiki.gg/wiki/API:GetActionInfo) documentation
+describes the action type/ID/subtype returns.
+
+Focused tests extend the existing original `spec.support.wow` fixture with
+action-button lifecycle, data, and native-parser-result doubles. Tests verify
+expressions passed intact, source-priority selection, empty inventory, data
+arrival, display restoration, legacy identity ambiguity and mutation-free
+combat updates. They do **not** emulate the engine's parser, secret-value
+enforcement, taint system, actual item use or rendered UI. No native source
+implementation is redistributed.
+
 ## Optional Forever Themes adapter
 
 Reviewed against installed **Forever Themes 1.3.2**, **LibForeverThemes minor 13**.
