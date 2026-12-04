@@ -59,7 +59,7 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides four
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides five
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
@@ -81,6 +81,17 @@ independent LibDataBroker entries:
   `[Unavailable]`, not `[No buff]`; prevention stays fail-closed until recovery
   unless explicitly disabled.
   See [supported foods, grant evidence and client checks](docs/food-buffs.md).
+- **Spec / Gear:** current native **Primary / Secondary** talent group and
+  actually equipped equipment-set name(s), or **Mixed / no set**.
+  Left-click toggles groups; right-click maps an existing native equipment set
+  to each group for this character. Both default to **Spec only**.
+  The same mappings are in `/fmm` settings and the **Custom** tab.
+  `/fmm-spec-swap` performs the same one-shot toggle without Titan.
+  Gear is requested only after this toggle's group activation is confirmed and
+  casting has ended. Manual talent changes never trigger addon gear changes.
+  Combat, interruptions, missing/locked sets and timeouts skip gear without
+  retries. Repeated presses while pending do not queue another switch.
+  See [native contracts, safety limits and client checks](docs/spec-gear.md).
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
 configuration. Each consumable works even if FMM or the other consumable entries are

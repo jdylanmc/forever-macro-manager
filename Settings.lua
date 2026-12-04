@@ -173,6 +173,37 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			.. "Click a whole consumable entry outside combat to consume; hover for its native item tooltip. Right-click for settings.\n"
 			.. "Combat hides consume targets. Other LibDataBroker displays provide status and settings only.")
 	end
+	local specControls, specStatus
+	if ns.InitializeSpecGear then
+		specControls = {}
+		label("Spec / Gear — this character")
+		label("Use the independent Spec / Gear Titan entry or /fmm-spec-swap to toggle Primary / Secondary.\n"
+			.. "Choose existing native equipment sets below. Spec only is the default; manual talent changes never equip gear.")
+		for index = 1, 2 do
+			local groupIndex = index
+			label(ns.SpecGearGroupName(index))
+			local control = CreateFrame("DropdownButton", prefix .. "SpecGear" .. index, panel, "WowStyle1DropdownTemplate")
+			control:SetSize(340, 26)
+			items[#items + 1] = { object = control, maxWidth = 340 }
+			control:SetupMenu(function(_, root)
+				local state = ns.SpecGearSnapshot()
+				root:CreateRadio("Spec only (no gear change)", function() return state.mappings[groupIndex] == nil end,
+					function() ns.SetSpecGearMapping(groupIndex, nil) end)
+				for _, set in ipairs(state.sets or {}) do
+					local id = set.id
+					root:CreateRadio(set.name, function() return state.mappings[groupIndex] == id end,
+						function() ns.SetSpecGearMapping(groupIndex, id) end)
+				end
+				if not state.sets then root:CreateTitle("Native equipment sets unavailable.") end
+			end)
+			specControls[index] = control
+		end
+		specStatus = label("")
+		ns.WatchSpecGear(function()
+			panel:Refresh("specGear")
+			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
+		end)
+	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end
 		if not key or key == "sayFallback" then fallback:SetChecked(config.sayFallback) end
@@ -195,6 +226,18 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 				else control:SetChecked(smart[setting]) end
 			end
 			smartStatus:SetText(ns.SmartConsumableState())
+		end
+		if specControls and (not key or key == "specGear") then
+			local state = ns.SpecGearSnapshot()
+			for index, control in ipairs(specControls) do
+				local id = state.mappings[index]
+				local caption = id ~= nil and "Mapped set deleted / unavailable" or "Spec only (no gear change)"
+				for _, set in ipairs(state.sets or {}) do if set.id == id then caption = set.name end end
+				control:OverrideText(caption)
+			end
+			specStatus:SetText(ns.SpecGearGroupName(state.group) .. " — " .. state.gear
+				.. (state.pending and "\nSwitch pending; mappings locked." or "")
+				.. (state.status and ("\n" .. state.status) or ""))
 		end
 	end
 	function panel:Layout(width)

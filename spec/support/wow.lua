@@ -234,6 +234,7 @@ function Wow.new()
 	function methods:SetupMenu(callback)
 		self.menu = {}
 		local root = {}
+		function root:CreateTitle() end
 		function root:CreateRadio(label, selected, action)
 			table.insert(self.options, { label = label, selected = selected, action = action })
 		end

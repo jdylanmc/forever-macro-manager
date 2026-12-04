@@ -83,16 +83,17 @@ test('release uses actual Changesets action v2 inputs/output and custom generato
   assert.doesNotMatch(workflow, /--approve|pr merge/);
 });
 
-test('package loads standalone announcements and declares only account-wide configuration', () => {
+test('package loads standalone modules with account preferences and character spec/gear mappings', () => {
   const toc = read('ForeverMacroManager.toc');
   assert.match(toc, /## Interface: 16001/);
   assert.match(toc, /## Version: @project-version@/);
   assert.match(toc, /^## SavedVariables: ForeverMacroManagerDB$/m);
-  assert.doesNotMatch(toc, /SavedVariablesPerCharacter|LoadOnDemand|^## (?:Dependencies|RequiredDeps):/im);
+  assert.match(toc, /^## SavedVariablesPerCharacter: ForeverMacroManagerCharacterDB$/m);
+  assert.doesNotMatch(toc, /LoadOnDemand|^## (?:Dependencies|RequiredDeps):/im);
   assert.match(toc, /^## OptionalDeps: ForeverThemes, Titan$/m);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'Announcements.lua', 'SmartTooltip.lua', 'Broker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'MacroTransfer.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);

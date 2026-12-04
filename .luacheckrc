@@ -20,6 +20,8 @@ read_globals = {
 	"EditMacro", "UnitLevel",
 	"LibStub", "MenuUtil", "ShowMacroFrame",
 	"RegisterStateDriver", "Titan_G",
+	"C_SpecializationInfo", "C_EquipmentSet", "GetNumSpecGroups", "UnitCastingInfo", "UnitChannelInfo",
+	"DUAL_SPEC_PRIMARY", "DUAL_SPEC_SECONDARY",
 }
 
 globals = {
@@ -27,6 +29,7 @@ globals = {
 	"SLASH_FOREVERMACROMANAGER1",
 	"SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1",
 	"SLASH_FOREVERMACROMANAGERBESTFOOD1", "SLASH_FOREVERMACROMANAGERBESTWATER1",
+	"ForeverMacroManagerCharacterDB", "SLASH_FOREVERMACROMANAGERSPECSWAP1",
 }
 
 files["spec/"] = {
