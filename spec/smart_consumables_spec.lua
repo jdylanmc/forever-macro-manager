@@ -70,6 +70,16 @@ local function setup(bodies, fullPackage, savedConfig)
 	end
 	env.C_Item.GetItemIconByID = function(id) return itemID(id) + 100000 end
 	env.C_Item.UseItemByName = function() error("Protected item-use API must not be called") end
+	world.stacks = {}
+	env.C_SkillInfo = { GetSkillLineInfoByID = function(id)
+		assert.equals(2942, id)
+		if world.skillMissing then return end
+		return { rank = world.rank or 300 }
+	end }
+	env.C_Container.GetContainerItemInfo = function(bag, slot)
+		local id = world.bags[bag][slot]
+		return world.stacks[bag .. ":" .. slot] or { itemID = id, stackCount = world.counts[id] or 0, isLocked = false }
+	end
 	for _, api in ipairs({ "UseItemByName", "UseAction", "RunMacroText", "CastSpellByName", "DeleteMacro",
 		"PickupAction", "PlaceAction", "SetMacroItem", "SetMacroSpell" }) do
 		env[api] = function() error("Forbidden execution/mutation: " .. api) end
@@ -81,6 +91,8 @@ local function setup(bodies, fullPackage, savedConfig)
 		world:event("ADDON_LOADED", "ForeverMacroManager")
 	else
 		world:load("ConsumableCatalog.lua")
+		world:load("BandageCatalog.lua")
+		world:load("Bandages.lua")
 		world:load("SmartConsumables.lua")
 		world.namespace.InitializeSmartConsumables()
 	end
@@ -122,6 +134,163 @@ local function setup(bodies, fullPackage, savedConfig)
 end
 
 describe("managed Smart Consumables", function()
+	it("admits restricted bandages only in their native localized battleground and fails closed on area-query failure", function()
+		local world = setup({ "/fmm-best-bandage" })
+		world:carry({ 1251, 19066, 20234 })
+		world.env.C_Map = { GetAreaInfo = function(id)
+			return ({ [3277] = "Goulet", [3358] = "Bassin" })[id]
+		end }
+		local name, kind = "Goulet", "none"
+		world.env.GetInstanceInfo = function() return name, kind end
+		world:refresh()
+		assert.equals(1251, world.namespace.SmartConsumableSnapshot("bandage").id)
+		kind = "pvp"
+		world:event("ZONE_CHANGED_NEW_AREA")
+		world:tick()
+		assert.equals(19066, world.namespace.SmartConsumableSnapshot("bandage").id)
+		name = "Bassin"
+		world:refresh()
+		assert.equals(20234, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.env.C_Map.GetAreaInfo = function() error("temporarily unavailable") end
+		world:refresh()
+		assert.equals(1251, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.env.C_Map = nil
+		world:refresh()
+		assert.equals(1251, world.namespace.SmartConsumableSnapshot("bandage").id)
+	end)
+
+	it("coalesces bandage metadata requests, reports unknown IDs and recovers on item-data events", function()
+		local world = setup({ "/fmm-best-bandage" })
+		world:carry({ 1251, 14530, 999991 })
+		world.items[999991].subclass = 7
+		world.items[14530].loading = true
+		world:refresh()
+		world:refresh()
+		assert.same({ 14530 }, world.itemRequests)
+		assert.equals(1251, world.namespace.SmartConsumableSnapshot("bandage").id)
+		assert.matches("Unsupported carried bandages %(skipped%): 999991", world:state())
+		world.items[14530].loading = nil
+		world:event("ITEM_DATA_LOAD_RESULT", 14530, true)
+		world:tick()
+		assert.equals(14530, world.namespace.SmartConsumableSnapshot("bandage").id)
+	end)
+
+	it("creates and reuses a Shared bandage macro without consuming or touching character slots", function()
+		local world = setup({})
+		world:carry({ 1251 })
+		world.namespace.PickupSmartConsumable("bandage")
+		assert.equals(1, world.creates)
+		assert.equals("FMM Bandage", world.pickups[1].name)
+		assert.matches("/fmm%-smart%-tooltip\n/fmm%-best%-bandage\n", world.pickups[1].body)
+		assert.matches("/use %[@player,nocombat%] item:1251", world.pickups[1].body)
+		world.cursor = nil
+		world.namespace.PickupSmartConsumable("bandage")
+		assert.equals(1, world.creates)
+		assert.equals(world.pickups[1], world.pickups[2])
+		assert.same({}, world.character)
+	end)
+
+	it("preserves edited bandage ownership and unrelated macro bytes while warning instead of replacing", function()
+		local world = setup({ "/fmm-best-bandage\n/say keep" })
+		world:carry({ 1251 })
+		world:refresh()
+		world:macro(1).body = world:macro(1).body:gsub("@player,nocombat", "@target,nocombat")
+		local edited = world:macro(1).body
+		world:carry({ 14530 })
+		world:refresh()
+		assert.equals(edited, world:macro(1).body)
+		assert.matches("Edited ownership block preserved", world:state())
+	end)
+
+	it("selects the strongest usable bandage at First Aid rank, counting only unlocked carried units", function()
+		local world = setup({ "/fmm-smart-tooltip\n/fmm-best-bandage" })
+		world:carry({ 1251, 14529, 14530, 23684, 1251 })
+		world.bags[-1] = { 23684 }
+		world.counts[23684] = 100
+		world.rank = 200
+		world.stacks["0:1"] = { itemID = 1251, stackCount = 3, isLocked = false }
+		world.stacks["0:5"] = { itemID = 1251, stackCount = 2, isLocked = false }
+		world:refresh()
+		local state = world.namespace.SmartConsumableSnapshot("bandage")
+		assert.equals(14529, state.id)
+		assert.equals(6, state.totalCount)
+		assert.matches("/use %[@player,nocombat%] item:14529", world:macro(1).body)
+		world.rank = 225
+		world.usable[23684] = false
+		world.stacks["0:3"] = { itemID = 14530, stackCount = 20, isLocked = true }
+		world:refresh()
+		assert.equals(14529, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.stacks["0:3"].isLocked = false
+		world:event("ITEM_LOCK_CHANGED")
+		world:tick()
+		assert.equals(14530, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.usable[23684] = true
+		world:event("SPELL_UPDATE_USABLE")
+		world:tick()
+		assert.equals(23684, world.namespace.SmartConsumableSnapshot("bandage").id)
+	end)
+
+	it("uses explicit native target conditions and preserves ownership, reload recovery and independent disable", function()
+		local world = setup({ "/fmm-best-bandage\n/say preserved" })
+		world:carry({ 1251 })
+		world:refresh()
+		world:setting("enabled", false)
+		assert.matches("/use %[@player,nocombat%] item:1251", world:macro(1).body)
+		world.namespace.SetSmartConsumableSetting("bandageTarget", "TARGET")
+		assert.matches("/use %[@target,help,nodead,nocombat%]%[@player,nocombat%] item:1251", world:macro(1).body)
+		local reload = setup({ world:macro(1).body })
+		reload:carry({ 1251 })
+		reload:refresh()
+		assert.matches("/say preserved$", reload:macro(1).body)
+		assert.matches("/use %[@player,nocombat%] item:1251", reload:macro(1).body)
+		reload:setting("bandageEnabled", false)
+		assert.is_nil(reload:macro(1).body:find("/use", 1, true))
+		assert.matches("/say preserved$", reload:macro(1).body)
+	end)
+
+	it("clears bandage actions for missing APIs, metadata, First Aid and invalid stacks, then recovers", function()
+		local world = setup({ "/fmm-best-bandage" })
+		world:carry({ 14530 })
+		world:refresh()
+		assert.equals(14530, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.skillMissing = true
+		world:refresh()
+		assert.is_nil(world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.skillMissing = false
+		world.items[14530].loading = true
+		world:refresh()
+		assert.is_nil(world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.items[14530].loading = nil
+		world.stacks["0:1"] = { itemID = 14530, stackCount = 2 }
+		world:refresh()
+		assert.is_nil(world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.stacks["0:1"].isLocked = false
+		world:refresh()
+		assert.equals(14530, world.namespace.SmartConsumableSnapshot("bandage").id)
+		world.env.C_SkillInfo = nil
+		world:refresh()
+		assert.is_nil(world.namespace.SmartConsumableSnapshot("bandage").id)
+		assert.is_nil(world:macro(1).body:find("/use", 1, true))
+	end)
+
+	it("defers combat changes and keeps the slash handler refresh-only with native nocombat protection", function()
+		local world = setup({ "/fmm-best-bandage" })
+		world:carry({ 1251 })
+		world:refresh()
+		local body, edits = world:macro(1).body, #world.edits
+		world.combat = true
+		world:carry({ 14530 })
+		world.env.SlashCmdList.FOREVERMACROMANAGERBESTBANDAGE()
+		world.namespace.SetSmartConsumableSetting("bandageTarget", "TARGET")
+		assert.equals(body, world:macro(1).body)
+		assert.equals(edits, #world.edits)
+		assert.is_true(world.namespace.SmartConsumableSnapshot("bandage").pending)
+		world.combat = false
+		world:event("PLAYER_REGEN_ENABLED")
+		world:tick()
+		assert.matches("%[@target,help,nodead,nocombat%]%[@player,nocombat%] item:14530", world:macro(1).body)
+	end)
+
 	it("sums usable bag units once across duplicate stacks and separates kinds without changing ranking", function()
 		local world = setup()
 		world.level = 10

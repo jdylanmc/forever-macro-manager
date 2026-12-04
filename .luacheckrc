@@ -17,7 +17,7 @@ read_globals = {
 	"GetCursorInfo", "ClearCursor", "PickupMacro", "PickupAction", "PlaceAction", "GetActionInfo",
 	"C_GamepadUI", "C_ClickBindings", "InClickBindingMode",
 	"C_ActionBar", "ActionBarButtonEventsFrame", "SecureCmdOptionParse",
-	"EditMacro", "UnitLevel",
+	"EditMacro", "UnitLevel", "C_SkillInfo", "C_Map", "GetInstanceInfo",
 	"LibStub", "MenuUtil", "ShowMacroFrame",
 	"RegisterStateDriver", "Titan_G",
 	"C_SpecializationInfo", "C_EquipmentSet", "GetNumSpecGroups", "UnitCastingInfo", "UnitChannelInfo",
@@ -29,6 +29,7 @@ globals = {
 	"SLASH_FOREVERMACROMANAGER1",
 	"SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1",
 	"SLASH_FOREVERMACROMANAGERBESTFOOD1", "SLASH_FOREVERMACROMANAGERBESTWATER1",
+	"SLASH_FOREVERMACROMANAGERBESTBANDAGE1",
 	"ForeverMacroManagerCharacterDB", "SLASH_FOREVERMACROMANAGERSPECSWAP1",
 }
 

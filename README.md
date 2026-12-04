@@ -59,7 +59,7 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides five
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides six
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
@@ -67,6 +67,15 @@ independent LibDataBroker entries:
   anywhere on this entry to consume that food outside combat.
 - **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
   anywhere on this entry to consume that water outside combat.
+- **Best Bandage:** strongest supported usable carried bandage, native item
+  tooltip and `xN (Y)` counts. Left-click uses it **outside combat only**.
+  Right-click chooses **Always self** (default) or **Living friendly target,
+  otherwise self**; native conditions choose the unit on the hardware click.
+  Its enable switch is independent of Food / Water. Settings and Custom also
+  offer a draggable Shared macro using `/fmm-best-bandage`.
+  Counts exclude locked stacks, unsupported items and insufficient First Aid.
+  Native cooldown, Recently Bandaged and range failures do not retry or select
+  another patient. See [catalogue, security tradeoff and client checks](docs/bandages.md).
 - **Food Buffs:** selected buff-food icon, quantities and matching Well Fed
   timer (`x5 (20) [14:59]` or `x5 (20) [No buff]`).
   Right-click to select multiple supported foods from bags, reorder their
@@ -526,9 +535,15 @@ npm run changelog:check
 node scripts/build-icon-keywords.mjs --check --require-native
 npm run library:check
 npm run recipes:check
+node scripts/build-consumables.mjs --check
+node scripts/build-bandages.mjs --check
 luacheck .
 busted
 ```
+
+For stacked-branch validation, set `FMM_CHANGESET_BASE` to the actual lower-layer
+commit before `npm run test:scripts`; the release-ref test uses that base rather
+than `origin/main`. Use the same commit with `changeset status --since=<commit>`.
 
 CI runs the Lua checks and Node/release-tooling checks as separate jobs.
 Mocked lifecycle tests load files in TOC order, test delayed and existing editor

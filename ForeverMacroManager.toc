@@ -11,6 +11,8 @@
 Themes.lua
 Settings.lua
 ConsumableCatalog.lua
+BandageCatalog.lua
+Bandages.lua
 SmartConsumables.lua
 FoodBuffCatalog.lua
 FoodBuffs.lua

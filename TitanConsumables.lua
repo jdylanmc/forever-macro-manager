@@ -7,6 +7,8 @@ local entries = {
 		frameName = "TitanPanelForeverMacroManagerWaterButton" },
 	{ kind = "foodBuffs", name = "ForeverMacroManagerFoodBuffs", label = "Food Buffs",
 		frameName = "TitanPanelForeverMacroManagerFoodBuffsButton" },
+	{ kind = "bandage", name = "ForeverMacroManagerBandage", label = "Best Bandage",
+		frameName = "TitanPanelForeverMacroManagerBandageButton" },
 }
 local root
 local events = CreateFrame("Frame")
@@ -21,7 +23,7 @@ end
 
 local function snapshot(entry, immediate)
 	if entry.kind == "foodBuffs" then return ns.FoodBuffSnapshot(immediate) end
-	return ns.SmartConsumableSnapshot(entry.kind)
+	return ns.SmartConsumableSnapshot(entry.kind, immediate)
 end
 
 local function selection(entry, immediate)
@@ -35,6 +37,7 @@ end
 
 local function menu(entry, frame)
 	if entry.kind == "foodBuffs" then ns.ShowFoodBuffMenu(frame)
+	elseif entry.kind == "bandage" then ns.ShowBandageMenu(frame)
 	else ns.ShowBrokerMenu(frame) end
 end
 
@@ -63,6 +66,12 @@ local function tooltip(tip, entry)
 		tip:AddLine("Total counts only selected foods. Right-click: selection, priority and buff protection.", 1, 1, 1, true)
 		if state and state.blocked then tip:AddLine("Prevent use while buffed: use blocked.", 1, 1, 1) end
 		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
+	end
+	if entry.kind == "bandage" then
+		local state = snapshot(entry)
+		tip:AddLine(state and state.targetMode == "TARGET" and "Target: living friendly target, otherwise self." or "Target: always self.", 1, 1, 1, true)
+		tip:AddLine("Strongest supported unlocked bandage; requires First Aid. Outside combat only.", 1, 1, 1, true)
+		tip:AddLine("Target is resolved natively on click. Cooldown, Recently Bandaged and range may reject use; no retry.", 1, 1, 1, true)
 	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
 	if entry.status then tip:AddLine(entry.status, 1, 1, 1, true) end
@@ -117,6 +126,7 @@ local function targets(immediate)
 		local item = rect and selection(entry, immediate)
 		if rect and item then
 			rect.id = item.id
+			rect.action = item.action
 			rect.blocked = item.blocked == true
 			result[entry.kind] = rect
 			entry.status = rect.blocked and (item.problem or "Prevent use while buffed: use blocked.") or nil
@@ -173,6 +183,7 @@ local function same(a, b)
 	return a and b and a.frame == b.frame and a.id == b.id and a.left == b.left and a.bottom == b.bottom
 		and a.width == b.width and a.height == b.height and a.strata == b.strata and a.level == b.level
 		and a.blocked == b.blocked
+		and a.action == b.action
 end
 
 local function disarm(entry)
@@ -180,6 +191,7 @@ local function disarm(entry)
 	if not button or not entry.bounds then return end
 	button:SetAttribute("type1", nil)
 	button:SetAttribute("item1", nil)
+	if entry.kind == "bandage" then button:SetAttribute("macrotext1", nil) end
 	if GameTooltip:GetOwner() == button then GameTooltip:Hide() end
 	button:Hide()
 	entry.bounds = nil
@@ -212,7 +224,7 @@ local function create()
 				end
 			end
 		end)
-		-- Preserve SecureActionButtonTemplate's native OnClick item dispatch.
+		-- Preserve native secure dispatch; bandage macro conditions resolve the target on hardware input.
 		button:HookScript("OnClick", function(self, mouse)
 			if mouse == "RightButton" then menu(entry, self) end
 		end)
@@ -264,8 +276,13 @@ local function sync()
 			button:ClearAllPoints()
 			button:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", rect.left, rect.bottom)
 			button:SetSize(rect.width, rect.height)
-			button:SetAttribute("type1", not rect.blocked and "item" or nil)
-			button:SetAttribute("item1", not rect.blocked and ("item:" .. rect.id) or nil)
+			if entry.kind == "bandage" then
+				button:SetAttribute("type1", rect.action and "macro" or nil)
+				button:SetAttribute("macrotext1", rect.action)
+			else
+				button:SetAttribute("type1", not rect.blocked and "item" or nil)
+				button:SetAttribute("item1", not rect.blocked and ("item:" .. rect.id) or nil)
+			end
 			button:Show()
 			entry.bounds = rect
 		end
@@ -304,7 +321,7 @@ events:SetScript("OnEvent", function(_, event)
 	sync()
 	-- Titan creates existing broker frames in its login handler, which may run after ours.
 	if not tracking and not discoveryQueued and not InCombatLockdown()
-		and (entries[1].object or entries[2].object or entries[3].object)
+		and (entries[1].object or entries[2].object or entries[3].object or entries[4].object)
 		and (event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD") then
 		discoveryQueued = true
 		C_Timer.After(0, discover)
