@@ -2,7 +2,7 @@ local _, ns = ...
 local events = CreateFrame("Frame")
 local config, busy, pending
 local requested, listeners = {}, {}
-local selected, unknown, problems = {}, {}, {}
+local selected, totals, unknown, problems = {}, {}, {}, {}
 local QUESTION_MARK = 134400
 local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
 local kinds = { "food", "water" }
@@ -11,6 +11,17 @@ local defaults = {
 	foodPriority = "CONJURED", waterPriority = "CONJURED",
 	buffFood = false, combined = "BOTH", foodIcon = "AUTO", waterIcon = "AUTO",
 }
+local choices = {
+	foodPriority = { CONJURED = true, RESTORATION = true },
+	waterPriority = { CONJURED = true, RESTORATION = true },
+	combined = { BOTH = true, FOOD = true, WATER = true, NEITHER = true },
+	foodIcon = { AUTO = true, MACRO = true }, waterIcon = { AUTO = true, MACRO = true },
+}
+
+local function validSetting(key, value)
+	return defaults[key] ~= nil and type(value) == type(defaults[key])
+		and (not choices[key] or choices[key][value] == true)
+end
 
 local function public(value)
 	return not issecretvalue or not issecretvalue(value)
@@ -54,15 +65,8 @@ function ns.InitializeSmartConsumables()
 	if type(db.smartConsumables) ~= "table" then db.smartConsumables = {} end
 	config = db.smartConsumables
 	for key, value in pairs(defaults) do
-		if type(config[key]) ~= type(value) then config[key] = value end
+		if not validSetting(key, config[key]) then config[key] = value end
 	end
-	for _, kind in ipairs(kinds) do
-		local priority, icon = kind .. "Priority", kind .. "Icon"
-		if config[priority] ~= "CONJURED" and config[priority] ~= "RESTORATION" then config[priority] = "CONJURED" end
-		if config[icon] ~= "AUTO" and config[icon] ~= "MACRO" then config[icon] = "AUTO" end
-	end
-	if config.combined ~= "BOTH" and config.combined ~= "FOOD" and config.combined ~= "WATER"
-		and config.combined ~= "NEITHER" then config.combined = "BOTH" end
 	if type(config.records) ~= "table" then config.records = {} end
 	if type(config.entries) ~= "table" then config.entries = {} end
 	if type(config.nextToken) ~= "number" or config.nextToken ~= config.nextToken
@@ -71,6 +75,23 @@ function ns.InitializeSmartConsumables()
 	end
 	request()
 	return config
+end
+
+function ns.SetSmartConsumableSetting(key, value)
+	if not config or not validSetting(key, value) then return false end
+	config[key] = value
+	ns.RefreshSmartConsumables()
+	return true
+end
+
+function ns.SmartConsumableSnapshot(kind)
+	if not config or (kind ~= "food" and kind ~= "water") then return end
+	local item = selected[kind]
+	return {
+		enabled = enabled(kind), pending = InCombatLockdown(),
+		id = item and item.id, name = item and item.name, count = item and item.count or 0,
+		totalCount = totals[kind] or 0,
+	}
 end
 
 local function eligible(item, kind)
@@ -94,7 +115,7 @@ local function better(candidate, previous, kind)
 end
 
 local function scanBags()
-	selected, unknown = {}, {}
+	selected, totals, unknown = {}, {}, {}
 	local seen = {}
 	local level = UnitLevel("player")
 	if not number(level) then return "Player level is unavailable; generated actions cleared." end
@@ -127,8 +148,9 @@ local function scanBags()
 						local candidate = { id = id, name = name, count = count,
 							health = data.health, mana = data.mana, conjured = data.conjured, buff = data.buff }
 						for _, kind in ipairs(kinds) do
-							if eligible(candidate, kind) and better(candidate, selected[kind], kind) then
-								selected[kind] = candidate
+							if eligible(candidate, kind) then
+								totals[kind] = (totals[kind] or 0) + count
+								if better(candidate, selected[kind], kind) then selected[kind] = candidate end
 							end
 						end
 					end
@@ -295,7 +317,7 @@ local function maintain()
 	local readable, bagProblem = pcall(scanBags)
 	if not readable then bagProblem = "Item data query failed; generated actions cleared: " .. tostring(bagProblem) end
 	if bagProblem then
-		selected = {}
+		selected, totals = {}, {}
 		problems[#problems + 1] = bagProblem
 	end
 	local entries, counts, reserved = macros()

@@ -281,6 +281,11 @@ function Wow.new()
 		Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120 } },
 		GetNumMacros = function() return 0, 0 end,
 		GetTime = function() return world.now end,
+		C_Timer = { After = function(delay, callback)
+			assert(delay == 0, "Fixture supports next-frame callbacks only")
+			world.timers = world.timers or {}
+			world.timers[#world.timers + 1] = callback
+		end },
 		issecretvalue = function(value) return world.secrets[value] == true end,
 		DEFAULT_CHAT_FRAME = {
 			AddMessage = function(_, message) table.insert(world.messages, message) end,
@@ -506,9 +511,14 @@ function Wow.new()
 			if object.registered[event] then object:Fire("OnEvent", event, ...) end
 		end
 	end
-	function world:tick()
+	function world:tick(elapsed)
+		if self.timers then
+			local timers = self.timers
+			self.timers = nil
+			for _, callback in ipairs(timers) do callback() end
+		end
 		for _, object in ipairs(self.frames) do
-			if object:IsVisible() then object:Fire("OnUpdate", 0.016) end
+			if object:IsVisible() then object:Fire("OnUpdate", elapsed or 0.016) end
 		end
 	end
 	function world:panel() return self.named.ForeverMacroManagerCheatSheet end

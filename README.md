@@ -57,6 +57,71 @@ selection-range getter, the space check conservatively requires room without
 subtracting selected text: shorten a near-limit draft first, even if replacing
 its selection would fit. Otherwise native selection replacement is preserved.
 
+## Optional Titan Panel entries
+
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
+independent LibDataBroker entries:
+
+- **FMM:** left-click to open Blizzard's macro window outside combat.
+- **FMM Food:** selected food icon and quantities (`x2 (20)`); left-click
+  anywhere on this entry to consume that food outside combat.
+- **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
+  anywhere on this entry to consume that water outside combat.
+
+Show, hide and position **each entry independently** in Titan's plugin/bar
+configuration. Food and Water work even if FMM or the other consumable entry is
+hidden or absent. Their full-entry secure targets reserve mouse input: use
+Titan's configuration (bar selection and shift left/right), not drag gestures,
+to move them. Titan also controls labels, icons and text visibility.
+
+- **Hover Food / Water:** see that selected item's native tooltip.
+- **Right-click:** open the macro window or all addon settings; toggle Smart
+  Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
+  fallback; select existing announcement output; preview the template locally.
+  Preview never sends chat, regardless of output or SAY fallback.
+- **/fmm** settings and the macro window's **Custom** tab retain all Smart
+  Consumables and announcement controls. Announcement status is not shown on
+  the bar; the launcher does not duplicate Food/Water status.
+
+Each entry shows **`xN (Y)`**: **N** is the selected item's quantity across
+bag stacks; **Y** is the total usable quantity of that kind in bags, including
+the selected item. These are individual items, not stack counts. Totals exclude
+banks, unusable/above-level items and unsupported items, and respect the existing
+buff-food/combined-item settings. A combined item contributes to each kind it
+is eligible for. Hover explains the selected and total quantities.
+
+Counts and item actions use the existing manager's supported-item scan and
+selection, not a second selection policy. Totals update with inventory,
+settings and item-data events, not per-frame bag scans. Unloaded metadata
+contributes after it becomes available. No macro slots or helper macros are
+needed.
+Disabled (`off`), empty (`none`) or hidden entries have no consume action;
+unavailable selections use a question-mark icon. Right-click never consumes.
+
+Targets follow each matching native Titan frame's full bounds, visibility,
+scale and position outside combat. Custom labels, colors, fonts and hidden text
+need no text parsing or measurement. Periodic layout tracking runs at most five
+times per second, only while matching Titan entry frames exist. Lifecycle and
+selection changes refresh immediately; every click rechecks the actual target
+without waiting for a tracking tick. Missing Titan entries have no idle tracking
+loop. Secure buttons inherit an independent
+`FULLSCREEN_DIALOG` layer, rather than Titan's layer; their small root does not
+capture mouse input. Only the exact Food/Water rectangles reserve input. This
+puts those rectangles above lower-layer windows too: close an overlapping
+window or hide the entry in Titan when its controls need that space.
+Missing/invalid entry geometry or overlapping Food/Water entries disable the
+affected consume targets; tooltips explain unavailability. An unavailable
+consume click shows a local error, not an insecure fallback. A click during a
+layout/selection transition can be rejected; click again once the entry has
+settled. Successful secure clicks do not add status messages.
+
+Combat hides secure targets and shows pending status instead of stale inventory;
+updates resume after combat. No libraries are bundled or required. Without
+Titan, the addon works normally; other LibDataBroker displays provide these
+entries' status/settings but not secure consumption. Existing action-bar helpers
+remain independent. Live secure-engine/taint and layout behavior still require
+installed-client verification after an addon update.
+
 ## Copy or move a character macro to Shared
 
 Select a macro in Blizzard's character-specific tab. Two buttons appear below

@@ -1,5 +1,121 @@
 # Source notes
 
+## Optional Titan Panel / LibDataBroker entries
+
+The installed Titan Panel 9.3.7 bridge was inspected on 2026-12-03:
+`Titan/TitanLDB.lua` documents and implements LibDataBroker 1.1 `data source`
+objects, creation/attribute-change callbacks, click forwarding and
+`OnTooltipShow`. `TitanUI/Tools.lua:297–325` demonstrates those public broker
+callbacks and a native context menu. These files are reference-only; no Titan
+implementation, libraries or artwork were copied or bundled.
+
+`Broker.lua` retains the stable `ForeverMacroManager` launcher identity.
+`TitanConsumables.lua` registers separate `ForeverMacroManagerFood` and
+`ForeverMacroManagerWater` data sources. Each uses the optional shared library
+and has a distinct nonempty label; Titan 9.3.7 captures this as its menu caption.
+Registration retries on addon/login/world events if the library is unavailable,
+without polling for libraries. `TitanLDB.lua:706–746` creates existing broker
+frames in its login handler and then subscribes to new data objects. One
+coalesced `C_Timer.After(0)` check after a load/login/world event covers handler
+ordering when Titan creates frames after our handler. This check never reschedules
+itself. Existing lifecycle events and snapshot notifications can discover later
+entries; there is no permanent absent-entry discovery timer.
+Titan owns each entry's independent visibility,
+placement and label/icon/text preferences. No obsolete combined-entry settings
+are read or migrated. Food/Water read the manager's authoritative snapshot and
+notifications. Announcement controls share existing validated settings and the
+pending-cast clearing path; the launcher has no consumable or cast-status text.
+
+The native macro-window launcher was verified in
+`Gethe/wow-ui-source@d9c22e32cb240afb82bb2ecefbb78ef935333f59`,
+`Interface/AddOns/Blizzard_MacroUI/Blizzard_MacroUI_Bootstrap.lua:3–10`:
+`ShowMacroFrame()` loads the native addon then shows its editor. The broker
+blocks this launcher in combat. Other callbacks only open settings, change
+preferences through existing maintenance rules or call the local preview.
+Those insecure callbacks never execute a macro, item or spell; native secure
+Food/Water targets are described below. Combat status is explicitly pending;
+the broker does not bypass the manager's deferred inventory/maintenance rules.
+Local tests model optional-library lifecycle, settings/menu synchronization and
+combat boundaries; actual Titan rendering, placement, reload and taint behavior
+still need installed-client verification.
+
+Each consumable's independent `UIParent`-owned secure button covers its complete
+native Titan entry. `TitanLDB.lua:563–575` creates the named native frame and
+attaches `.ldb_obj`; the adapter requires exact object identity, visibility,
+finite positive bounds and effective scales. Only converted numeric bounds
+cross into secure frames; Titan is never their parent or anchor. The independent
+secure root has its own `UIParent` anchor, 1x1 bounds, mouse input disabled and
+`FULLSCREEN_DIALOG` strata. Buttons inherit that stratum and default child
+levels instead of copying Titan's. Only each exact entry rectangle accepts
+mouse input.
+This layer also puts those rectangles above lower-layer modal UI; overlapping
+windows must be closed or the entry hidden when that UI needs the space.
+Source-layer changes still invalidate the pre-click snapshot.
+Food/Water overlap disarms ambiguous targets; hiding either restores the other.
+There is no main-entry visibility requirement or text/font/span measurement.
+
+`TitanConfig.lua:737–789` exposes plugin shift-left/right and bar selection, so
+entries remain independently positionable without forwarding Titan's drag
+handlers through protected buttons. Their complete bounds reserve mouse input.
+`Titan.lua:1611–1640` implements bar hiding by moving it off screen; out-of-combat
+geometry following also follows this movement. Titan source is unchanged.
+
+Each data source supplies the selected numeric item-file-ID icon and compact
+`xN (Y)` quantities. `N` is the selected item's carried quantity; `Y` sums
+eligible usable units of that kind, including the selected item. The existing
+`SmartConsumables.lua` bag scan deduplicates item IDs and uses
+`C_Item.GetItemCount(id, false, false, false, false)` for each carried candidate,
+not slot/stack counts, bank contents or use charges. Totals accumulate inside
+the same eligibility branch before the unchanged ranking comparison. Existing
+level/usability, supported-catalogue, buff-food and combined-item rules apply.
+Combined items contribute independently to each eligible kind.
+
+The authoritative `SmartConsumableSnapshot` carries cached `totalCount` beside
+the selected `count`; existing listeners publish both after maintenance.
+Inventory/settings/item-data refreshes replace both, scan failures clear both,
+and pending combat snapshots retain the cache without displaying actionable
+counts in Titan. Late item metadata contributes on the existing data events.
+Titan only projects these snapshots; geometry polling does not scan inventory.
+Native item tooltips explain selected versus total quantities independently by
+entry, including through the public `OnTooltipShow` callback when secure targets
+are unavailable.
+Disabled/empty selections do not arm an action; other LibDataBroker displays
+receive status/settings, never insecure item execution.
+
+Native `SecureTemplates.xml:4–9` in the same pinned UI-source snapshot supplies
+the secure `OnClick` handler. It is preserved; a hook handles right-click menus.
+`type1 = "item"`, `item1 = "item:<ID>"`, release-click registration and explicit
+`useOnKeyDown = false` use native hardware-click item dispatch, not an insecure
+execution API (`SecureTemplates.lua:418–439,792–825`). The existing snapshot
+supplies the selected item without macro
+allocation, ownership-block inspection or another inventory selector.
+`SecureHandlerStateTemplate` with a combat visibility driver hides the regions;
+insecure creation, attributes and geometry are guarded outside combat. A
+pre-click revalidation disarms stale layout/selection targets outside combat.
+An `OnUpdate` handler is attached only while at least one matching native entry
+frame exists outside combat. Its elapsed accumulator limits periodic layout
+checks to one pass per 0.2 seconds, without catch-up loops. Without any matching
+entry, sync returns before allocating target/snapshot/geometry tables; hidden
+or invalid entries need no selection snapshot. Losing both matching frames detaches the handler
+and clears their armed actions outside combat. No Titan source hooks or insecure
+templates are attached to protected frames. Immediate pre-click validation still
+rejects stale/hidden/moved/replaced targets between tracking ticks. Protected
+changes and periodic tracking stop during combat. Local fixtures assert these
+boundaries; they cannot prove
+live-client secure execution or absence of taint. Unavailable broker clicks and
+stale pre-click rejections show a local error; tooltips retain availability
+status. Successful secure clicks have no addon status output.
+
+The pinned `Blizzard_APIDocumentationGenerated/SimpleFrameAPIDocumentation.lua:1281–1303`
+defines protected frame-level/strata operations, and
+`SimpleScriptRegionAPIDocumentation.lua:73–82` defines protected `EnableMouse`.
+The strata order and default inheritance are described in
+[Frame Strata](https://warcraft.wiki.gg/wiki/Frame_Strata), a secondary reference.
+The independent-root policy was confirmed to consume items in the native client
+on 2026-12-03 (`59fd3c7`); that observation does not establish the exact engine
+reason the previous source-following layer failed. Independent hiding, combat
+transitions, modal overlap and taint behavior still require native acceptance.
+
 ## Smart Consumables catalogue and maintenance
 
 `docs/smart-consumables-catalogue.json` revision 1 records the reviewed

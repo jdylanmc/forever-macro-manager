@@ -6,15 +6,22 @@ local OUTPUTS = {
 	{ "PREVIEW", "Local preview (no chat)" },
 }
 local views = {}
+local listeners = {}
+
+function ns.WatchAnnouncementSettings(listener)
+	listeners[#listeners + 1] = listener
+end
+
+function ns.AnnouncementSettingsChanged(key)
+	ns.ClearAnnouncement()
+	for _, view in ipairs(views) do view:Refresh(key) end
+	for _, listener in ipairs(listeners) do listener() end
+end
 
 function ns.CreateAnnouncementSettings(parent, config, prefix)
 	local panel = CreateFrame("Frame", nil, parent)
 	panel:Hide()
 	local items = {}
-	local function changed(key)
-		ns.ClearAnnouncement()
-		for _, view in ipairs(views) do view:Refresh(key) end
-	end
 	local function label(content)
 		local font = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 		font:SetJustifyH("LEFT")
@@ -24,8 +31,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		items[#items + 1] = { object = font, label = true }
 		return font
 	end
-	local function checkbox(suffix, content, key, owner, onChange)
-		owner = owner or config
+	local function checkbox(suffix, content, key, onChange)
 		local control = CreateFrame("CheckButton", prefix .. suffix, panel, "UICheckButtonTemplate")
 		control:SetSize(26, 26)
 		local caption = control:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -36,8 +42,8 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		ns.ThemeText(caption, "body")
 		items[#items + 1] = { object = control, caption = caption }
 		control:SetScript("OnClick", function(self)
-			owner[key] = self:GetChecked() == true
-			(onChange or changed)(key)
+			if onChange then onChange(key, self:GetChecked() == true)
+			else ns.SetAnnouncementSetting(key, self:GetChecked() == true) end
 		end)
 		return control
 	end
@@ -53,8 +59,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		for _, option in ipairs(OUTPUTS) do
 			local value, caption = option[1], option[2]
 			root:CreateRadio(caption, function() return config.output == value end, function()
-				config.output = value
-				changed("output")
+				ns.SetAnnouncementSetting("output", value)
 			end)
 		end
 	end)
@@ -69,8 +74,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		local value = self:GetText()
 		if ns.ValidAnnouncementTemplate(value) then
 			if config.template ~= value then
-				config.template = value
-				changed("template")
+				ns.SetAnnouncementSetting("template", value)
 			end
 		else
 			ns.AnnouncementNotice("template not saved: use 1–200 bytes, no control characters or | markup.")
@@ -95,9 +99,6 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 	preview:SetText("Preview template locally")
 	preview:SetScript("OnClick", function() save(template); ns.PreviewAnnouncement() end)
 	local smart, smartControls, smartStatus
-	local function smartChanged()
-		ns.RefreshSmartConsumables()
-	end
 	if ns.InitializeSmartConsumables then
 		smart = ns.InitializeSmartConsumables()
 		smartControls = {}
@@ -105,7 +106,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		label("Click or drag Food/Water onto a Blizzard action bar. Creates or reuses two Shared macros, never character slots.\n"
 			.. "You can also save /fmm-smart-tooltip then /fmm-best-food (or /fmm-best-water) in a Shared macro.")
 		local function check(suffix, caption, key)
-			smartControls[key] = checkbox("Smart" .. suffix, caption, key, smart, smartChanged)
+			smartControls[key] = checkbox("Smart" .. suffix, caption, key, ns.SetSmartConsumableSetting)
 		end
 		local function dropdown(suffix, caption, key, options)
 			label(caption)
@@ -116,8 +117,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 				for _, option in ipairs(options) do
 					local value, title = option[1], option[2]
 					root:CreateRadio(title, function() return smart[key] == value end, function()
-						smart[key] = value
-						smartChanged()
+						ns.SetSmartConsumableSetting(key, value)
 					end)
 				end
 			end)
@@ -165,6 +165,13 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			panel:Refresh("smart")
 			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
 		end)
+	end
+	if ns.ShowBrokerMenu then
+		label("Titan Panel entries")
+		label("FMM opens macros/settings. FMM Food and FMM Water show selected-item icons and counts.\n"
+			.. "Show, hide and position each independently in Titan's plugin/bar configuration; hiding one does not disable another.\n"
+			.. "Click a whole consumable entry outside combat to consume; hover for its native item tooltip. Right-click for settings.\n"
+			.. "Combat hides consume targets. Other LibDataBroker displays provide status and settings only.")
 	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end

@@ -32,6 +32,16 @@ function ns.ValidAnnouncementTemplate(value)
 	return text(value) and #value <= 200 and value:find("%S") ~= nil
 end
 
+function ns.SetAnnouncementSetting(key, value)
+	local valid = (key == "enabled" or key == "sayFallback") and type(value) == "boolean"
+		or key == "output" and outputs[value] == true
+		or key == "template" and ns.ValidAnnouncementTemplate(value)
+	if not valid or not ForeverMacroManagerDB then return false end
+	ForeverMacroManagerDB[key] = value
+	ns.AnnouncementSettingsChanged(key)
+	return true
+end
+
 local function settings()
 	return ForeverMacroManagerDB
 end

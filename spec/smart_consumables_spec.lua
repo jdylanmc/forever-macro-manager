@@ -122,6 +122,100 @@ local function setup(bodies, fullPackage, savedConfig)
 end
 
 describe("managed Smart Consumables", function()
+	it("sums usable bag units once across duplicate stacks and separates kinds without changing ranking", function()
+		local world = setup()
+		world.level = 10
+		world:carry({ 117, 117, 1113, 159, 2288, 8952, 8075, 250067, 999991 })
+		world.bags[1], world.bags[-1] = { 117, 159, 19301 }, { 8079 }
+		world.items[19301], world.items[8079] = {}, {}
+		world.counts = {
+			[117] = 13, [1113] = 4, [159] = 5, [2288] = 7, [19301] = 3,
+			[8952] = 50, [8075] = 30, [250067] = 60, [999991] = 99, [8079] = 100,
+		}
+		world.items[8075].level, world.usable[8952] = 35, false
+		world:refresh()
+		local food = world.namespace.SmartConsumableSnapshot("food")
+		local water = world.namespace.SmartConsumableSnapshot("water")
+		assert.equals(20, food.totalCount)
+		assert.equals(15, water.totalCount)
+		assert.equals(1113, food.id)
+		assert.equals(4, food.count)
+		assert.equals(2288, water.id)
+		assert.equals(7, water.count)
+		assert.equals("1113", world:action(1))
+		assert.equals("2288", world:action(2))
+		world:setting("foodPriority", "RESTORATION")
+		food = world.namespace.SmartConsumableSnapshot("food")
+		assert.equals(19301, food.id)
+		assert.equals(3, food.count)
+		assert.equals(20, food.totalCount)
+	end)
+
+	it("notifies coherent selected/total quantities for nonselected bag changes and defers them in combat", function()
+		local world = setup()
+		world:carry({ 117, 1113, 159 })
+		world.counts[117], world.counts[1113], world.counts[159] = 4, 2, 5
+		world:refresh()
+		local latest
+		world.namespace.WatchSmartConsumables(function()
+			latest = {
+				food = world.namespace.SmartConsumableSnapshot("food"),
+				water = world.namespace.SmartConsumableSnapshot("water"),
+			}
+		end)
+		local edits = #world.edits
+		world.counts[117] = 9
+		world:event("BAG_UPDATE_DELAYED")
+		world:tick()
+		assert.equals(1113, latest.food.id)
+		assert.equals(2, latest.food.count)
+		assert.equals(11, latest.food.totalCount)
+		assert.equals(5, latest.water.totalCount)
+		assert.equals(edits, #world.edits)
+		world.combat, world.counts[117] = true, 1
+		local scans = world.bagScans
+		world:refresh()
+		assert.is_true(latest.food.pending)
+		assert.equals(11, latest.food.totalCount)
+		assert.equals(scans, world.bagScans)
+		world.combat = false
+		world:event("PLAYER_REGEN_ENABLED")
+		world:tick()
+		assert.is_false(latest.food.pending)
+		assert.equals(2, latest.food.count)
+		assert.equals(3, latest.food.totalCount)
+		world:setting("foodEnabled", false)
+		assert.is_false(latest.food.enabled)
+		world:carry({})
+		world:refresh()
+		assert.is_nil(latest.food.id)
+		assert.equals(0, latest.food.count)
+		assert.equals(0, latest.food.totalCount)
+		assert.equals(0, latest.water.totalCount)
+	end)
+
+	it("clears selected and total quantities together when a later bag query fails, then recovers", function()
+		local world = setup()
+		world:carry({ 117, 159 })
+		world:refresh()
+		local getSlots = world.env.C_Container.GetContainerNumSlots
+		world.env.C_Container.GetContainerNumSlots = function(bag)
+			if bag == 1 then return nil end
+			return getSlots(bag)
+		end
+		world:refresh()
+		for _, kind in ipairs({ "food", "water" }) do
+			local item = world.namespace.SmartConsumableSnapshot(kind)
+			assert.is_nil(item.id)
+			assert.equals(0, item.count)
+			assert.equals(0, item.totalCount)
+		end
+		world.env.C_Container.GetContainerNumSlots = getSlots
+		world:refresh()
+		assert.equals(1, world.namespace.SmartConsumableSnapshot("food").totalCount)
+		assert.equals(1, world.namespace.SmartConsumableSnapshot("water").totalCount)
+	end)
+
 	it("selects different food/water policies and strongest conjured tiers from carried items", function()
 		local world = setup()
 		world:carry({ 1113, 8075, 8952, 2288, 8079, 18300 })
@@ -141,13 +235,15 @@ describe("managed Smart Consumables", function()
 		world:carry({ 117, 250067 })
 		world:refresh()
 		assert.equals("117", world:action(1))
+		assert.equals(1, world.namespace.SmartConsumableSnapshot("food").totalCount)
 		world:setting("buffFood", true)
 		assert.equals("250067", world:action(1))
+		assert.equals(2, world.namespace.SmartConsumableSnapshot("food").totalCount)
 	end)
 
 	for _, policy in ipairs({
-		{ "BOTH", "19301", "19301" }, { "FOOD", "19301", "159" },
-		{ "WATER", "117", "19301" }, { "NEITHER", "117", "159" },
+		{ "BOTH", "19301", "19301", 2, 2 }, { "FOOD", "19301", "159", 2, 1 },
+		{ "WATER", "117", "19301", 1, 2 }, { "NEITHER", "117", "159", 1, 1 },
 	}) do
 		it("applies combined-item policy " .. policy[1] .. " independently of restoration ranking", function()
 			local world = setup()
@@ -156,6 +252,8 @@ describe("managed Smart Consumables", function()
 			world:setting("combined", policy[1])
 			assert.equals(policy[2], world:action(1))
 			assert.equals(policy[3], world:action(2))
+			assert.equals(policy[4], world.namespace.SmartConsumableSnapshot("food").totalCount)
+			assert.equals(policy[5], world.namespace.SmartConsumableSnapshot("water").totalCount)
 		end)
 	end
 
@@ -183,15 +281,19 @@ describe("managed Smart Consumables", function()
 	it("requests asynchronous item metadata once and refreshes after it arrives", function()
 		local world = setup()
 		world:carry({ 2288, 8079 })
+		world.counts[2288], world.counts[8079] = 7, 12
 		world.items[8079].loading = true
 		world:refresh()
 		world:refresh()
 		assert.equals("2288", world:action(2))
+		assert.equals(7, world.namespace.SmartConsumableSnapshot("water").totalCount)
 		assert.same({ 8079 }, world.itemRequests)
 		world.items[8079].loading = nil
 		world:event("ITEM_DATA_LOAD_RESULT", 8079, true)
 		world:tick()
 		assert.equals("8079", world:action(2))
+		assert.equals(12, world.namespace.SmartConsumableSnapshot("water").count)
+		assert.equals(19, world.namespace.SmartConsumableSnapshot("water").totalCount)
 	end)
 
 	it("lists every unknown carried food/drink by localized name and ID, never guessing an effect", function()
