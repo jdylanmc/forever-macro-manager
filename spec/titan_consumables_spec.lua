@@ -39,6 +39,7 @@ local function setup(withTitan, withLibrary, saved)
 	end
 	ns.WatchSmartConsumables = function(listener) listeners[#listeners + 1] = listener end
 	ns.ShowBandageMenu = function(frame) world.menuFrame, world.bandageMenu = frame, true end
+	ns.ShowFoodChoiceMenu = function(frame) world.menuFrame, world.foodChoiceMenu = frame, true end
 	ns.AnnouncementConfig = { enabled = true, output = "AUTO" }
 	ns.AnnouncementNotice = function(message) world.messages[#world.messages + 1] = message end
 	env.C_Item.GetItemIconByID = function(id) return id + 100000 end
@@ -169,7 +170,71 @@ local function setup(withTitan, withLibrary, saved)
 	return world
 end
 
+local function managedFood(world)
+	world.env.GetNumMacros = function() return 0, 0 end
+	world.env.C_Item.GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 0, 5 end
+	world:load("ConsumableCatalog.lua")
+	world:load("SmartConsumables.lua")
+	world.namespace.InitializeSmartConsumables()
+	world.namespace.WatchSmartConsumables(function() world:changed() end)
+	world.namespace.RefreshSmartConsumables()
+end
+
 describe("independent Titan secure consumables", function()
+	it("keeps last-food x0 across reload entirely separate from native consume targets", function()
+		local world = setup(false)
+		managedFood(world)
+		world:titan("food")
+		assert.equals("x0", world:object("food").text)
+		assert.equals(100117, world:object("food").icon)
+		assert.is_nil(world:button("food"))
+		world.bags[0], world.counts, world.items[13932] = { 13932 }, { [13932] = 2 }, { name = "Salmon" }
+		world.namespace.SetExtraFoodSelected(13932, true)
+		assert.equals("x2 (2)", world:object("food").text)
+		world:click("food", "RightButton")
+		assert.equals(world:button("food"), world.menuFrame)
+		assert.is_nil(world.used)
+		world:click("food")
+		assert.equals("item:13932", world.used)
+		world.used, world.counts[13932] = nil, 0
+		world:click("food")
+		assert.is_nil(world.used)
+		assert.is_nil(world:button("food").attributes.item1)
+		world.namespace.RefreshSmartConsumables()
+		assert.equals("x0", world:object("food").text)
+		assert.equals(113932, world:object("food").icon)
+		local reload = setup(false, true, world.env.ForeverMacroManagerDB)
+		managedFood(reload)
+		reload:titan("food")
+		assert.equals("x0", reload:object("food").text)
+		assert.equals(113932, reload:object("food").icon)
+		assert.is_nil(reload:button("food"))
+		reload:object("food").OnClick(reload.titanFrames.food, "LeftButton")
+		assert.is_nil(reload.used)
+	end)
+
+	it("distinguishes food stockout, off, combat and inventory failure while retaining display identity", function()
+		local world = setup(false)
+		managedFood(world)
+		world.bags[0], world.counts, world.items[117] = { 117 }, { [117] = 3 }, { name = "Jerky" }
+		world.namespace.RefreshSmartConsumables()
+		world:titan("food")
+		world.env.C_Container.GetContainerNumSlots = function() error("bags unavailable") end
+		world:click("food")
+		assert.is_nil(world.used)
+		assert.is_nil(world:button("food").attributes.item1)
+		world.namespace.RefreshSmartConsumables()
+		assert.equals("unavailable", world:object("food").text)
+		assert.equals(100117, world:object("food").icon)
+		world.namespace.SetSmartConsumableSetting("foodEnabled", false)
+		assert.equals("off", world:object("food").text)
+		world.namespace.SetSmartConsumableSetting("foodEnabled", true)
+		world.combat = true
+		world.namespace.RefreshSmartConsumables()
+		assert.equals("pending (combat)", world:object("food").text)
+		assert.is_nil(world.used)
+	end)
+
 	it("arms an independent native bandage macro target, projects counts, and keeps right-click actionless", function()
 		local world = setup(false)
 		world:titan("bandage")

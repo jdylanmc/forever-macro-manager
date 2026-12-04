@@ -18,7 +18,7 @@ local function openSettings()
 	end
 end
 
-local function menu(_, root)
+local function menu(frame, root)
 	root:CreateTitle("Forever Macro Manager")
 	root:CreateButton("Open macro window", openMacros)
 	root:CreateButton("All settings", openSettings)
@@ -32,6 +32,7 @@ local function menu(_, root)
 		root:CreateCheckbox(caption, function() return smart[key] end,
 			function() ns.SetSmartConsumableSetting(key, not smart[key]) end)
 	end
+	root:CreateButton("Best Food — choose additional foods", function() ns.ShowFoodChoiceMenu(frame) end)
 	root:CreateDivider()
 	for _, option in ipairs({
 		{ "enabled", "Enable cast announcements" }, { "sayFallback", "Best-effort SAY fallback" },
