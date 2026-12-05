@@ -3,6 +3,37 @@ local _, ns = ...
 
 ns.CHANGELOG = {
 	{
+		version = "0.1.0",
+		sections = {
+			{
+				title = "Minor Changes",
+				entries = {
+					"Add Best Bandage: a separate Titan entry and Shared macro helper that select the strongest usable, unlocked bandage carried in bags. Choose always-self or living-friendly-target-otherwise-self targeting. Use is outside combat only, with native item tooltips and selected/total counts.",
+					"Choose additional restorative foods for Best Food, including individually selected buff foods, while automatic ranking remains active. Empty Best Food keeps its last selected food icon and shows x0 across reloads without leaving a consume action armed.",
+					"Add a Custom tab for addon examples, command help and shared announcement settings. Enlarge the responsive flyout and optionally follow Forever Themes across the macro editor, icon picker and flyout.",
+					"Add a cheat sheet beside Blizzard's macro editor, with general macro reference and druid/healer examples. Highlight each example in blue with a + control to insert its exact text at the current macro cursor.",
+					"Add editable account-wide recruitment messages. Click the Recruitment Titan entry or use /fmmrecruit to submit one shuffled message to channel 1, using every message once per cycle.",
+					"Add three independent optional Titan Panel entries: the FMM macro/settings launcher, FMM Food and FMM Water. Food and Water show selected-item icons with selected and total usable bag quantities as xN (Y), item tooltips and out-of-combat consumption without macro slots. Each entry can be shown, hidden and positioned separately. Skip idle tracking without Titan entries and limit periodic layout updates to one per 0.2 seconds while retaining immediate click-safety checks. Announcement controls and local preview remain in settings, not bar status.",
+					"Add 162 original macro examples across all nine classes, shared utilities, communication, fishing, tracking and camping, each with a brief explanation and setup notes.",
+					"Copy or move selected character macros to Shared, preserving action-bar placements and native click bindings when moving.",
+					"Add configurable shared Best Food and Best Water macros with draggable Blizzard action-bar entries and smart tooltips. Selection uses a verified 136-item Forever catalogue; unknown food and drink is reported and skipped. Managed item-use lines update outside combat. Recover unchanged Shared macro blocks when local ownership data is missing; edited or duplicate blocks remain untouched.",
+					"Add /fmm-smart-tooltip for inventory-aware native action-bar icons, tooltips and counts, honoring form/modifier conditions and spell display. Resolved legacy macro actions require unique names.",
+					"Add a separate Spec / Gear Titan entry and /fmm-spec-swap to toggle Primary and Secondary talent groups with optional per-character equipment-set mappings. Show the current group and actually equipped sets. Equip mapped gear only after a matching addon-initiated switch completes; manual talent changes leave gear untouched by the addon.",
+					"Add opt-in, success-only /fmmannounce <spell> macro announcements with captured cast targets, account-wide Blizzard Settings, group routing, local preview, and an explicit best-effort SAY fallback.",
+					"Add General, Class Specific, and Professions tabs with a player-class selector, all 730 attributed class macros, profession groups, and whole-macro or individual-line insertion into the native editor.",
+					"Add a separate Food Buffs Titan entry with saved food priorities and xN (Y) [m:ss] or [No buff] status. Pick supported foods from inventory; counts include only selected foods, and timers track their granted Well Fed effects. Prevent consumption while a matching buff is active by default, with an option to allow intentional refreshes. Keep the countdown running in combat and show [Unavailable] when aura status cannot be read. Coalesce inventory and aura event bursts, ignoring unrelated item-data updates, while keeping clicks and configuration immediate. Existing Food and Water entries stay unchanged.",
+				},
+			},
+			{
+				title = "Patch Changes",
+				entries = {
+					"Keep macro-picker icons visible when Forever Themes is active.",
+					"Add a curated Eureka! + Heroic Strike sample under Custom > Warrior, with autoattack and a global spoken-error quiet window that ends one second after the last press.",
+				},
+			},
+		},
+	},
+	{
 		version = "Unreleased",
 		sections = {
 		},
