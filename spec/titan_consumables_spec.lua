@@ -12,8 +12,10 @@ local function setup(withTitan, withLibrary, saved)
 	world.items = {
 		food = { enabled = true, id = 117, name = "Tough Jerky", count = 2, totalCount = 12 },
 		water = { enabled = true, id = 159, name = "Refreshing Spring Water", count = 25, totalCount = 40 },
+		bandage = { enabled = true, id = 14530, name = "Heavy Runecloth Bandage", count = 4, totalCount = 9,
+			action = "/use [@player,nocombat] item:14530" },
 	}
-	local suffixes = { food = "Food", water = "Water", foodBuffs = "FoodBuffs" }
+	local suffixes = { food = "Food", water = "Water", foodBuffs = "FoodBuffs", bandage = "Bandage" }
 	local function name(kind) return "ForeverMacroManager" .. suffixes[kind] end
 	env.C_Item.GetItemInfo = function(id)
 		local item = world.items[id]
@@ -36,6 +38,7 @@ local function setup(withTitan, withLibrary, saved)
 		return copy
 	end
 	ns.WatchSmartConsumables = function(listener) listeners[#listeners + 1] = listener end
+	ns.ShowBandageMenu = function(frame) world.menuFrame, world.bandageMenu = frame, true end
 	ns.AnnouncementConfig = { enabled = true, output = "AUTO" }
 	ns.AnnouncementNotice = function(message) world.messages[#world.messages + 1] = message end
 	env.C_Item.GetItemIconByID = function(id) return id + 100000 end
@@ -91,6 +94,9 @@ local function setup(withTitan, withLibrary, saved)
 			frame.scripts.OnClick = function(self, mouse)
 				if mouse == "LeftButton" and self.attributes.type1 == "item" then
 					world.used = self.attributes.item1
+				elseif mouse == "LeftButton" and self.attributes.type1 == "macro" and not world.combat then
+					-- Contract model only; does not prove secure execution, taint or native parsing.
+					world.usedMacro = self.attributes.macrotext1
 				end
 			end
 			frame.nativeClick = frame.scripts.OnClick
@@ -122,7 +128,7 @@ local function setup(withTitan, withLibrary, saved)
 		local key = "TitanPanel" .. name(kind) .. "Button"
 		local frame = env.CreateFrame("Button", key, env.UIParent)
 		frame.ldb_obj = self:object(kind)
-		frame.left, frame.bottom = ({ food = 100, water = 300, foodBuffs = 500 })[kind], 800
+		frame.left, frame.bottom = ({ food = 100, water = 300, foodBuffs = 500, bandage = 700 })[kind], 800
 		frame:SetSize(110, 20)
 		local getLeft = frame.GetLeft
 		function frame:GetLeft()
@@ -164,6 +170,67 @@ local function setup(withTitan, withLibrary, saved)
 end
 
 describe("independent Titan secure consumables", function()
+	it("arms an independent native bandage macro target, projects counts, and keeps right-click actionless", function()
+		local world = setup(false)
+		world:titan("bandage")
+		local button = world:button("bandage")
+		assert.equals(button.nativeClick, button.scripts.OnClick)
+		assert.equals("macro", button.attributes.type1)
+		assert.equals("/use [@player,nocombat] item:14530", button.attributes.macrotext1)
+		assert.equals("x4 (9)", world:object("bandage").text)
+		world:click("bandage", "RightButton")
+		assert.is_true(world.bandageMenu)
+		assert.is_nil(world.usedMacro)
+		world:click("bandage")
+		assert.equals("/use [@player,nocombat] item:14530", world.usedMacro)
+	end)
+
+	it("disarms a stale bandage target mode at PreClick without overwriting native dispatch", function()
+		local world = setup(false)
+		world:titan("bandage")
+		world.items.bandage.action = "/use [@target,help,nodead,nocombat][@player,nocombat] item:14530"
+		world:click("bandage")
+		assert.is_nil(world.usedMacro)
+		assert.is_nil(world:button("bandage").attributes.macrotext1)
+		world:tick()
+		world:click("bandage")
+		assert.equals(world.items.bandage.action, world.usedMacro)
+	end)
+
+	it("hides bandages in combat without protected changes, then rearms the current item after combat", function()
+		local world = setup(false)
+		world:titan("bandage")
+		local mutations = world.mutations
+		world.combat = true
+		world:event("PLAYER_REGEN_DISABLED")
+		world.items.bandage.id = 1251
+		world.items.bandage.action = "/use [@player,nocombat] item:1251"
+		world:tick()
+		world:click("bandage")
+		assert.is_nil(world.usedMacro)
+		assert.equals(mutations, world.mutations)
+		assert.equals("pending (combat)", world:object("bandage").text)
+		world.combat = false
+		world:event("PLAYER_REGEN_ENABLED")
+		world:click("bandage")
+		assert.equals("/use [@player,nocombat] item:1251", world.usedMacro)
+	end)
+
+	it("rejects bandage depletion, hidden frames and overlap immediately before dispatch", function()
+		for _, change in ipairs({
+			function(world) world.items.bandage.count = 0 end,
+			function(world) world.titanFrames.bandage:Hide() end,
+			function(world) world.titanFrames.bandage.left = 100 end,
+		}) do
+			local world = setup()
+			world:titan("bandage")
+			change(world)
+			world:click("bandage")
+			assert.is_nil(world.usedMacro)
+			assert.is_nil(world:button("bandage").attributes.macrotext1)
+		end
+	end)
+
 	it("does no idle frame or snapshot work without Titan, with or without the optional library", function()
 		for _, library in ipairs({ false, true }) do
 			local world = setup(false, library)

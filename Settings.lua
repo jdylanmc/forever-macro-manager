@@ -103,8 +103,8 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		smart = ns.InitializeSmartConsumables()
 		smartControls = {}
 		label("Smart Consumables — Shared macros")
-		label("Click or drag Food/Water onto a Blizzard action bar. Creates or reuses two Shared macros, never character slots.\n"
-			.. "You can also save /fmm-smart-tooltip then /fmm-best-food (or /fmm-best-water) in a Shared macro.")
+		label("Click or drag Food/Water/Bandage onto a Blizzard action bar. Creates or reuses one Shared macro per helper, never character slots.\n"
+			.. "You can also save /fmm-smart-tooltip then /fmm-best-food, /fmm-best-water or /fmm-best-bandage in a Shared macro.")
 		local function check(suffix, caption, key)
 			smartControls[key] = checkbox("Smart" .. suffix, caption, key, ns.SetSmartConsumableSetting)
 		end
@@ -123,7 +123,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			end)
 			smartControls[key] = { control = control, options = options }
 		end
-		check("Enabled", "Enable Smart Consumables", "enabled")
+		check("Enabled", "Enable Smart Food / Water", "enabled")
 		check("FoodEnabled", "Enable Best Food", "foodEnabled")
 		check("WaterEnabled", "Enable Best Water", "waterEnabled")
 		local priorities = { { "CONJURED", "Conjured first, then strongest" }, { "RESTORATION", "Highest total restoration first" } }
@@ -137,12 +137,18 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		local icons = { { "AUTO", "Automatic: selected item's icon" }, { "MACRO", "Custom: native macro picker choice" } }
 		dropdown("FoodIcon", "Food icon", "foodIcon", icons)
 		dropdown("WaterIcon", "Water icon", "waterIcon", icons)
+		label("Best Bandage — independent of Food / Water; outside combat only")
+		check("BandageEnabled", "Enable Best Bandage", "bandageEnabled")
+		dropdown("BandageTarget", "Bandage target (native conditions at click)", "bandageTarget", {
+			{ "SELF", "Always self" }, { "TARGET", "Living friendly target, otherwise self" },
+		})
+		dropdown("BandageIcon", "Bandage macro icon", "bandageIcon", icons)
 		label("For Custom icons, select the Shared macro in /macro, then Edit and choose an icon in the native picker.\n"
 			.. "Keep /fmm-smart-tooltip for matching item counts/tooltips; legacy resolved actions need unique macro names.")
-		for _, kind in ipairs({ "food", "water" }) do
+		for _, kind in ipairs({ "food", "water", "bandage" }) do
 			local button = CreateFrame("Button", prefix .. "Smart" .. kind, panel, "UIPanelButtonTemplate")
 			button:SetSize(300, 30)
-			button:SetText(kind == "food" and "Best Food — drag/click" or "Best Water — drag/click")
+			button:SetText(({ food = "Best Food", water = "Best Water", bandage = "Best Bandage" })[kind] .. " — drag/click")
 			button:RegisterForDrag("LeftButton")
 			local function pickup() ns.PickupSmartConsumable(kind) end
 			button:SetScript("OnDragStart", pickup)
@@ -157,6 +163,9 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		end
 		label("Only supported, carried, usable items at your level are selected. Highest total health/mana wins within the chosen policy;\n"
 			.. "ties prefer conjured, then lower item ID. Buff and combined-item exclusions apply first.")
+		label("Bandages: highest supported total healing, then lower item ID; unlocked carried units only, at your First Aid rank.\n"
+			.. "Default target is self. Target mode falls back for absent, hostile or dead targets, not range/cooldown failures.\n"
+			.. "Cooldown and Recently Bandaged remain native checks. Unsupported bandages are skipped and listed below.")
 		label("Disable removes only unchanged addon-owned generated actions, outside combat. Combat and unsaved editor/picker work defer maintenance.\n"
 			.. "Generated actions include [nocombat]. Do not edit the #fmm-sc/#fmm-end block; edited/copied blocks are preserved with a warning.\n"
 			.. "Press refreshes the saved macro, never directly uses an item. A changed item may require a second press: live engine timing is not proven.")
@@ -219,7 +228,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 					for _, option in ipairs(control.options) do
 						if option[1] == smart[setting] then control.control:OverrideText(option[2]) end
 					end
-				elseif setting == "food" or setting == "water" then
+				elseif setting == "food" or setting == "water" or setting == "bandage" then
 					local icon, count = ns.SmartConsumableEntryVisual(setting)
 					control.Icon:SetTexture(icon)
 					control.Count:SetText(count)

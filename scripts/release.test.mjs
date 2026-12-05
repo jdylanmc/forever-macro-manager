@@ -30,7 +30,7 @@ test('approved first release is pending as 0.1.0 or present in versioned history
     return result.stdout.trim();
   };
   const head = git(['rev-parse', 'HEAD']);
-  const base = git(['rev-parse', 'origin/main']);
+  const base = git(['rev-parse', process.env.FMM_CHANGESET_BASE ?? 'origin/main']);
   const objects = path.join(git(['rev-parse', '--path-format=absolute', '--git-common-dir']), 'objects');
   mkdirSync(new URL('.tools/', root), { recursive: true });
   let plan;
@@ -93,7 +93,7 @@ test('package loads standalone modules with account preferences and character sp
   assert.match(toc, /^## OptionalDeps: ForeverThemes, Titan$/m);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'BandageCatalog.lua', 'Bandages.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'MacroTransfer.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);

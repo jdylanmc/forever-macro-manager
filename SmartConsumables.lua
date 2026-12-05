@@ -8,10 +8,12 @@ local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
 local kinds = { "food", "water" }
 local defaults = {
 	enabled = true, foodEnabled = true, waterEnabled = true,
+	bandageEnabled = true, bandageTarget = "SELF", bandageIcon = "AUTO",
 	foodPriority = "CONJURED", waterPriority = "CONJURED",
 	buffFood = false, combined = "BOTH", foodIcon = "AUTO", waterIcon = "AUTO",
 }
 local choices = {
+	bandageTarget = { SELF = true, TARGET = true }, bandageIcon = { AUTO = true, MACRO = true },
 	foodPriority = { CONJURED = true, RESTORATION = true },
 	waterPriority = { CONJURED = true, RESTORATION = true },
 	combined = { BOTH = true, FOOD = true, WATER = true, NEITHER = true },
@@ -36,6 +38,7 @@ local function number(value)
 end
 
 local function enabled(kind)
+	if kind == "bandage" then return config.bandageEnabled end
 	return config.enabled and config[kind .. "Enabled"]
 end
 
@@ -84,13 +87,19 @@ function ns.SetSmartConsumableSetting(key, value)
 	return true
 end
 
-function ns.SmartConsumableSnapshot(kind)
-	if not config or (kind ~= "food" and kind ~= "water") then return end
+function ns.SmartConsumableSnapshot(kind, immediate)
+	if not config or (kind ~= "food" and kind ~= "water" and kind ~= "bandage") then return end
+	if kind == "bandage" and immediate and not InCombatLockdown() then
+		local ok, item, total = pcall(ns.ScanBandages)
+		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
+	end
 	local item = selected[kind]
 	return {
 		enabled = enabled(kind), pending = InCombatLockdown(),
 		id = item and item.id, name = item and item.name, count = item and item.count or 0,
 		totalCount = totals[kind] or 0,
+		action = kind == "bandage" and item and ns.BandageAction(item.id, config.bandageTarget) or nil,
+		targetMode = kind == "bandage" and config.bandageTarget or nil,
 	}
 end
 
@@ -127,7 +136,7 @@ local function scanBags()
 			if number(id) and not seen[id] then
 				seen[id] = true
 				local name, _, _, _, minimum, _, _, _, _, _, _, class, subclass = C_Item.GetItemInfo(id)
-				if not text(name) then
+				if not text(name) and not (ns.BANDAGES and ns.BANDAGES[id]) then
 					if not requested[id] then
 						requested[id] = true
 						C_Item.RequestLoadItemDataByID(id)
@@ -171,7 +180,7 @@ local function parse(body)
 		if body:sub(last, last) == "\r" then last = last - 1 end
 		local line = body:sub(position, last)
 		local kind = line:lower():match("^%s*/fmm%-best%-(%a+)%s*$")
-		if kind == "food" or kind == "water" then
+		if kind == "food" or kind == "water" or kind == "bandage" then
 			result.markers[#result.markers + 1] = { kind = kind, last = last,
 				separator = newline and body:sub(last + 1, newline) or "\n" }
 		end
@@ -226,12 +235,21 @@ local function fragment(token, action, separator)
 		.. (action and action .. separator or "") .. "#fmm-end:" .. token
 end
 
+local function validAction(kind, action)
+	if kind == "bandage" then
+		local id = action:match(" item:([1-9]%d*)$")
+		return id and (action == ns.BandageAction(id, "SELF") or action == ns.BandageAction(id, "TARGET"))
+	end
+	return action:match("^/use %[nocombat%] item:%d+$")
+end
+
 local function recoverRecord(entry, marker, token)
 	if not marker or not token:match("^[1-9]%d*$") then return end
 	local separator, first = marker.separator, marker.last + 1
 	local header = separator .. "#fmm-sc:" .. token .. separator
 	if entry.body:sub(first, first + #header - 1) ~= header then return end
-	local action = entry.body:sub(first + #header):match("^(/use %[nocombat%] item:[1-9]%d*)")
+	local action = entry.body:sub(first + #header):match("^(/use [^\r\n]+)")
+	if action and not validAction(marker.kind, action) then return end
 	local owned = fragment(token, action, separator)
 	if entry.body:sub(first, first + #owned - 1) ~= owned then return end
 	return { kind = marker.kind, fragment = owned, separator = separator, action = action }
@@ -248,7 +266,7 @@ end
 
 local function plan(entry, counts, reserved)
 	local marker = #entry.markers == 1 and entry.markers[1] or nil
-	local markerProblem = #entry.markers > 1 and "Use only one food/water helper per macro." or nil
+	local markerProblem = #entry.markers > 1 and "Use only one food/water/bandage helper per macro." or nil
 	if entry.malformed or #entry.endings ~= #entry.tokens
 		or (#entry.tokens == 1 and entry.endings[1] ~= entry.tokens[1]) then
 		return nil, "Malformed or orphan ownership delimiter; preserved macro requires manual block removal."
@@ -263,9 +281,9 @@ local function plan(entry, counts, reserved)
 	end
 	if token and (counts[token] ~= 1 or type(record) ~= "table" or type(record.fragment) ~= "string"
 		or (record.separator ~= "\n" and record.separator ~= "\r\n")
-		or (record.kind ~= "food" and record.kind ~= "water")
+		or (record.kind ~= "food" and record.kind ~= "water" and record.kind ~= "bandage")
 		or (record.action ~= nil and (type(record.action) ~= "string"
-			or not record.action:match("^/use %[nocombat%] item:%d+$")))) then
+			or not validAction(record.kind, record.action)))) then
 		return nil, "Copied or unrecognized ownership block; remove that block manually before opting in."
 	end
 	if record and (record.fragment ~= fragment(token, record.action, record.separator)) then
@@ -283,7 +301,8 @@ local function plan(entry, counts, reserved)
 	if not marker and not record then return nil, markerProblem end
 	local action
 	if marker and enabled(marker.kind) and selected[marker.kind] then
-		action = "/use [nocombat] item:" .. selected[marker.kind].id
+		local id = selected[marker.kind].id
+		action = marker.kind == "bandage" and ns.BandageAction(id, config.bandageTarget) or ("/use [nocombat] item:" .. id)
 	end
 	token = token or newToken(reserved)
 	local replacement = marker and fragment(token, action, separator) or ""
@@ -319,6 +338,14 @@ local function maintain()
 	if bagProblem then
 		selected, totals = {}, {}
 		problems[#problems + 1] = bagProblem
+	end
+	if ns.ScanBandages then
+		local ok, item, total, skipped = pcall(ns.ScanBandages)
+		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
+		if not ok then problems[#problems + 1] = "Bandage inventory / First Aid unavailable; bandage actions cleared."
+		elseif #skipped > 0 then
+			problems[#problems + 1] = "Unsupported carried bandages (skipped): " .. table.concat(skipped, ", ")
+		end
 	end
 	local entries, counts, reserved = macros()
 	for token in pairs(config.records) do
@@ -380,7 +407,7 @@ local function entryIndex(kind)
 end
 
 local function uniqueName(kind)
-	local base = kind == "food" and "FMM Food" or "FMM Water"
+	local base = kind == "bandage" and "FMM Bandage" or (kind == "food" and "FMM Food" or "FMM Water")
 	local used = {}
 	local account, character = GetNumMacros()
 	local function add(index)
@@ -395,7 +422,7 @@ local function uniqueName(kind)
 end
 
 function ns.PickupSmartConsumable(kind)
-	if not config or (kind ~= "food" and kind ~= "water") then return end
+	if not config or (kind ~= "food" and kind ~= "water" and kind ~= "bandage") then return end
 	if InCombatLockdown() then notice("Cannot create or pick up a managed macro in combat."); return end
 	local blocked = editorBlocked()
 	if blocked then notice(blocked); return end
@@ -456,7 +483,7 @@ end
 function ns.SmartConsumableState()
 	local lines = { "Catalogue r" .. ns.CONSUMABLE_CATALOGUE_REVISION .. ": "
 		.. ns.CONSUMABLE_CATALOGUE_SIZE .. " supported items; not every food/drink." }
-	for _, kind in ipairs(kinds) do
+	for _, kind in ipairs({ "food", "water", "bandage" }) do
 		local item = selected[kind]
 		lines[#lines + 1] = kind .. ": " .. (enabled(kind)
 			and (item and (item.name .. " (" .. item.id .. ") x" .. item.count) or "No eligible supported item.")
@@ -483,16 +510,19 @@ end
 
 SLASH_FOREVERMACROMANAGERBESTFOOD1 = "/fmm-best-food"
 SLASH_FOREVERMACROMANAGERBESTWATER1 = "/fmm-best-water"
+SLASH_FOREVERMACROMANAGERBESTBANDAGE1 = "/fmm-best-bandage"
 -- Refresh only. The native macro's following /use owns all item execution.
 SlashCmdList.FOREVERMACROMANAGERBESTFOOD = ns.RefreshSmartConsumables
 SlashCmdList.FOREVERMACROMANAGERBESTWATER = ns.RefreshSmartConsumables
+SlashCmdList.FOREVERMACROMANAGERBESTBANDAGE = ns.RefreshSmartConsumables
 for _, event in ipairs({
 	"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "UPDATE_MACROS",
 	"GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED",
-	"PLAYER_LEVEL_UP", "ADDON_LOADED",
+	"PLAYER_LEVEL_UP", "ADDON_LOADED", "SKILL_LINES_CHANGED", "ITEM_LOCK_CHANGED", "ZONE_CHANGED_NEW_AREA",
 }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event)
 	if event == "BAG_UPDATE_DELAYED" then requested = {} end
+	if event == "BAG_UPDATE_DELAYED" and ns.ResetBandageRequests then ns.ResetBandageRequests() end
 	if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" then attachEditor() end
 	if event == "PLAYER_REGEN_DISABLED" then
 		if pending then ns.RefreshSmartConsumables() end

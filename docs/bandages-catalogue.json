@@ -1,0 +1,35 @@
+{
+  "revision": 1,
+  "observed": "2026-12-04",
+  "source": "https://nether.wowhead.com/forever/tooltip/item/{id}",
+  "pin": "Exact JSON response SHA-256; a response snapshot, not a client build. Area IDs identify the named battleground through native localized area/instance names, never English runtime comparisons.",
+  "skillLineID": 2942,
+  "areas": [
+    { "id": 3277, "name": "Warsong Gulch", "sha256": "95656953adb485595a1cfdef2756b18f73ae487c91fb673a64e1bb80bacebf70" },
+    { "id": 3358, "name": "Arathi Basin", "sha256": "0fcc2d8a151dd59935dc9eaf97f886b5c1f4874fcc2c438a11b3feb4df8082b5" },
+    { "id": 2597, "name": "Alterac Valley", "sha256": "7b72fde179a0ffbde3287c8e3e1d4a0ef8d1450a73eabd2d2753710af8e94179" }
+  ],
+  "items": [
+    { "id": 1251, "name": "Linen Bandage", "health": 84, "skill": 1, "sha256": "e928288cbd2c6e041c476c071ccb5856ca012e5338472a27940a318c28d238ab" },
+    { "id": 2581, "name": "Heavy Linen Bandage", "health": 144, "skill": 20, "sha256": "7a81c38cba47a410327f3017664dd5073fdebcf02137aa3a197b0ea6ef6791ff" },
+    { "id": 3530, "name": "Wool Bandage", "health": 203, "skill": 50, "sha256": "0c9fd807028a56ab0f563d790b878335824bfcab90c754d871c7e827b05f8d12" },
+    { "id": 3531, "name": "Heavy Wool Bandage", "health": 378, "skill": 75, "sha256": "d3988f0795c1df01011a43cb9041cddeb0ebd4db6533ba05bc5fb3c985391e22" },
+    { "id": 6450, "name": "Silk Bandage", "health": 504, "skill": 100, "sha256": "a3d9868ee98e0fb9fab221e8d155576a0a1c1ec02709335c00310bbd8287677d" },
+    { "id": 6451, "name": "Heavy Silk Bandage", "health": 800, "skill": 125, "sha256": "aa573f71cf0edad616d7b8feca4e78c8ece5142b6d19c5f7c31ebbd20355fed2" },
+    { "id": 8544, "name": "Mageweave Bandage", "health": 1000, "skill": 150, "sha256": "e1747a08d187587c7e4e2c0c6938d00e356429662fac320e5bb19f22cd44ce7b" },
+    { "id": 8545, "name": "Heavy Mageweave Bandage", "health": 1384, "skill": 175, "sha256": "e1471258093649dbd7e895e18f62e874b3a643e624270980bf88340bd42cdbf7" },
+    { "id": 14529, "name": "Runecloth Bandage", "health": 1704, "skill": 200, "sha256": "53bfcbfe960c516a0da235b66c3f4f218b42fca09982b1c85b408e5d85580849" },
+    { "id": 14530, "name": "Heavy Runecloth Bandage", "health": 2504, "skill": 225, "sha256": "92524a962492c36b3da308a4688992593bbd371a443c139003f1ceba64b527ad" },
+    { "id": 19066, "name": "Warsong Gulch Runecloth Bandage", "health": 2504, "skill": 225, "area": 3277, "sha256": "a156ef902c1a1e2429b412e61477ea55e2662d044b2660b29234288593729108" },
+    { "id": 19067, "name": "Warsong Gulch Mageweave Bandage", "health": 1384, "skill": 175, "area": 3277, "sha256": "12025e5276e5fbb7d775db79df37c7dd2ea1bedb25db14b4fe7c74b6cf5730a7" },
+    { "id": 19068, "name": "Warsong Gulch Silk Bandage", "health": 800, "skill": 125, "area": 3277, "sha256": "805fd8de31766657ad490523b351a8da4309721e0c85574d946c71dcb9e3d122" },
+    { "id": 19307, "name": "Alterac Heavy Runecloth Bandage", "health": 2504, "skill": 225, "area": 2597, "sha256": "8f1a012eb7660e70c99d79fb975af1887243acda10efd94d8bf7a4e3076ee701" },
+    { "id": 20232, "name": "Defiler's Mageweave Bandage", "health": 1384, "skill": 175, "area": 3358, "sha256": "c7f8b81d118672fe0fa7557d5329c54696c11a24b4ae32bf35d01caa61b1b859" },
+    { "id": 20234, "name": "Defiler's Runecloth Bandage", "health": 2504, "skill": 225, "area": 3358, "sha256": "236cb293727a34d9220b6ea8f1f0beb088b6f5de073bcb1bcd766de44ee84a6b" },
+    { "id": 20235, "name": "Defiler's Silk Bandage", "health": 800, "skill": 125, "area": 3358, "sha256": "eb3aee9b06129d006535b6503af5ade09dc87efdc5a8b967bb7a4d80673bb4ec" },
+    { "id": 20237, "name": "Highlander's Mageweave Bandage", "health": 1384, "skill": 175, "area": 3358, "sha256": "fb8c57229c7f86c586b71a246f81282712062df781336533d33cfb0b54fe861d" },
+    { "id": 20243, "name": "Highlander's Runecloth Bandage", "health": 2504, "skill": 225, "area": 3358, "sha256": "64bdc34bab31fadab8e3fc07c7d1da381e12a2504ff4e70ab357b75f887c0a96" },
+    { "id": 20244, "name": "Highlander's Silk Bandage", "health": 800, "skill": 125, "area": 3358, "sha256": "32608bf4fc248a8919529f4c84e5ba5843d0d676637adc2ff5a18848ee62c0d9" },
+    { "id": 23684, "name": "Crystal Infused Bandage", "health": 3130, "skill": 225, "sha256": "51c0657c9e680e48fbc4a340cd6210fc3ba6a0fb7d99c9e98eb13c7d948265dd" }
+  ]
+}

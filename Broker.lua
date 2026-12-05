@@ -56,7 +56,7 @@ end
 local function tooltip(tip)
 	tip:AddLine("Forever Macro Manager")
 	tip:AddLine("Left-click: macro window. Right-click: settings and common toggles.", 1, 1, 1, true)
-	tip:AddLine("FMM Food, FMM Water, Food Buffs and Spec / Gear are independent Titan entries.", 1, 1, 1, true)
+	tip:AddLine("FMM Food, FMM Water, Food Buffs, Best Bandage and Spec / Gear are independent Titan entries.", 1, 1, 1, true)
 	if InCombatLockdown() then tip:AddLine("Macro window unavailable in combat.", 1, 1, 1, true) end
 end
 
