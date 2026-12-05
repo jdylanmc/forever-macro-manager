@@ -27,14 +27,23 @@ there is no retry or queue. Missing channels/APIs do not consume a slot.
   **FMM Recruitment** in the game's AddOns settings.
 - `/fmm` and the macro window's **Custom** tab also have a
   **Guild Recruitment — edit messages** button.
-- Put one message per line. Each must be valid UTF-8 plain text, **1–255
-  bytes**, not whitespace-only. No blank lines, control characters or `|`
-  markup. Bracketed item names remain ordinary text, not item links.
-- Click **Save message pool** to replace the entire pool account-wide.
-  Invalid input leaves the saved pool unchanged and shows an error.
-  Clear the editor and Save to keep an intentionally empty, disabled pool.
-- **Reload saved** or closing/reopening settings discards unsaved edits.
-  No closing-time autosave. Neither configuration action sends chat.
+- Each stacked card edits one message. Scroll to reach other cards; **Add
+  message** creates a blank draft and focuses its editor. **Delete** removes
+  that card and its saved message immediately. Delete every saved message to
+  keep an intentionally empty, disabled pool.
+- Each message must be valid UTF-8 plain text, **1–255 bytes**, not
+  whitespace-only. The live counter counts bytes, not letters. No control
+  characters, newlines or `|` markup. Pasted newlines stay in that card and
+  produce an error; they never create additional messages. Nothing is shortened.
+  Bracketed item names remain ordinary text, not item links.
+- Every valid edit saves immediately, account-wide, and resets the shuffle.
+  Each card shows its own saved state or validation error. An invalid edit
+  leaves that card's last valid saved message in the sending pool and does not
+  block valid edits in other cards. A new blank or invalid draft is not saved.
+- Closing/reopening settings retains drafts and scroll position for this UI
+  session, but clears keyboard focus. A UI reload discards invalid drafts;
+  saved messages remain. There is no closing-time save and no Save button.
+  Opening, editing, adding and deleting never send chat.
 
 Messages live in `ForeverMacroManagerDB.recruitment`, the existing account-wide
 SavedVariables file. The twelve supplied defaults are installed only when that
@@ -86,12 +95,15 @@ server-delivery proof.
    sends after saving, zoning, events or reload.
 3. Join or reorder channels so channel 1 has a different name. Confirm only
    literal 1 is used. Leave channel 1 and verify an explicit error, no fallback.
-4. Save edits, reload, and log into another character. Confirm the same pool
-   persists; clear/Save/reload and confirm defaults are not restored.
+4. Edit a card, reload, and log into another character. Confirm the valid edit
+   persists; delete all cards/reload and confirm defaults are not restored.
 5. Disable Titan, reload, and confirm macro/configuration still work.
-6. Try an overlength multibyte line, a blank line and `|` markup. Verify Save
-   refuses without changing the pool or sending anything.
-7. Check long-line wrapping, mouse/keyboard scrolling and caret visibility in
-   the settings editor at your UI scale. Verify native hardware restrictions
+6. Try an overlength multibyte message, a blank draft, pasted newlines and `|`
+   markup. Verify per-card errors and byte counts, unchanged last valid saved
+   text, and independent autosaving in another card without any sends.
+7. Check card wrapping (including long unbroken tokens), mouse/keyboard scrolling
+   and caret visibility at your UI scale. Add/Delete cards above and below the
+   focused editor, resize, and close/reopen settings; confirm focus clears only
+   when appropriate and drafts/scroll survive reopening. Verify native hardware restrictions
    and any synchronous rejection surface without retry; confirm actual chat
    receipt separately, not from the local submission notice.
