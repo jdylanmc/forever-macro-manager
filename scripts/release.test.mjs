@@ -93,7 +93,7 @@ test('package loads standalone modules with account preferences and character sp
   assert.match(toc, /^## OptionalDeps: ForeverThemes, Titan$/m);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'BandageCatalog.lua', 'Bandages.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'BandageCatalog.lua', 'Bandages.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'Recruitment.lua', 'RecruitmentUI.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'MacroTransfer.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);

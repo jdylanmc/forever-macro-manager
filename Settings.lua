@@ -50,6 +50,13 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 
 	label("Forever Macro Manager — Cast announcements")
 	label("Account-wide. Put /fmmannounce <spell> immediately before /cast in a macro.")
+	if ns.OpenRecruitmentSettings then
+		local recruitment = CreateFrame("Button", prefix .. "Recruitment", panel, "UIPanelButtonTemplate")
+		recruitment:SetSize(300, 26)
+		recruitment:SetText("Guild Recruitment — edit messages")
+		recruitment:SetScript("OnClick", ns.OpenRecruitmentSettings)
+		items[#items + 1] = { object = recruitment, maxWidth = 300 }
+	end
 	local enabled = checkbox("Enabled", "Enable cast announcements", "enabled")
 	label("Output")
 	local output = CreateFrame("DropdownButton", prefix .. "Output", panel, "WowStyle1DropdownTemplate")

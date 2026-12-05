@@ -18,6 +18,8 @@ FoodBuffCatalog.lua
 FoodBuffs.lua
 SpecGear.lua
 Announcements.lua
+Recruitment.lua
+RecruitmentUI.lua
 SmartTooltip.lua
 Broker.lua
 SpecGearBroker.lua

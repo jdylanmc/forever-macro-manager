@@ -59,10 +59,15 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides six
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides seven
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
+- **Recruitment:** left-click to attempt one random guild recruitment message
+  to literal **channel 1**; right-click to edit the account-wide message pool.
+  `/fmmrecruit` in a hardware-invoked macro shares its shuffle state.
+  No timer, retry, named-channel search/fallback or delivery confirmation.
+  See [configuration, restrictions and in-game acceptance](docs/recruitment.md).
 - **FMM Food:** selected food icon and quantities (`x2 (20)`); left-click
   anywhere on this entry to consume that food outside combat.
 - **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click

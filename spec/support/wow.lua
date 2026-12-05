@@ -149,6 +149,9 @@ function Wow.new()
 		end
 	end
 	function methods:SetScrollChild(child) self.scrollChild = child end
+	function methods:UpdateScrollChildRect() self.updatedScroll = true end
+	function methods:SetMultiLine(value) self.multiline = value end
+	function methods:SetFontObject(value) self.fontObject = value end
 	function methods:GetVerticalScroll() return self.verticalScroll end
 	function methods:SetVerticalScroll(value) self.verticalScroll = value end
 	function methods:GetVerticalScrollRange()
@@ -306,13 +309,19 @@ function Wow.new()
 		},
 		Settings = {
 			RegisterCanvasLayoutCategory = function(panel, name)
-				world.settings = { panel = panel, name = name, GetID = function() return 42 end }
-				return world.settings
+				world.categories = world.categories or {}
+				local id = 42 + #world.categories
+				local category = { panel = panel, name = name, GetID = function() return id end }
+				world.categories[#world.categories + 1] = category
+				world.settings = world.settings or category
+				return category
 			end,
 			RegisterAddOnCategory = function(category) category.registered = true end,
 			OpenToCategory = function(id)
 				world.openedCategory = id
-				world.settings.panel:Show()
+				for _, category in ipairs(world.categories) do
+					if category:GetID() == id then category.panel:Show() end
+				end
 			end,
 		},
 		InCombatLockdown = function() return world.combat or false end,
