@@ -3,7 +3,12 @@ local events = CreateFrame("Frame")
 local config, busy, pending
 local requested, listeners = {}, {}
 local selected, totals, unknown, problems = {}, {}, {}, {}
+local foodInventory, scanProblem = {}, nil
+local refreshInventory
 local QUESTION_MARK = 134400
+local DEFAULT_FOOD = 117
+-- Reviewed food artwork: docs/icon-keywords.json, INV_Misc_Food_14.blp.
+local FOOD_ICON = 133970
 local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
 local kinds = { "food", "water" }
 local defaults = {
@@ -35,6 +40,29 @@ end
 
 local function number(value)
 	return public(value) and type(value) == "number"
+end
+
+local function supportedFood(id)
+	return number(id) and id == id and id > 0 and id < math.huge and id % 1 == 0
+		and ns.CONSUMABLES[id] and ns.CONSUMABLES[id].health > 0
+end
+
+local function extraFood(id)
+	for _, current in ipairs(config.extraFoods) do if current == id then return true end end
+	return false
+end
+
+local function validFoodIcon(icon)
+	return number(icon) and icon > 0 and icon < math.huge and icon % 1 == 0
+end
+
+local function nativeFoodIcon(id)
+	local ok, icon = pcall(C_Item.GetItemIconByID, id)
+	if ok and validFoodIcon(icon) then return icon end
+end
+
+local function foodDisplayIcon(id)
+	return nativeFoodIcon(id) or (config.lastFood == id and config.lastFoodIcon) or FOOD_ICON
 end
 
 local function enabled(kind)
@@ -70,6 +98,15 @@ function ns.InitializeSmartConsumables()
 	for key, value in pairs(defaults) do
 		if not validSetting(key, config[key]) then config[key] = value end
 	end
+	local foods, seen = {}, {}
+	if type(config.extraFoods) == "table" then
+		for _, id in ipairs(config.extraFoods) do
+			if supportedFood(id) and not seen[id] then foods[#foods + 1], seen[id] = id, true end
+		end
+	end
+	config.extraFoods = foods
+	if not supportedFood(config.lastFood) then config.lastFood = nil end
+	if not config.lastFood or not validFoodIcon(config.lastFoodIcon) then config.lastFoodIcon = nil end
 	if type(config.records) ~= "table" then config.records = {} end
 	if type(config.entries) ~= "table" then config.entries = {} end
 	if type(config.nextToken) ~= "number" or config.nextToken ~= config.nextToken
@@ -93,11 +130,15 @@ function ns.SmartConsumableSnapshot(kind, immediate)
 		local ok, item, total = pcall(ns.ScanBandages)
 		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
 	end
+	if kind == "food" and immediate and not InCombatLockdown() then refreshInventory() end
 	local item = selected[kind]
+	local displayId = kind == "food" and (item and item.id or config.lastFood or DEFAULT_FOOD) or nil
 	return {
 		enabled = enabled(kind), pending = InCombatLockdown(),
 		id = item and item.id, name = item and item.name, count = item and item.count or 0,
 		totalCount = totals[kind] or 0,
+		displayId = displayId, displayIcon = displayId and foodDisplayIcon(displayId) or nil,
+		problem = kind == "food" and scanProblem or nil,
 		action = kind == "bandage" and item and ns.BandageAction(item.id, config.bandageTarget) or nil,
 		targetMode = kind == "bandage" and config.bandageTarget or nil,
 	}
@@ -105,7 +146,9 @@ end
 
 local function eligible(item, kind)
 	local amount = kind == "food" and item.health or item.mana
-	if amount <= 0 or (item.buff and not config.buffFood) then return false end
+	if amount <= 0 or (item.buff and not config.buffFood and not (kind == "food" and extraFood(item.id))) then
+		return false
+	end
 	if item.health > 0 and item.mana > 0 then
 		return config.combined == "BOTH" or config.combined == kind:upper()
 	end
@@ -124,7 +167,7 @@ local function better(candidate, previous, kind)
 end
 
 local function scanBags()
-	selected, totals, unknown = {}, {}, {}
+	selected, totals, unknown, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}, {}
 	local seen = {}
 	local level = UnitLevel("player")
 	if not number(level) then return "Player level is unavailable; generated actions cleared." end
@@ -146,6 +189,12 @@ local function scanBags()
 				if not number(class) then class = instantClass end
 				if not number(subclass) then subclass = instantSubclass end
 				local data = ns.CONSUMABLES[id]
+				if data and data.health > 0 then
+					local count = C_Item.GetItemCount(id, false, false, false, false)
+					if number(count) and count > 0 and count < math.huge then
+						foodInventory[id] = { name = text(name) and name or ("item:" .. id), count = count }
+					end
+				end
 				if number(class) and number(subclass) and class == CONSUMABLE_CLASS
 					and subclass == FOOD_DRINK_SUBCLASS and not data then
 					unknown[#unknown + 1] = { id = id, name = text(name) and name or ("item:" .. id) }
@@ -168,6 +217,70 @@ local function scanBags()
 		end
 	end
 	table.sort(unknown, function(a, b) return a.id < b.id end)
+end
+
+refreshInventory = function()
+	local readable, failure = pcall(scanBags)
+	if not readable then failure = "Item data query failed; generated actions cleared: " .. tostring(failure) end
+	scanProblem = failure
+	if failure then
+		selected, totals, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}
+	elseif enabled("food") and selected.food then
+		if config.lastFood ~= selected.food.id then config.lastFoodIcon = nil end
+		config.lastFood = selected.food.id
+		config.lastFoodIcon = nativeFoodIcon(config.lastFood) or config.lastFoodIcon
+	end
+end
+
+function ns.SetExtraFoodSelected(id, value)
+	if not config or not supportedFood(id) or type(value) ~= "boolean" then return false end
+	if not InCombatLockdown() then refreshInventory() end
+	for index, current in ipairs(config.extraFoods) do
+		if current == id then
+			if not value then table.remove(config.extraFoods, index) end
+			ns.RefreshSmartConsumables()
+			return true
+		end
+	end
+	if not value or InCombatLockdown() or not foodInventory[id] then return false end
+	config.extraFoods[#config.extraFoods + 1] = id
+	ns.RefreshSmartConsumables()
+	return true
+end
+
+local function foodMenu(frame, root)
+	ns.RefreshSmartConsumables()
+	root:CreateTitle("Best Food — additional choices")
+	root:CreateTitle("Adds to automatic choices; selected buff foods bypass Include buff foods.")
+	root:CreateTitle("Saved choices (uncheck to remove, including absent foods)")
+	local seen = {}
+	local function row(id, item)
+		seen[id] = true
+		local name = item and item.name
+		if not name then
+			local ok, result = pcall(C_Item.GetItemInfo, id)
+			if ok then name = result end
+		end
+		if not text(name) then name = "item:" .. id end
+		root:CreateCheckbox(name .. " x" .. (item and item.count or 0),
+			function() return extraFood(id) end,
+			function() ns.SetExtraFoodSelected(id, not extraFood(id)) end)
+	end
+	for _, id in ipairs(config.extraFoods) do row(id, foodInventory[id]) end
+	root:CreateTitle("Add from bags (supported restorative foods)")
+	local ids = {}
+	for id in pairs(foodInventory) do if not seen[id] then ids[#ids + 1] = id end end
+	table.sort(ids)
+	for _, id in ipairs(ids) do row(id, foodInventory[id]) end
+	if not next(foodInventory) then root:CreateTitle("No supported restorative foods in bags.") end
+	if InCombatLockdown() then root:CreateTitle("Inventory refresh pending until combat ends.") end
+	if scanProblem then root:CreateTitle(scanProblem) end
+	root:CreateButton("All consumable settings", function() ns.ShowBrokerMenu(frame) end)
+end
+
+function ns.ShowFoodChoiceMenu(frame)
+	if not config then ns.InitializeSmartConsumables() end
+	MenuUtil.CreateContextMenu(frame, foodMenu)
 end
 
 -- Keep offsets into the original bytes; never reserialize the user's lines.
@@ -333,12 +446,8 @@ end
 
 local function maintain()
 	problems = {}
-	local readable, bagProblem = pcall(scanBags)
-	if not readable then bagProblem = "Item data query failed; generated actions cleared: " .. tostring(bagProblem) end
-	if bagProblem then
-		selected, totals = {}, {}
-		problems[#problems + 1] = bagProblem
-	end
+	refreshInventory()
+	if scanProblem then problems[#problems + 1] = scanProblem end
 	if ns.ScanBandages then
 		local ok, item, total, skipped = pcall(ns.ScanBandages)
 		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
@@ -471,7 +580,8 @@ end
 
 function ns.SmartConsumableEntryVisual(kind)
 	local item = selected[kind]
-	local icon = item and C_Item.GetItemIconByID(item.id) or QUESTION_MARK
+	local id = item and item.id or (kind == "food" and (config.lastFood or DEFAULT_FOOD))
+	local icon = kind == "food" and foodDisplayIcon(id) or (id and C_Item.GetItemIconByID(id) or QUESTION_MARK)
 	if config[kind .. "Icon"] == "MACRO" then
 		local index = entryIndex(kind)
 		if index then icon = C_Macro.GetSelectedMacroIcon(index) end

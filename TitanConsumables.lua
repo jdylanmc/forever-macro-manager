@@ -30,6 +30,7 @@ local function selection(entry, immediate)
 	local state = snapshot(entry, immediate)
 	if not state or not state.enabled then return nil, "off" end
 	if state.pending then return nil, "pending (combat)" end
+	if entry.kind == "food" and state.problem then return nil, "unavailable" end
 	if not number(state.id) or state.id <= 0 or state.id % 1 ~= 0
 		or not number(state.count) or state.count <= 0 then return nil, "none" end
 	return state
@@ -37,6 +38,7 @@ end
 
 local function menu(entry, frame)
 	if entry.kind == "foodBuffs" then ns.ShowFoodBuffMenu(frame)
+	elseif entry.kind == "food" then ns.ShowFoodChoiceMenu(frame)
 	elseif entry.kind == "bandage" then ns.ShowBandageMenu(frame)
 	else ns.ShowBrokerMenu(frame) end
 end
@@ -73,6 +75,11 @@ local function tooltip(tip, entry)
 		tip:AddLine("Strongest supported unlocked bandage; requires First Aid. Outside combat only.", 1, 1, 1, true)
 		tip:AddLine("Target is resolved natively on click. Cooldown, Recently Bandaged and range may reject use; no retry.", 1, 1, 1, true)
 	end
+	if entry.kind == "food" then
+		local state = snapshot(entry)
+		tip:AddLine("Right-click: add or remove individual restorative foods, including buff foods.", 1, 1, 1, true)
+		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
+	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
 	if entry.status then tip:AddLine(entry.status, 1, 1, 1, true) end
 end
@@ -87,8 +94,13 @@ local function project(entry)
 	if not entry.object then return end
 	local item, status = selection(entry)
 	local icon = item and C_Item.GetItemIconByID(item.id)
+	if entry.kind == "food" then
+		local state = item or snapshot(entry)
+		if state and number(state.displayIcon) then icon = state.displayIcon end
+	end
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
 	local text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
+	if entry.kind == "food" and status == "none" then text = "x0" end
 	if entry.kind == "foodBuffs" then
 		local state = item or snapshot(entry)
 		text = "x" .. (state and state.count or 0) .. " (" .. (state and state.totalCount or 0)

@@ -130,6 +130,13 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		dropdown("FoodPriority", "Food priority", "foodPriority", priorities)
 		dropdown("WaterPriority", "Water priority", "waterPriority", priorities)
 		check("BuffFood", "Include buff foods (may spend valuable buffs)", "buffFood")
+		local foodChoices = CreateFrame("Button", prefix .. "SmartFoodChoices", panel, "UIPanelButtonTemplate")
+		foodChoices:SetSize(340, 28)
+		foodChoices:SetText("Best Food — choose additional foods")
+		foodChoices:SetScript("OnClick", function(self) ns.ShowFoodChoiceMenu(self) end)
+		items[#items + 1] = { object = foodChoices, maxWidth = 340 }
+		label("Add multiple supported restorative foods from bags, including individual buff foods even when excluded globally.\n"
+			.. "Automatic choices and ranking stay active. Saved absent choices can be unchecked in the same menu.")
 		dropdown("Combined", "Combined health/mana items", "combined", {
 			{ "BOTH", "Eligible for food and water" }, { "FOOD", "Food only" },
 			{ "WATER", "Water only" }, { "NEITHER", "Exclude combined items" },
@@ -162,7 +169,7 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			smartControls[kind] = button
 		end
 		label("Only supported, carried, usable items at your level are selected. Highest total health/mana wins within the chosen policy;\n"
-			.. "ties prefer conjured, then lower item ID. Buff and combined-item exclusions apply first.")
+			.. "ties prefer conjured, then lower item ID. Combined exclusions still apply; only individually chosen foods bypass buff exclusion.")
 		label("Bandages: highest supported total healing, then lower item ID; unlocked carried units only, at your First Aid rank.\n"
 			.. "Default target is self. Target mode falls back for absent, hostile or dead targets, not range/cooldown failures.\n"
 			.. "Cooldown and Recently Bandaged remain native checks. Unsupported bandages are skipped and listed below.")

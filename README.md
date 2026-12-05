@@ -129,8 +129,16 @@ selection, not a second selection policy. Totals update with inventory,
 settings and item-data events, not per-frame bag scans. Unloaded metadata
 contributes after it becomes available. No macro slots or helper macros are
 needed.
-Disabled (`off`), empty (`none`) or hidden entries have no consume action;
-unavailable selections use a question-mark icon. Food Buffs instead shows zero
+Disabled (`off`), empty or hidden entries have no consume action.
+Empty Best Food shows exactly **`x0`** with the last actually selected food's
+icon, remembered across reloads. Before its first selection it uses Tough
+Jerky's food icon, with reviewed food artwork if the icon query is unavailable.
+The last selected icon is cached too, so uncached item metadata after reload
+does not replace it.
+This display memory never supplies a consume action.
+Disabled/combat/inventory-query failures remain `off`/pending/`unavailable`,
+not ordinary stockouts. Empty Water remains `none` with a question-mark icon.
+Food Buffs instead shows zero
 available quantity plus its matching-buff status. Right-click never consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
@@ -276,6 +284,15 @@ The options include:
   Within the selected policy, compare total health for food and total mana for
   water, not restoration per second. Ties prefer conjured items, then lower ID.
 - Buff foods excluded by default; opt in to spend them for restoration.
+- **Best Food — choose additional foods**, available in settings, the main
+  right-click menu and directly on the Food entry's right-click, adds multiple
+  supported restorative foods from bags. Individually chosen buff foods bypass
+  global buff exclusion for Best Food only. Other automatic foods still compete
+  under the same ranking, level/usability/data and combined-item gates. Counts
+  never double-count a food already eligible automatically. Choices persist
+  across reloads; uncheck a saved choice to remove it even when absent from bags.
+  Removing a choice does not exclude it from the normal automatic pool.
+  Water, Food Buffs priority/protection and bandages are unchanged.
 - Combined health/mana items eligible for both helpers by default, or food only,
   water only, or neither. Exclusions apply before ranking.
 - Automatic selected-item icons, or the macro's native picker choice. For a
