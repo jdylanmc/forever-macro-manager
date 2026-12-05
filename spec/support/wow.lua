@@ -229,6 +229,7 @@ function Wow.new()
 		self.selectionStart, self.selectionEnd = first or 0, last or #self.text
 	end
 	function methods:SetFocus() self.focused = true end
+	function methods:HasFocus() return self.focused or false end
 	function methods:ClearFocus()
 		if self.focused then
 			self.focused = false

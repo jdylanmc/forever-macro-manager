@@ -81,6 +81,21 @@ function ns.RecruitmentMessages()
 	return validate(saved())
 end
 
+function ns.ValidateRecruitmentMessage(value)
+	if value == nil then return false, "message must be readable text." end
+	local messages, problem = validate({ value })
+	return messages ~= nil, problem
+end
+
+function ns.SaveRecruitmentMessages(messages)
+	local valid, problem = validate(messages)
+	if not valid then return false, problem end
+	if type(ForeverMacroManagerDB) ~= "table" then return false, "settings are not initialized." end
+	ForeverMacroManagerDB.recruitment = valid
+	previous, bag = {}, {}
+	return true
+end
+
 function ns.SaveRecruitmentText(value)
 	if not public(value) or type(value) ~= "string" then return false, "editor text is unavailable." end
 	local messages = {}
@@ -88,12 +103,7 @@ function ns.SaveRecruitmentText(value)
 		value = value:gsub("\r\n", "\n")
 		for line in (value .. "\n"):gmatch("(.-)\n") do messages[#messages + 1] = line end
 	end
-	local valid, problem = validate(messages)
-	if not valid then return false, problem end
-	if type(ForeverMacroManagerDB) ~= "table" then return false, "settings are not initialized." end
-	ForeverMacroManagerDB.recruitment = valid
-	previous, bag = {}, {}
-	return true
+	return ns.SaveRecruitmentMessages(messages)
 end
 
 function ns.SendRecruitment()
