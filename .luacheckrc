@@ -12,6 +12,7 @@ read_globals = {
 	"GetInventoryItemID", "IconDataProviderIconType", "hooksecurefunc",
 	"issecretvalue", "GetTime", "DEFAULT_CHAT_FRAME", "IsInRaid", "IsInGroup",
 	"C_ChatInfo", "Settings", "UnitClass",
+	"GetChannelName",
 	"LibForeverThemes",
 	"Constants", "GetNumMacros", "GetMacroInfo", "CreateMacro", "DeleteMacro", "C_Macro",
 	"GetCursorInfo", "ClearCursor", "PickupMacro", "PickupAction", "PlaceAction", "GetActionInfo",
@@ -31,6 +32,7 @@ globals = {
 	"SLASH_FOREVERMACROMANAGERBESTFOOD1", "SLASH_FOREVERMACROMANAGERBESTWATER1",
 	"SLASH_FOREVERMACROMANAGERBESTBANDAGE1",
 	"ForeverMacroManagerCharacterDB", "SLASH_FOREVERMACROMANAGERSPECSWAP1",
+	"SLASH_FOREVERMACROMANAGERRECRUIT1",
 }
 
 files["spec/"] = {
