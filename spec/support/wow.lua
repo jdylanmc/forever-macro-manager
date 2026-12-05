@@ -273,7 +273,18 @@ function Wow.new()
 		for line in (self.text .. "\n"):gmatch("(.-)\n") do
 			local font = self:GetFont()
 			local factor = (world.fontWidths or {})[font] or 1
-			lines = lines + math.max(1, math.ceil(#line * 7 * factor / math.max(self.width, 1)))
+			local capacity = math.max(self.width, 1) / (7 * factor)
+			if self.nonSpaceWrap or self.kind == "EditBox" then
+				lines = lines + math.max(1, math.ceil(#line / capacity))
+			else
+				-- Contract model: ordinary word wrap never splits an oversized token.
+				local wrapped, used = 1, 0
+				for word in line:gmatch("%S+%s*") do
+					if used > 0 and used + #word > capacity then wrapped, used = wrapped + 1, 0 end
+					used = used + #word
+				end
+				lines = lines + wrapped
+			end
 		end
 		return lines * 14
 	end

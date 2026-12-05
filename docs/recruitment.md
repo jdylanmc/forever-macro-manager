@@ -101,9 +101,9 @@ server-delivery proof.
 6. Try an overlength multibyte message, a blank draft, pasted newlines and `|`
    markup. Verify per-card errors and byte counts, unchanged last valid saved
    text, and independent autosaving in another card without any sends.
-7. Check card wrapping, mouse/keyboard scrolling and caret visibility at your
-   UI scale. Add/Delete cards above and below the focused editor, resize, and
-   close/reopen settings; confirm focus clears only when appropriate and
-   drafts/scroll survive reopening. Verify native hardware restrictions
+7. Check card wrapping (including long unbroken tokens), mouse/keyboard scrolling
+   and caret visibility at your UI scale. Add/Delete cards above and below the
+   focused editor, resize, and close/reopen settings; confirm focus clears only
+   when appropriate and drafts/scroll survive reopening. Verify native hardware restrictions
    and any synchronous rejection surface without retry; confirm actual chat
    receipt separately, not from the local submission notice.
