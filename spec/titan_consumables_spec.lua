@@ -172,8 +172,17 @@ end
 
 local function managedFood(world)
 	world.env.GetNumMacros = function() return 0, 0 end
-	world.env.C_Item.GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 0, 5 end
+	world.env.C_Item.GetItemInfoInstant = function(id)
+		return id, nil, nil, nil, nil, 0, world.namespace.BANDAGES and world.namespace.BANDAGES[id] and 7 or 5
+	end
+	world.env.C_SkillInfo = { GetSkillLineInfoByID = function() return { rank = 300 } end }
+	world.env.C_Container.GetContainerItemInfo = function(bag, slot)
+		local id = world.bags[bag][slot]
+		return { itemID = id, stackCount = world.counts[id] or 0, isLocked = false }
+	end
 	world:load("ConsumableCatalog.lua")
+	world:load("BandageCatalog.lua")
+	world:load("Bandages.lua")
 	world:load("SmartConsumables.lua")
 	world.namespace.InitializeSmartConsumables()
 	world.namespace.WatchSmartConsumables(function() world:changed() end)
@@ -181,6 +190,85 @@ local function managedFood(world)
 end
 
 describe("independent Titan secure consumables", function()
+	for _, example in ipairs({
+		{ kind = "water", id = 159, restock = 18300 },
+		{ kind = "bandage", id = 1251, restock = 14530 },
+	}) do
+		it("keeps depleted " .. example.kind .. " display across reload without secure item or macro actions", function()
+			local kind, id = example.kind, example.id
+			local world = setup(false)
+			managedFood(world)
+			world.bags[0], world.counts[id], world.items[id] = { id }, 3, { name = "Carried item" }
+			world.namespace.RefreshSmartConsumables()
+			world:titan(kind)
+			assert.equals(id + 100000, world:object(kind).icon)
+			assert.equals("x3 (3)", world:object(kind).text)
+			world:click(kind)
+			if kind == "water" then assert.equals("item:" .. id, world.used)
+			else assert.equals("/use [@player,nocombat] item:" .. id, world.usedMacro) end
+			world.used, world.usedMacro, world.counts[id] = nil, nil, 0
+			world:click(kind)
+			assert.is_nil(world.used)
+			assert.is_nil(world.usedMacro)
+			local button = world:button(kind)
+			assert.is_nil(button.attributes.type1)
+			assert.is_nil(button.attributes.item1)
+			assert.is_nil(button.attributes.macrotext1)
+			world.namespace.RefreshSmartConsumables()
+			assert.equals("x0", world:object(kind).text)
+			assert.equals(id + 100000, world:object(kind).icon)
+			local reload = setup(false, true, world.env.ForeverMacroManagerDB)
+			reload.env.C_Item.GetItemIconByID = function() error("cold artwork") end
+			managedFood(reload)
+			reload:titan(kind)
+			assert.equals("x0", reload:object(kind).text)
+			assert.equals(id + 100000, reload:object(kind).icon)
+			assert.is_nil(reload:button(kind))
+			reload:object(kind).OnTooltipShow(reload.env.GameTooltip)
+			assert.equals(id, reload.env.GameTooltip.item)
+			reload.env.C_Item.GetItemIconByID = function(item) return item + 100000 end
+			reload.bags[0], reload.counts[example.restock], reload.items[example.restock] =
+				{ example.restock }, 2, { name = "Better restock" }
+			reload.namespace.RefreshSmartConsumables()
+			assert.equals("x2 (2)", reload:object(kind).text)
+			assert.equals(example.restock + 100000, reload:object(kind).icon)
+			reload.namespace.SetSmartConsumableSetting(kind .. "Enabled", false)
+			assert.equals("off", reload:object(kind).text)
+			reload.namespace.SetSmartConsumableSetting(kind .. "Enabled", true)
+			reload.env.C_Container.GetContainerNumSlots = function() error("bags unavailable") end
+			reload.namespace.RefreshSmartConsumables()
+			assert.equals("unavailable", reload:object(kind).text)
+			assert.equals(example.restock + 100000, reload:object(kind).icon)
+			assert.is_nil(reload:button(kind).attributes.type1)
+		end)
+	end
+
+	it("keeps Food Buffs memory display-only across empty reload and removes deselected identities", function()
+		local world = setup(false)
+		world:buffFoods({ [13932] = 4 }, { 13932, 249870 })
+		world:titan("foodBuffs")
+		world.counts[13932] = 0
+		world:click("foodBuffs")
+		assert.is_nil(world.used)
+		assert.is_nil(world:button("foodBuffs").attributes.type1)
+		world:buffFoods({})
+		assert.equals("x0 (0) [No buff]", world:object("foodBuffs").text)
+		assert.equals(113932, world:object("foodBuffs").icon)
+		local reload = setup(false, true, world.env.ForeverMacroManagerDB)
+		reload.env.C_Item.GetItemIconByID = function() return nil end
+		reload:titan("foodBuffs")
+		assert.equals(113932, reload:object("foodBuffs").icon)
+		assert.equals("x0 (0) [No buff]", reload:object("foodBuffs").text)
+		assert.is_nil(reload:button("foodBuffs"))
+		reload.namespace.SetFoodBuffSelected(13932, false)
+		assert.equals(134400, reload:object("foodBuffs").icon)
+		assert.is_nil(reload.namespace.FoodBuffSnapshot().displayId)
+		reload:buffFoods({ [249870] = 2 }, { 249870 })
+		assert.equals("x2 (2) [No buff]", reload:object("foodBuffs").text)
+		reload:click("foodBuffs")
+		assert.equals("item:249870", reload.used)
+	end)
+
 	it("keeps last-food x0 across reload entirely separate from native consume targets", function()
 		local world = setup(false)
 		managedFood(world)
@@ -486,7 +574,8 @@ describe("independent Titan secure consumables", function()
 			world:buffFoods({ [249870] = 7, [13932] = 11 }, { 13932, 249870 })
 			world.namespace.SetFoodBuffPrevention(false)
 			local saved = world.env.ForeverMacroManagerDB
-			assert.same({ foodBuffs = { selected = { 13932, 249870 }, preventWhileBuffed = false } }, saved)
+			assert.same({ foodBuffs = { selected = { 13932, 249870 }, preventWhileBuffed = false,
+				lastFood = 13932, lastFoodIcon = 113932 } }, saved)
 			local reloaded = setup(false, true, saved)
 			reloaded:buffFoods({ [249870] = 4 })
 			reloaded:titan("foodBuffs")
@@ -654,7 +743,7 @@ describe("independent Titan secure consumables", function()
 			world:event("BAG_UPDATE_DELAYED")
 			world:event("UNIT_AURA", "player")
 			world:titan("foodBuffs")
-			assert.equals("x0 (0) [10:00]", world:object("foodBuffs").text)
+			assert.equals("unavailable [10:00]", world:object("foodBuffs").text)
 			assert.is_false(world:button("foodBuffs"):IsVisible())
 			assert.is_nil(world:button("foodBuffs").attributes.item1)
 			assert.matches("inventory unavailable", world.namespace.FoodBuffSnapshot().problem)
@@ -1154,7 +1243,7 @@ describe("independent Titan secure consumables", function()
 		assert.is_true(world:button("water"):IsVisible())
 		world.items.water.id, world.items.water.count = nil, 0
 		world:changed()
-		assert.equals("none", world:object("water").text)
+		assert.equals("x0", world:object("water").text)
 		assert.equals(134400, world:object("water").icon)
 		assert.is_false(world:button("water"):IsVisible())
 		world.items.food.enabled, world.items.food.id, world.items.food.count = true, 1113, 5

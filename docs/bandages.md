@@ -24,6 +24,15 @@ next bag update; item-data, skill, lock, zone and inventory events refresh the
 selection. Unavailable skill/bag APIs fail closed. No item or zero eligible
 units means no secure action.
 
+With no eligible item, Titan shows `x0` and the last real selected bandage's
+icon; the automatic macro entry shows the same icon and count `0`. Identity
+and known matching artwork persist account-wide across reloads, independently
+of current quantities. Until a bandage has been selected, the icon is a question
+mark. Custom macro icon mode remains unchanged. Restocking, skill, level, lock
+and zone changes still choose the strongest currently usable item; remembered
+identity never arms an item or macro action. Failed inventory/First Aid queries
+show `unavailable`, not a successful empty scan.
+
 The canonical [catalogue](bandages-catalogue.json) pins exact Forever tooltip
 JSON hashes observed 2026-12-04. Run `node scripts/build-bandages.mjs --check`
 to check the generated runtime table; omit `--check` after an authorized

@@ -135,16 +135,21 @@ settings and item-data events, not per-frame bag scans. Unloaded metadata
 contributes after it becomes available. No macro slots or helper macros are
 needed.
 Disabled (`off`), empty or hidden entries have no consume action.
-Empty Best Food shows exactly **`x0`** with the last actually selected food's
-icon, remembered across reloads. Before its first selection it uses Tough
-Jerky's food icon, with reviewed food artwork if the icon query is unavailable.
-The last selected icon is cached too, so uncached item metadata after reload
-does not replace it.
-This display memory never supplies a consume action.
+Empty Best Food, Water and Bandage show **`x0`** with their last actually selected
+item's icon, remembered account-wide across reloads. Food Buffs retains its last
+selected identity still in the configured list, or the first configured choice
+if no valid memory exists, with zero available quantity and matching-buff status.
+Removing a Food Buffs choice removes its display memory too.
+Real icons are cached only for their matching item, so missing or unreadable
+artwork after reload does not replace a known icon. Before any selection, Food
+uses Tough Jerky's icon (reviewed food artwork if unavailable); Water and Bandage
+use a question mark until a real selection is known.
+Display memory never supplies stock or a consume action. Restocking resumes
+normal best-available selection and configured priority, not the remembered item.
 Disabled/combat/inventory-query failures remain `off`/pending/`unavailable`,
-not ordinary stockouts. Empty Water remains `none` with a question-mark icon.
-Food Buffs instead shows zero
-available quantity plus its matching-buff status. Right-click never consumes.
+not ordinary stockouts. Food Buffs keeps its cached countdown during combat;
+inventory-query failures show `unavailable` plus buff status. Right-click never
+consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
 scale and position outside combat. Custom labels, colors, fonts and hidden text
@@ -310,8 +315,10 @@ It refreshes on login/world entry, bag/item-data/level changes, settings edits,
 macro saves and each helper press. Unavailable metadata loads asynchronously.
 Empty bags or no eligible supported item remove the owned action, leaving the
 helper/identity ready for later inventory. With automatic icons, the options
-entry shows count **0** and a question mark with no selected item; a native macro without a generated
-action retains its native empty display. The `/fmm-smart-tooltip` option below
+entry shows count **0** and the remembered matching item icon when no usable
+selection remains. **Custom** icon mode keeps the native picker choice.
+A native macro without a generated action retains its native empty display.
+The `/fmm-smart-tooltip` option below
 supplies matching native action-bar item counts/tooltips when an action exists.
 Its existing **unique-name requirement for legacy resolved actions** still
 applies; Smart Consumables ownership itself does not depend on names.

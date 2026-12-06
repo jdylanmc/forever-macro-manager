@@ -30,7 +30,7 @@ local function selection(entry, immediate)
 	local state = snapshot(entry, immediate)
 	if not state or not state.enabled then return nil, "off" end
 	if state.pending then return nil, "pending (combat)" end
-	if entry.kind == "food" and state.problem then return nil, "unavailable" end
+	if state.inventoryProblem or (entry.kind ~= "foodBuffs" and state.problem) then return nil, "unavailable" end
 	if not number(state.id) or state.id <= 0 or state.id % 1 ~= 0
 		or not number(state.count) or state.count <= 0 then return nil, "none" end
 	return state
@@ -60,7 +60,14 @@ local function tooltip(tip, entry)
 		tip:AddLine(totalLabel .. ": x" .. item.totalCount
 			.. " (includes selected item).", 1, 1, 1, true)
 	else
-		tip:AddLine(entry.label .. ": " .. status, 1, 1, 1)
+		local state = snapshot(entry)
+		if status == "none" and state and state.displayId then
+			tip:SetItemByID(state.displayId)
+		end
+		tip:AddLine(entry.label .. ": " .. (status == "none" and "x0 usable" or status), 1, 1, 1)
+		if status == "none" and state and state.displayId then
+			tip:AddLine("Remembered display only; no consume action.", 1, 1, 1, true)
+		end
 	end
 	if entry.kind == "foodBuffs" then
 		local state = snapshot(entry)
@@ -74,10 +81,13 @@ local function tooltip(tip, entry)
 		tip:AddLine(state and state.targetMode == "TARGET" and "Target: living friendly target, otherwise self." or "Target: always self.", 1, 1, 1, true)
 		tip:AddLine("Strongest supported unlocked bandage; requires First Aid. Outside combat only.", 1, 1, 1, true)
 		tip:AddLine("Target is resolved natively on click. Cooldown, Recently Bandaged and range may reject use; no retry.", 1, 1, 1, true)
+		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
 	end
-	if entry.kind == "food" then
+	if entry.kind == "food" or entry.kind == "water" then
 		local state = snapshot(entry)
-		tip:AddLine("Right-click: add or remove individual restorative foods, including buff foods.", 1, 1, 1, true)
+		if entry.kind == "food" then
+			tip:AddLine("Right-click: add or remove individual restorative foods, including buff foods.", 1, 1, 1, true)
+		end
 		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
 	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
@@ -93,18 +103,20 @@ end
 local function project(entry)
 	if not entry.object then return end
 	local item, status = selection(entry)
-	local icon = item and C_Item.GetItemIconByID(item.id)
-	if entry.kind == "food" then
-		local state = item or snapshot(entry)
-		if state and number(state.displayIcon) then icon = state.displayIcon end
+	local state = item or snapshot(entry)
+	local icon = state and state.displayIcon
+	if not icon and item then
+		local ok, native = pcall(C_Item.GetItemIconByID, item.id)
+		if ok then icon = native end
 	end
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
 	local text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
-	if entry.kind == "food" and status == "none" then text = "x0" end
+	if status == "none" then text = "x0" end
 	if entry.kind == "foodBuffs" then
-		local state = item or snapshot(entry)
-		text = "x" .. (state and state.count or 0) .. " (" .. (state and state.totalCount or 0)
-			.. ") [" .. buffText(state) .. "]"
+		if item or status == "none" or status == "pending (combat)" then
+			text = "x" .. (state and state.count or 0) .. " (" .. (state and state.totalCount or 0) .. ")"
+		end
+		text = text .. " [" .. buffText(state) .. "]"
 	end
 	entry.object.text = text
 end

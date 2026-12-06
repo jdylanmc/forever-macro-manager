@@ -14,7 +14,15 @@ stacks, banks or charges. With no available item, `N` is zero and there is no
 consume action. A successful query with no matching active aura shows
 **`[No buff]`**. Missing/restricted/erroring or malformed aura data shows
 **`[Unavailable]`**, never an assertion that the buff is absent. Matching aura
-status remains visible after depletion, with a question-mark item icon.
+status remains visible after depletion, with the last selected item's icon.
+That display identity and known matching artwork persist account-wide across
+reloads, including when native artwork is temporarily unreadable. With no valid
+memory, the first configured food supplies display identity; a question mark
+is used only when its artwork is unknown or no choice remains. Removing a food
+invalidates its remembered display. Restocking follows configured priority,
+not display memory. Counts always come from bags and memory never arms an action.
+Failed inventory queries show `unavailable` plus matching-buff status, rather
+than a successful zero-stock display.
 
 Only granted auras for the persisted selection count, even when a selected
 food has depleted. With multiple matching auras the longest remaining time is

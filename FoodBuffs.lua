@@ -14,6 +14,29 @@ local function number(value)
 	return public(value) and type(value) == "number" and value == value and math.abs(value) < math.huge
 end
 
+local function validIcon(value)
+	return number(value) and value > 0 and value % 1 == 0
+end
+
+local function display(chosen)
+	local remembered
+	for _, id in ipairs(config.selected) do
+		if id == config.lastFood then remembered = id end
+	end
+	if not remembered then config.lastFood, config.lastFoodIcon = nil, nil end
+	local id = chosen and chosen.id or remembered or config.selected[1]
+	if id then
+		if config.lastFood ~= id then config.lastFoodIcon = nil end
+		config.lastFood = id
+	end
+	local ok, icon
+	if id then ok, icon = pcall(C_Item.GetItemIconByID, id) end
+	if not ok or not validIcon(icon) then icon = nil end
+	if not validIcon(config.lastFoodIcon) then config.lastFoodIcon = nil end
+	if icon and config.lastFood == id then config.lastFoodIcon = icon end
+	return id, icon or (id and config.lastFood == id and config.lastFoodIcon) or nil
+end
+
 local function notify()
 	for _, listener in ipairs(listeners) do listener() end
 end
@@ -37,6 +60,7 @@ function ns.InitializeFoodBuffs()
 		end
 	end
 	config.selected = order
+	display()
 	return config
 end
 
@@ -147,8 +171,10 @@ function ns.FoodBuffSnapshot(immediate)
 		local expiration = expirations[ns.FOOD_BUFFS[id]]
 		if expiration then remaining = math.max(remaining, expiration - GetTime()) end
 	end
+	local displayId, displayIcon = display(chosen)
 	return { enabled = true, pending = InCombatLockdown(), id = chosen and chosen.id,
 		name = chosen and chosen.name, count = chosen and chosen.count or 0, totalCount = total,
+		displayId = displayId, displayIcon = displayIcon, inventoryProblem = inventoryProblem,
 		remaining = remaining, auraAvailable = auraAvailable,
 		blocked = config.preventWhileBuffed and (remaining > 0 or not auraAvailable),
 		problem = inventoryProblem or auraProblem }
