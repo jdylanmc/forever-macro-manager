@@ -134,6 +134,104 @@ local function setup(bodies, fullPackage, savedConfig)
 end
 
 describe("managed Smart Consumables", function()
+	for _, example in ipairs({
+		{ kind = "water", id = 159, better = 18300, key = "lastWater" },
+		{ kind = "bandage", id = 1251, better = 14530, key = "lastBandage" },
+	}) do
+		it("retains display-only " .. example.kind .. " identity through depletion and cold reload", function()
+			local kind, id = example.kind, example.id
+			local world = setup({ "/fmm-best-" .. kind })
+			world:carry({ id })
+			world:refresh()
+			world:carry({})
+			world:refresh()
+			local state = world.namespace.SmartConsumableSnapshot(kind)
+			assert.equals(id, state.displayId)
+			assert.equals(id + 100000, state.displayIcon)
+			assert.is_nil(state.id)
+			assert.is_nil(state.action)
+			assert.same({ 0, 0 }, { state.count, state.totalCount })
+			assert.is_nil(world:macro(1).body:find("/use", 1, true))
+			local saved = { smartConsumables = {
+				[example.key] = world.config[example.key],
+				[example.key .. "Icon"] = world.config[example.key .. "Icon"],
+			} }
+			local reload = setup({ world:macro(1).body }, false, saved)
+			reload.env.C_Item.GetItemIconByID = function() error("cold artwork") end
+			reload:refresh()
+			state = reload.namespace.SmartConsumableSnapshot(kind, true)
+			assert.equals(id, state.displayId)
+			assert.equals(id + 100000, reload.namespace.SmartConsumableEntryVisual(kind))
+			assert.is_nil(state.id)
+			assert.is_nil(state.action)
+			assert.is_nil(reload:macro(1).body:find("/use", 1, true))
+			reload:carry({ id, example.better })
+			reload:refresh()
+			assert.equals(example.better, reload.namespace.SmartConsumableSnapshot(kind).id)
+			assert.equals(134400, reload.namespace.SmartConsumableSnapshot(kind).displayIcon)
+			reload.env.C_Item.GetItemIconByID = function(item) return item + 100000 end
+			assert.equals(example.better + 100000, reload.namespace.SmartConsumableSnapshot(kind).displayIcon)
+			reload:carry({})
+			reload:refresh()
+			reload:setting(kind .. "Icon", "MACRO")
+			reload:macro(1).icon = 777
+			local icon, count = reload.namespace.SmartConsumableEntryVisual(kind)
+			assert.equals(777, icon)
+			assert.equals("0", count)
+			reload:setting(kind .. "Icon", "AUTO")
+			assert.equals(example.better + 100000, reload.namespace.SmartConsumableEntryVisual(kind))
+		end)
+	end
+
+	it("rechecks water depletion immediately and preserves display without stale counts on errors", function()
+		local world = setup()
+		world:carry({ 159 })
+		world:refresh()
+		world.counts[159] = 0
+		local state = world.namespace.SmartConsumableSnapshot("water", true)
+		assert.equals(159, state.displayId)
+		assert.is_nil(state.id)
+		assert.equals(0, state.totalCount)
+		world.env.C_Container.GetContainerNumSlots = function() error("unreadable bags") end
+		state = world.namespace.SmartConsumableSnapshot("water", true)
+		assert.is_truthy(state.problem)
+		assert.equals(159, state.displayId)
+		assert.same({ 0, 0 }, { state.count, state.totalCount })
+	end)
+
+	for _, example in ipairs({
+		{ kind = "food", id = 117 }, { kind = "water", id = 159 }, { kind = "bandage", id = 1251 },
+	}) do
+		it("retains matching real " .. example.kind .. " artwork through unreadable native icon responses", function()
+			local world = setup({})
+			world:carry({ example.id })
+			world:refresh()
+			world.secrets[987654] = true
+			for _, response in ipairs({
+				function() return nil end, function() return "unreadable" end,
+				function() return 987654 end, function() return 0 / 0 end,
+				function() error("icon lookup failed") end,
+			}) do
+				world.env.C_Item.GetItemIconByID = response
+				world:refresh()
+				assert.equals(example.id + 100000, world.namespace.SmartConsumableSnapshot(example.kind).displayIcon)
+				assert.equals(example.id + 100000, world.namespace.SmartConsumableEntryVisual(example.kind))
+			end
+		end)
+	end
+
+	it("discards invalid saved water and bandage identity instead of projecting unrelated artwork", function()
+		local world = setup({}, false, { smartConsumables = {
+			lastWater = 117, lastWaterIcon = 100117, lastBandage = 159, lastBandageIcon = 100159,
+		} })
+		for _, kind in ipairs({ "water", "bandage" }) do
+			local state = world.namespace.SmartConsumableSnapshot(kind)
+			assert.is_nil(state.displayId)
+			assert.equals(134400, state.displayIcon)
+			assert.is_nil(state.id)
+		end
+	end)
+
 	for _, carried in ipairs({ false, true }) do
 		for _, combat in ipairs({ false, true }) do
 			it("ignores unrelated events across frames with bandages=" .. tostring(carried) .. " combat=" .. tostring(combat), function()
@@ -625,6 +723,17 @@ describe("managed Smart Consumables", function()
 		world:carry({ 1113, 8952, 2288, 18300 })
 		world:setting("waterPriority", "RESTORATION")
 		assert.equals("18300", world:action(2))
+		assert.equals(18300, world.namespace.SmartConsumableSnapshot("water").displayId)
+		world:setting("waterPriority", "CONJURED")
+		assert.equals(2288, world.namespace.SmartConsumableSnapshot("water").displayId)
+		world:setting("waterEnabled", false)
+		world:carry({ 18300 })
+		world:refresh()
+		assert.equals(2288, world.config.lastWater)
+		world:carry({})
+		world:setting("waterEnabled", true)
+		assert.equals(2288, world.namespace.SmartConsumableSnapshot("water").displayId)
+		assert.is_nil(world:action(2))
 	end)
 
 	it("excludes buff food by default and includes verified Forever cooking effects on request", function()

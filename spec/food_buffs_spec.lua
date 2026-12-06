@@ -42,6 +42,80 @@ local function setup(deferredDatabase)
 end
 
 describe("Food Buffs event batching", function()
+	it("remembers a depleted choice and real icon across reload without reviving removed selections", function()
+		local world, ns = setup()
+		world.env.C_Item.GetItemIconByID = function(id) return id + 100000 end
+		assert.equals(13932, ns.FoodBuffSnapshot().displayId)
+		assert.equals(113932, ns.FoodBuffSnapshot().displayIcon)
+		world:carry({})
+		local state = ns.FoodBuffSnapshot(true)
+		assert.equals(13932, state.displayId)
+		assert.is_nil(state.id)
+		assert.same({ 0, 0 }, { state.count, state.totalCount })
+		local config = world.env.ForeverMacroManagerDB.foodBuffs
+		local reload, loaded = setup(true)
+		reload.env.ForeverMacroManagerDB = { foodBuffs = {
+			selected = { 13932, 249870 }, lastFood = config.lastFood, lastFoodIcon = config.lastFoodIcon,
+		} }
+		reload:carry({})
+		reload.env.C_Item.GetItemIconByID = function() error("cold artwork") end
+		state = loaded.FoodBuffSnapshot(true)
+		assert.equals(13932, state.displayId)
+		assert.equals(113932, state.displayIcon)
+		assert.is_nil(state.id)
+		assert.is_true(loaded.SetFoodBuffSelected(13932, false))
+		state = loaded.FoodBuffSnapshot()
+		assert.equals(249870, state.displayId)
+		assert.is_nil(state.displayIcon)
+		assert.is_true(loaded.SetFoodBuffSelected(249870, false))
+		assert.is_nil(loaded.FoodBuffSnapshot().displayId)
+		assert.is_nil(reload.env.ForeverMacroManagerDB.foodBuffs.lastFood)
+	end)
+
+	it("uses configured cold identity, then real priority and matching cached icons on restock", function()
+		local world, ns = setup()
+		world:carry({})
+		local state = ns.FoodBuffSnapshot(true)
+		assert.equals(13932, state.displayId)
+		assert.is_nil(state.id)
+		world.env.C_Item.GetItemIconByID = function(id) return id + 100000 end
+		world:carry({ [249870] = 6 })
+		state = ns.FoodBuffSnapshot(true)
+		assert.equals(249870, state.id)
+		assert.equals(349870, state.displayIcon)
+		world:carry({ [249870] = 6, [13932] = 2 })
+		world.env.C_Item.GetItemIconByID = function() return nil end
+		state = ns.FoodBuffSnapshot(true)
+		assert.equals(13932, state.id)
+		assert.is_nil(state.displayIcon)
+		assert.is_true(ns.MoveFoodBuff(249870, -1))
+		assert.equals(249870, ns.FoodBuffSnapshot().id)
+	end)
+
+	it("caches configured zero-stock artwork without turning it into usable stock or hiding inventory errors", function()
+		local world, ns = setup()
+		world:carry({})
+		world.env.C_Item.GetItemIconByID = function(id) return id + 100000 end
+		assert.equals(113932, ns.FoodBuffSnapshot(true).displayIcon)
+		world.secrets[987654] = true
+		for _, response in ipairs({
+			function() return nil end, function() return "unreadable" end,
+			function() return 987654 end, function() error("icon lookup failed") end,
+		}) do
+			world.env.C_Item.GetItemIconByID = response
+			local state = ns.FoodBuffSnapshot(true)
+			assert.equals(113932, state.displayIcon)
+			assert.is_nil(state.id)
+			assert.same({ 0, 0 }, { state.count, state.totalCount })
+		end
+		world.env.C_Container.GetContainerNumSlots = function() error("unreadable bags") end
+		local state = ns.FoodBuffSnapshot(true)
+		assert.is_truthy(state.inventoryProblem)
+		assert.equals(113932, state.displayIcon)
+		assert.is_nil(state.id)
+		assert.same({ 0, 0 }, { state.count, state.totalCount })
+	end)
+
 	it("ignores unrelated or unreadable item-data IDs and other units without scheduling work", function()
 		local world = setup()
 		local bags, auras = world.inventoryPasses, world.auraReads

@@ -3,7 +3,7 @@ local events = CreateFrame("Frame")
 local config, busy, pending
 local requested, listeners = {}, {}
 local selected, totals, unknown, problems = {}, {}, {}, {}
-local foodInventory, scanProblem = {}, nil
+local foodInventory, scanProblem, bandageProblem = {}, nil, nil
 local refreshInventory
 local QUESTION_MARK = 134400
 local DEFAULT_FOOD = 117
@@ -11,6 +11,7 @@ local DEFAULT_FOOD = 117
 local FOOD_ICON = 133970
 local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
 local kinds = { "food", "water" }
+local memoryKeys = { food = "lastFood", water = "lastWater", bandage = "lastBandage" }
 local defaults = {
 	enabled = true, foodEnabled = true, waterEnabled = true,
 	bandageEnabled = true, bandageTarget = "SELF", bandageIcon = "AUTO",
@@ -52,22 +53,42 @@ local function extraFood(id)
 	return false
 end
 
-local function validFoodIcon(icon)
+local function validIcon(icon)
 	return number(icon) and icon > 0 and icon < math.huge and icon % 1 == 0
 end
 
-local function nativeFoodIcon(id)
+local function nativeIcon(id)
 	local ok, icon = pcall(C_Item.GetItemIconByID, id)
-	if ok and validFoodIcon(icon) then return icon end
+	if ok and validIcon(icon) then return icon end
 end
 
-local function foodDisplayIcon(id)
-	return nativeFoodIcon(id) or (config.lastFood == id and config.lastFoodIcon) or FOOD_ICON
+local function displayIcon(kind, id)
+	local key = memoryKeys[kind]
+	local icon = id and nativeIcon(id)
+	if icon and config[key] == id then config[key .. "Icon"] = icon end
+	return icon or (id and config[key] == id and config[key .. "Icon"])
+		or (kind == "food" and FOOD_ICON or QUESTION_MARK)
 end
 
 local function enabled(kind)
 	if kind == "bandage" then return config.bandageEnabled end
 	return config.enabled and config[kind .. "Enabled"]
+end
+
+local function remember(kind, item)
+	if not item or not enabled(kind) then return end
+	local key = memoryKeys[kind]
+	if config[key] ~= item.id then config[key .. "Icon"] = nil end
+	config[key] = item.id
+	config[key .. "Icon"] = nativeIcon(item.id) or config[key .. "Icon"]
+end
+
+local function refreshBandages()
+	local ok, item, total, skipped = pcall(ns.ScanBandages)
+	selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
+	bandageProblem = not ok and "Bandage inventory / First Aid unavailable; bandage actions cleared." or nil
+	if ok then remember("bandage", item) end
+	return skipped
 end
 
 local function notice(message)
@@ -105,8 +126,13 @@ function ns.InitializeSmartConsumables()
 		end
 	end
 	config.extraFoods = foods
-	if not supportedFood(config.lastFood) then config.lastFood = nil end
-	if not config.lastFood or not validFoodIcon(config.lastFoodIcon) then config.lastFoodIcon = nil end
+	for kind, key in pairs(memoryKeys) do
+		local id = config[key]
+		local valid = validIcon(id) and (kind == "bandage" and ns.BANDAGES and ns.BANDAGES[id]
+			or kind ~= "bandage" and ns.CONSUMABLES[id] and ns.CONSUMABLES[id][kind == "food" and "health" or "mana"] > 0)
+		if not valid then config[key] = nil end
+		if not config[key] or not validIcon(config[key .. "Icon"]) then config[key .. "Icon"] = nil end
+	end
 	if type(config.records) ~= "table" then config.records = {} end
 	if type(config.entries) ~= "table" then config.entries = {} end
 	if type(config.nextToken) ~= "number" or config.nextToken ~= config.nextToken
@@ -127,18 +153,17 @@ end
 function ns.SmartConsumableSnapshot(kind, immediate)
 	if not config or (kind ~= "food" and kind ~= "water" and kind ~= "bandage") then return end
 	if kind == "bandage" and immediate and not InCombatLockdown() then
-		local ok, item, total = pcall(ns.ScanBandages)
-		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
+		refreshBandages()
 	end
-	if kind == "food" and immediate and not InCombatLockdown() then refreshInventory() end
+	if kind ~= "bandage" and immediate and not InCombatLockdown() then refreshInventory() end
 	local item = selected[kind]
-	local displayId = kind == "food" and (item and item.id or config.lastFood or DEFAULT_FOOD) or nil
+	local displayId = item and item.id or config[memoryKeys[kind]] or (kind == "food" and DEFAULT_FOOD or nil)
 	return {
 		enabled = enabled(kind), pending = InCombatLockdown(),
 		id = item and item.id, name = item and item.name, count = item and item.count or 0,
 		totalCount = totals[kind] or 0,
-		displayId = displayId, displayIcon = displayId and foodDisplayIcon(displayId) or nil,
-		problem = kind == "food" and scanProblem or nil,
+		displayId = displayId, displayIcon = displayIcon(kind, displayId),
+		problem = kind == "bandage" and bandageProblem or kind ~= "bandage" and scanProblem or nil,
 		action = kind == "bandage" and item and ns.BandageAction(item.id, config.bandageTarget) or nil,
 		targetMode = kind == "bandage" and config.bandageTarget or nil,
 	}
@@ -225,10 +250,8 @@ refreshInventory = function()
 	scanProblem = failure
 	if failure then
 		selected, totals, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}
-	elseif enabled("food") and selected.food then
-		if config.lastFood ~= selected.food.id then config.lastFoodIcon = nil end
-		config.lastFood = selected.food.id
-		config.lastFoodIcon = nativeFoodIcon(config.lastFood) or config.lastFoodIcon
+	else
+		for _, kind in ipairs(kinds) do remember(kind, selected[kind]) end
 	end
 end
 
@@ -449,9 +472,8 @@ local function maintain()
 	refreshInventory()
 	if scanProblem then problems[#problems + 1] = scanProblem end
 	if ns.ScanBandages then
-		local ok, item, total, skipped = pcall(ns.ScanBandages)
-		selected.bandage, totals.bandage = ok and item or nil, ok and total or 0
-		if not ok then problems[#problems + 1] = "Bandage inventory / First Aid unavailable; bandage actions cleared."
+		local skipped = refreshBandages()
+		if bandageProblem then problems[#problems + 1] = bandageProblem
 		elseif #skipped > 0 then
 			problems[#problems + 1] = "Unsupported carried bandages (skipped): " .. table.concat(skipped, ", ")
 		end
@@ -579,15 +601,14 @@ function ns.SmartConsumableDisplayIcon(index, automatic)
 end
 
 function ns.SmartConsumableEntryVisual(kind)
-	local item = selected[kind]
-	local id = item and item.id or (kind == "food" and (config.lastFood or DEFAULT_FOOD))
-	local icon = kind == "food" and foodDisplayIcon(id) or (id and C_Item.GetItemIconByID(id) or QUESTION_MARK)
+	local state = ns.SmartConsumableSnapshot(kind)
+	local icon = state.displayIcon
 	if config[kind .. "Icon"] == "MACRO" then
 		local index = entryIndex(kind)
 		if index then icon = C_Macro.GetSelectedMacroIcon(index) end
 	end
 	if not public(icon) then icon = QUESTION_MARK end
-	return icon or QUESTION_MARK, item and enabled(kind) and tostring(item.count) or "0"
+	return icon or QUESTION_MARK, state.enabled and tostring(state.count) or "0"
 end
 
 function ns.SmartConsumableState()
