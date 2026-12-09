@@ -72,7 +72,7 @@ independent LibDataBroker entries:
   anywhere on this entry to consume that food outside combat.
 - **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
   anywhere on this entry to consume that water outside combat.
-- **Best Bandage:** strongest supported usable carried bandage, native item
+- **FMM Best Bandage:** strongest supported usable carried bandage, native item
   tooltip and `xN (Y)` counts. Left-click uses it **outside combat only**.
   Right-click chooses **Always self** (default) or **Living friendly target,
   otherwise self**; native conditions choose the unit on the hardware click.
