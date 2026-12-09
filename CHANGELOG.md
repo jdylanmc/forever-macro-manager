@@ -34,9 +34,3 @@
 - 9dd6f3b: Rename the Titan entry to FMM Best Bandage to match FMM Food and FMM Water.
 - 59b84ab: Keep macro-picker icons visible when Forever Themes is active.
 - a36b597: Add a curated Eureka! + Heroic Strike sample under Custom > Warrior, with autoattack and a global spoken-error quiet window that ends one second after the last press.
-
-Release notes are generated from Changesets, following Keep a Changelog's
-human-facing intent. Versions use major.minor.revision: features increment minor,
-fixes increment revision, and major increments require Dylan's explicit direction.
-
-## Unreleased

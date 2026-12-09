@@ -11,7 +11,7 @@ ns.CHANGELOG = {
 					"Add Best Bandage: a separate Titan entry and Shared macro helper that select the strongest usable, unlocked bandage carried in bags. Choose always-self or living-friendly-target-otherwise-self targeting. Use is outside combat only, with native item tooltips and selected/total counts.",
 					"Choose additional restorative foods for Best Food, including individually selected buff foods, while automatic ranking remains active. Empty Best Food keeps its last selected food icon and shows x0 across reloads without leaving a consume action armed.",
 					"Add a Custom tab for addon examples, command help and shared announcement settings. Enlarge the responsive flyout and optionally follow Forever Themes across the macro editor, icon picker and flyout.",
-					"Add a cheat sheet beside Blizzard's macro editor, with general macro reference and druid/healer examples. Highlight each example in blue with a + control to insert its exact text at the current macro cursor.",
+					"Add a cheat sheet beside Blizzard's macro editor, with general macro reference and druid/healer examples. Highlight each example in blue with a + control to insert its exact text at the current macro cursor. Insertion uses the native editor without forcing a save or executing a macro. It refuses unavailable/combat-restricted targets and insufficient space without truncating the draft; near-limit selections require shortening the draft first. Keep the sheet clear of the icon picker when screen space permits. Enhance Blizzard's native name/icon popup with literal name/texture-ID search, All/Spell/Item/My Character's Spells filters, and stable name/ID sorting. Keep native selection, drag/drop, Okay/Cancel and saving. Names cover learned player spells/passives and equipped/bag items, not the whole game; unavailable names and unresolved paths remain explicit. Search English colors, objects and visual effects across all 27,715 unique texture IDs exported from the native build 71037 picker, with all whitespace-separated terms required to match. Original visual reviews cover 27,711 extracted IDs and four separately captured native-interface icons; 160 non-native original sample records remain available. Keywords annotate existing picker textures only, never add icons or act as spell/item names. Uncertain interpretations stay outside search; future builds and additional character-only textures are not guaranteed.",
 					"Add editable account-wide recruitment messages. Click the Recruitment Titan entry or use /fmmrecruit to submit one shuffled message to channel 1, using every message once per cycle.",
 					"Add three independent optional Titan Panel entries: the FMM macro/settings launcher, FMM Food and FMM Water. Food and Water show selected-item icons with selected and total usable bag quantities as xN (Y), item tooltips and out-of-combat consumption without macro slots. Each entry can be shown, hidden and positioned separately. Skip idle tracking without Titan entries and limit periodic layout updates to one per 0.2 seconds while retaining immediate click-safety checks. Announcement controls and local preview remain in settings, not bar status.",
 					"Add 162 original macro examples across all nine classes, shared utilities, communication, fishing, tracking and camping, each with a brief explanation and setup notes.",
@@ -34,11 +34,6 @@ ns.CHANGELOG = {
 					"Add a curated Eureka! + Heroic Strike sample under Custom > Warrior, with autoattack and a global spoken-error quiet window that ends one second after the last press.",
 				},
 			},
-		},
-	},
-	{
-		version = "Unreleased",
-		sections = {
 		},
 	},
 }

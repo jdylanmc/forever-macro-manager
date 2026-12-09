@@ -28,3 +28,7 @@ Changesets is the release-note source. Its Version Packages pull request consume
 pending changesets and generates `CHANGELOG.md`; `npm run version` also generates
 `Changelog.lua` as data. There is no separate changelog interface in the addon.
 Do not hand-edit released entries or the generated Lua file.
+
+Release notes follow Keep a Changelog's human-facing intent. Keep `CHANGELOG.md`
+limited to its title and generated releases; put version policy here, not in an
+`Unreleased` heading or prose that Changesets would include in release notes.
