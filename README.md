@@ -59,7 +59,7 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides seven
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
@@ -68,44 +68,21 @@ independent LibDataBroker entries:
   `/fmmrecruit` in a hardware-invoked macro shares its shuffle state.
   No timer, retry, named-channel search/fallback or delivery confirmation.
   See [configuration, restrictions and in-game acceptance](docs/recruitment.md).
-- **FMM Food:** selected food icon and quantities (`x2 (20)`); left-click
-  anywhere on this entry to consume that food outside combat.
-- **FMM Water:** selected water icon and quantities (`x25 (40)`); left-click
-  anywhere on this entry to consume that water outside combat.
 - **FMM Best Bandage:** strongest supported usable carried bandage, native item
   tooltip and `xN (Y)` counts. Left-click uses it **outside combat only**.
   Right-click chooses **Always self** (default) or **Living friendly target,
   otherwise self**; native conditions choose the unit on the hardware click.
-  Its enable switch is independent of Food / Water. Settings and Custom also
+  Settings and Custom also
   offer a draggable Shared macro using `/fmm-best-bandage`.
   Counts exclude locked stacks, unsupported items and insufficient First Aid.
   Native cooldown, Recently Bandaged and range failures do not retry or select
   another patient. See [catalogue, security tradeoff and client checks](docs/bandages.md).
-- **Food Buffs:** selected buff-food icon, quantities and matching Well Fed
-  timer (`x5 (20) [14:59]` or `x5 (20) [No buff]`).
-  Right-click to select multiple supported foods from bags, reorder their
-  priority, remove choices or toggle **Prevent use while buffed** (default on).
-  Left-click consumes the first available selected food outside combat.
-  Selection/order/policy persist across reloads. Disable prevention to refresh
-  intentionally; right-click configuration is available while buffed.
-  `N` counts the chosen food; `Y` counts only selected-food bag units.
-  Only Well Fed effects grantable by selected foods count, not unrelated buffs
-  or eating/drinking. Matching timers remain visible after food depletes.
-  Cached timers keep counting down in combat. Unreadable/failed aura data shows
-  `[Unavailable]`, not `[No buff]`; prevention stays fail-closed until recovery
-  unless explicitly disabled.
-  See [supported foods, grant evidence and client checks](docs/food-buffs.md).
-- **Spec / Gear:** current native **Primary / Secondary** talent group and
-  actually equipped equipment-set name(s), or **Mixed / no set**.
-  Left-click toggles groups; right-click maps an existing native equipment set
-  to each group for this character. Both default to **Spec only**.
-  The same mappings are in `/fmm` settings and the **Custom** tab.
-  `/fmm-spec-swap` performs the same one-shot toggle without Titan.
-  Gear is requested only after this toggle's group activation is confirmed and
-  casting has ended. Manual talent changes never trigger addon gear changes.
-  Combat, interruptions, missing/locked sets and timeouts skip gear without
-  retries. Repeated presses while pending do not queue another switch.
-  See [native contracts, safety limits and client checks](docs/spec-gear.md).
+
+**Best Food, Best Water, Food Buffs and Spec Swapping moved to
+[Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions).**
+Update Macro Manager and enable both addons once to import preferences.
+Legacy settings, character gear mappings and macro text are retained.
+See [migration steps and limits](docs/titan-migration.md).
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
 configuration. Each consumable works even if FMM or the other consumable entries are
@@ -113,43 +90,20 @@ hidden or absent. Their full-entry secure targets reserve mouse input: use
 Titan's configuration (bar selection and shift left/right), not drag gestures,
 to move them. Titan also controls labels, icons and text visibility.
 
-- **Hover Food / Water:** see that selected item's native tooltip.
-- **Right-click FMM / Food / Water:** open the macro window or all addon settings; toggle Smart
-  Consumables, Best Food/Water, buff-food inclusion, cast announcements and SAY
+- **Hover Best Bandage:** see the selected item's native tooltip.
+- **Right-click FMM:** open the macro window or all addon settings; toggle Best
+  Bandage, cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
   Preview never sends chat, regardless of output or SAY fallback.
-- **/fmm** settings and the macro window's **Custom** tab retain all Smart
-  Consumables and announcement controls. Announcement status is not shown on
-  the bar; the launcher does not duplicate Food/Water status.
+- **/fmm** settings and the macro window's **Custom** tab retain bandage and
+  announcement controls. Announcement status is not shown on the bar.
 
-Food and Water show **`xN (Y)`**: **N** is the selected item's quantity across
-bag stacks; **Y** is the total usable quantity of that kind in bags, including
-the selected item. These are individual items, not stack counts. Totals exclude
-banks, unusable/above-level items and unsupported items, and respect the existing
-buff-food/combined-item settings. A combined item contributes to each kind it
-is eligible for. Hover explains the selected and total quantities.
-
-Food/Water counts and item actions use the existing manager's supported-item scan and
-selection, not a second selection policy. Totals update with inventory,
-settings and item-data events, not per-frame bag scans. Unloaded metadata
-contributes after it becomes available. No macro slots or helper macros are
-needed.
-Disabled (`off`), empty or hidden entries have no consume action.
-Empty Best Food, Water and Bandage show **`x0`** with their last actually selected
-item's icon, remembered account-wide across reloads. Food Buffs retains its last
-selected identity still in the configured list, or the first configured choice
-if no valid memory exists, with zero available quantity and matching-buff status.
-Removing a Food Buffs choice removes its display memory too.
-Real icons are cached only for their matching item, so missing or unreadable
-artwork after reload does not replace a known icon. Before any selection, Food
-uses Tough Jerky's icon (reviewed food artwork if unavailable); Water and Bandage
-use a question mark until a real selection is known.
-Display memory never supplies stock or a consume action. Restocking resumes
-normal best-available selection and configured priority, not the remembered item.
-Disabled/combat/inventory-query failures remain `off`/pending/`unavailable`,
-not ordinary stockouts. Food Buffs keeps its cached countdown during combat;
-inventory-query failures show `unavailable` plus buff status. Right-click never
-consumes.
+Best Bandage shows **`xN (Y)`**: selected usable unlocked units and total supported
+usable unlocked units in bags. Disabled, empty or hidden entries have no consume
+action. Empty bags show `x0` and the last matching real item icon, remembered
+account-wide; a question mark appears before the first selection. Display memory
+never supplies stock or an action. Combat and query failures show pending or
+unavailable, not an ordinary stockout. Right-click never consumes.
 
 Targets follow each matching native Titan frame's full bounds, visibility,
 scale and position outside combat. Custom labels, colors, fonts and hidden text
@@ -168,9 +122,8 @@ consume click shows a local error, not an insecure fallback. A click during a
 layout/selection transition can be rejected; click again once the entry has
 settled. Successful secure clicks do not add status messages.
 
-Combat hides secure targets. Food/Water show pending status instead of stale
-inventory; their updates resume after combat. Food Buffs retains cached
-quantities and advances its cached countdown without querying bags or auras.
+Combat hides secure targets. Bandages show pending status instead of stale
+inventory; their updates resume after combat.
 No libraries are bundled or required. Without
 Titan, the addon works normally; other LibDataBroker displays provide these
 entries' status/settings but not secure consumption. Existing action-bar helpers
@@ -257,29 +210,24 @@ Typing searches the existing index, not item/spell ID spaces. Closing and
 reopening resets search, filter and sort. The picker saves no settings or metadata
 and downloads no external catalogue; the client owns its normal data cache.
 
-## Smart Consumables
+## Best Bandage macros
 
-Open **Custom → Smart Consumables** in `/macro`, or `/fmm settings`.
-Click or drag **Best Food** and **Best Water** onto Blizzard action-bar slots.
+Open **Custom → Best Bandage** in `/macro`, or `/fmm`.
+Click or drag **Best Bandage** onto a Blizzard action-bar slot.
 Each entry creates or reuses its **Shared/account-wide native macro**; it never
 uses character-specific slots. Repeated drags reuse the same embedded identity,
 even after a rename or macro-index shift. The initial names are unique across
 both native scopes. Action-bar placement remains character-specific.
 
-Alternatively, save either of these in a **Shared** macro:
+Alternatively, save this in a **Shared** macro:
 
 ```text
 /fmm-smart-tooltip
-/fmm-best-food
-```
-
-```text
-/fmm-smart-tooltip
-/fmm-best-water
+/fmm-best-bandage
 ```
 
 Use one helper per macro. The addon inserts a numeric ordinary action such as
-`/use [nocombat] item:8079` immediately after the helper, inside a
+`/use [@player,nocombat] item:1251` immediately after the helper, inside a
 `#fmm-sc:<identity>` / `#fmm-end:<identity>` ownership block. Do not edit that
 block. Unrelated text/actions, blank lines, line endings and custom native icon
 choices are preserved. Macro names are not ownership keys. Multiple manually
@@ -289,28 +237,15 @@ Character-scope helper text is not maintained.
 
 The options include:
 
-- Master and independent food/water enable controls.
-- Independent **conjured first** or **highest total restoration first** ranking.
-  Within the selected policy, compare total health for food and total mana for
-  water, not restoration per second. Ties prefer conjured items, then lower ID.
-- Buff foods excluded by default; opt in to spend them for restoration.
-- **Best Food — choose additional foods**, available in settings, the main
-  right-click menu and directly on the Food entry's right-click, adds multiple
-  supported restorative foods from bags. Individually chosen buff foods bypass
-  global buff exclusion for Best Food only. Other automatic foods still compete
-  under the same ranking, level/usability/data and combined-item gates. Counts
-  never double-count a food already eligible automatically. Choices persist
-  across reloads; uncheck a saved choice to remove it even when absent from bags.
-  Removing a choice does not exclude it from the normal automatic pool.
-  Water, Food Buffs priority/protection and bandages are unchanged.
-- Combined health/mana items eligible for both helpers by default, or food only,
-  water only, or neither. Exclusions apply before ranking.
+- Enable Best Bandage independently.
+- Always self, or living friendly target with self fallback. Native conditions
+  resolve the unit when clicked. Ranking uses supported total healing, then item ID.
 - Automatic selected-item icons, or the macro's native picker choice. For a
   custom icon, select the Shared macro in `/macro`, choose **Edit**, then pick
   an icon. Switch that helper's icon option to **Custom**. Counts and hover
   tooltips still describe the selected item, not the chosen artwork.
 
-Selection scans **current carried bags**, native usability and required level.
+Selection scans **current carried bags**, native usability and First Aid rank.
 It refreshes on login/world entry, bag/item-data/level changes, settings edits,
 macro saves and each helper press. Unavailable metadata loads asynchronously.
 Empty bags or no eligible supported item remove the owned action, leaving the
@@ -349,30 +284,11 @@ Disable does not remove unrelated or user-edited `/use` lines. If a generated
 block cannot fit the **255-byte** native limit, the entire saved macro remains
 unchanged and settings report the problem; nothing is truncated.
 
-### Supported catalogue, not every food
+### Supported bandages
 
-Catalogue **revision 1**, reviewed **2026-12-02**, contains **136** fixed-restoration
-items from primary [Forever item tooltips](https://nether.wowhead.com/forever/tooltip/item/8079).
-The [complete ID/name/effect list and response hashes](docs/smart-consumables-catalogue.json)
-pin this revision; this is not a claimed client-build identifier.
-
-Coverage includes all six standard meat/bread/cheese/fruit/mushroom tiers, all
-seven conjured food and water tiers, all seven standard water tiers, common
-cooked fish/meat buffs, 17 Forever-specific cooking additions, and **Enriched
-Manna Biscuit (13724)**, **Alterac Manna Biscuit (19301)** and **Essence Mango
-(20031)** as combined items. Forever's cooked-fish effects differ from older
-Classic databases; this catalogue uses the Forever tooltips, not assumptions
-from those databases.
-
-This is **not an exhaustive holiday, quest, percentage-based, special-effect or
-future-item catalogue**. For example, Scorpid Surprise, Dragonbreath Chili and
-Graccu's fruitcake are not supported. No English tooltip parsing runs in game.
-Every carried item that native metadata identifies as Food/Drink but is absent
-from the catalogue appears by localized name and ID under **Skipped unknown
-carried food/drink** in both settings views. Such items are never guessed or
-automatically consumed. If native classification metadata itself is unavailable,
-the addon cannot identify an unknown as food/drink until that data arrives.
-Report missing IDs for a reviewed catalogue update.
+See the [bandage catalogue and native restrictions](docs/bandages.md).
+Food/water catalogues and policies moved with their implementations to Doctor's
+Titan Extensions; Macro Manager no longer scans or manages those actions.
 
 ## Inventory-aware macro tooltips
 
@@ -564,7 +480,6 @@ npm run changelog:check
 node scripts/build-icon-keywords.mjs --check --require-native
 npm run library:check
 npm run recipes:check
-node scripts/build-consumables.mjs --check
 node scripts/build-bandages.mjs --check
 luacheck .
 busted

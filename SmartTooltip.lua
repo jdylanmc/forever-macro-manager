@@ -1,4 +1,16 @@
 local _, ns = ...
+local scope = "remaining"
+local function displayIcon(index, automatic)
+	return ns.SmartConsumableDisplayIcon and ns.SmartConsumableDisplayIcon(index, automatic) or automatic
+end
+if DoctorsTitanTooltip then
+	DoctorsTitanTooltip.providers[scope] = displayIcon
+	ns.RefreshSmartTooltip = DoctorsTitanTooltip.Refresh
+	DoctorsTitanTooltip.Rebuild()
+	return
+end
+local shared = { providers = { [scope] = displayIcon } }
+DoctorsTitanTooltip = shared
 local events = CreateFrame("Frame")
 local macros, names, buttons = {}, {}, {}
 local requestedItems, requestedSpells = {}, {}
@@ -20,7 +32,17 @@ end
 
 local function readMacro(body)
 	if not text(body) then return end
+	local moved, bandage = false, false
+	for line in body:gmatch("[^\r\n]+") do
+		local kind = line:lower():match("^%s*/fmm%-best%-(%a+)%s*$")
+		if kind == "bandage" then bandage = true end
+		if kind == "food" or kind == "water" then moved = true end
+	end
+	if moved and bandage then return end
+	local provider = shared.providers[moved and "foodWater" or "remaining"]
+	if not provider then return end
 	local opted, lines = false, {}
+	lines.displayIcon = provider
 	for line in body:gmatch("[^\r\n]+") do
 		local command, args = line:match("^%s*(/%S+)%s*(.-)%s*$")
 		command = command and command:lower()
@@ -132,15 +154,15 @@ local function resolve(action)
 			if not readable or blocked then return end
 			if result then
 				if result.kind == "spell" or result.count > 0 then
-					if ns.SmartConsumableDisplayIcon then result.icon = ns.SmartConsumableDisplayIcon(index, result.icon) end
+					result.icon = lines.displayIcon(index, result.icon)
 					return result
 				end
 				firstItem = firstItem or result
 			end
 		end
 	end
-	if firstItem and ns.SmartConsumableDisplayIcon then
-		firstItem.icon = ns.SmartConsumableDisplayIcon(index, firstItem.icon)
+	if firstItem then
+		firstItem.icon = lines.displayIcon(index, firstItem.icon)
 	end
 	return firstItem
 end
@@ -214,6 +236,8 @@ local function refresh()
 	for button in pairs(buttons) do display(button) end
 end
 ns.RefreshSmartTooltip = refresh
+shared.Refresh = refresh
+shared.Rebuild = function() rebuild(); refresh() end
 
 SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1 = "/fmm-smart-tooltip"
 -- This marker executes no gameplay action and does not arm a future action.

@@ -1,29 +1,17 @@
 local _, ns = ...
 local events = CreateFrame("Frame")
 local config, busy, pending
-local requested, listeners = {}, {}
-local selected, totals, unknown, problems = {}, {}, {}, {}
-local foodInventory, scanProblem, bandageProblem = {}, nil, nil
-local refreshInventory
+local listeners = {}
+local selected, totals, problems = {}, {}, {}
+local bandageProblem
 local QUESTION_MARK = 134400
-local DEFAULT_FOOD = 117
--- Reviewed food artwork: docs/icon-keywords.json, INV_Misc_Food_14.blp.
-local FOOD_ICON = 133970
-local CONSUMABLE_CLASS, FOOD_DRINK_SUBCLASS = 0, 5
-local kinds = { "food", "water" }
-local memoryKeys = { food = "lastFood", water = "lastWater", bandage = "lastBandage" }
+local ownedKinds = { bandage = true }
+local memoryKeys = { bandage = "lastBandage" }
 local defaults = {
-	enabled = true, foodEnabled = true, waterEnabled = true,
 	bandageEnabled = true, bandageTarget = "SELF", bandageIcon = "AUTO",
-	foodPriority = "CONJURED", waterPriority = "CONJURED",
-	buffFood = false, combined = "BOTH", foodIcon = "AUTO", waterIcon = "AUTO",
 }
 local choices = {
 	bandageTarget = { SELF = true, TARGET = true }, bandageIcon = { AUTO = true, MACRO = true },
-	foodPriority = { CONJURED = true, RESTORATION = true },
-	waterPriority = { CONJURED = true, RESTORATION = true },
-	combined = { BOTH = true, FOOD = true, WATER = true, NEITHER = true },
-	foodIcon = { AUTO = true, MACRO = true }, waterIcon = { AUTO = true, MACRO = true },
 }
 
 local function validSetting(key, value)
@@ -43,16 +31,6 @@ local function number(value)
 	return public(value) and type(value) == "number"
 end
 
-local function supportedFood(id)
-	return number(id) and id == id and id > 0 and id < math.huge and id % 1 == 0
-		and ns.CONSUMABLES[id] and ns.CONSUMABLES[id].health > 0
-end
-
-local function extraFood(id)
-	for _, current in ipairs(config.extraFoods) do if current == id then return true end end
-	return false
-end
-
 local function validIcon(icon)
 	return number(icon) and icon > 0 and icon < math.huge and icon % 1 == 0
 end
@@ -66,13 +44,11 @@ local function displayIcon(kind, id)
 	local key = memoryKeys[kind]
 	local icon = id and nativeIcon(id)
 	if icon and config[key] == id then config[key .. "Icon"] = icon end
-	return icon or (id and config[key] == id and config[key .. "Icon"])
-		or (kind == "food" and FOOD_ICON or QUESTION_MARK)
+	return icon or (id and config[key] == id and config[key .. "Icon"]) or QUESTION_MARK
 end
 
 local function enabled(kind)
-	if kind == "bandage" then return config.bandageEnabled end
-	return config.enabled and config[kind .. "Enabled"]
+	return ownedKinds[kind] and config.bandageEnabled
 end
 
 local function remember(kind, item)
@@ -119,17 +95,9 @@ function ns.InitializeSmartConsumables()
 	for key, value in pairs(defaults) do
 		if not validSetting(key, config[key]) then config[key] = value end
 	end
-	local foods, seen = {}, {}
-	if type(config.extraFoods) == "table" then
-		for _, id in ipairs(config.extraFoods) do
-			if supportedFood(id) and not seen[id] then foods[#foods + 1], seen[id] = id, true end
-		end
-	end
-	config.extraFoods = foods
-	for kind, key in pairs(memoryKeys) do
+	for _, key in pairs(memoryKeys) do
 		local id = config[key]
-		local valid = validIcon(id) and (kind == "bandage" and ns.BANDAGES and ns.BANDAGES[id]
-			or kind ~= "bandage" and ns.CONSUMABLES[id] and ns.CONSUMABLES[id][kind == "food" and "health" or "mana"] > 0)
+		local valid = validIcon(id) and ns.BANDAGES and ns.BANDAGES[id]
 		if not valid then config[key] = nil end
 		if not config[key] or not validIcon(config[key .. "Icon"]) then config[key .. "Icon"] = nil end
 	end
@@ -151,159 +119,21 @@ function ns.SetSmartConsumableSetting(key, value)
 end
 
 function ns.SmartConsumableSnapshot(kind, immediate)
-	if not config or (kind ~= "food" and kind ~= "water" and kind ~= "bandage") then return end
-	if kind == "bandage" and immediate and not InCombatLockdown() then
+	if not config or not ownedKinds[kind] then return end
+	if immediate and not InCombatLockdown() then
 		refreshBandages()
 	end
-	if kind ~= "bandage" and immediate and not InCombatLockdown() then refreshInventory() end
 	local item = selected[kind]
-	local displayId = item and item.id or config[memoryKeys[kind]] or (kind == "food" and DEFAULT_FOOD or nil)
+	local displayId = item and item.id or config[memoryKeys[kind]]
 	return {
 		enabled = enabled(kind), pending = InCombatLockdown(),
 		id = item and item.id, name = item and item.name, count = item and item.count or 0,
 		totalCount = totals[kind] or 0,
 		displayId = displayId, displayIcon = displayIcon(kind, displayId),
-		problem = kind == "bandage" and bandageProblem or kind ~= "bandage" and scanProblem or nil,
-		action = kind == "bandage" and item and ns.BandageAction(item.id, config.bandageTarget) or nil,
-		targetMode = kind == "bandage" and config.bandageTarget or nil,
+		problem = bandageProblem,
+		action = item and ns.BandageAction(item.id, config.bandageTarget) or nil,
+		targetMode = config.bandageTarget,
 	}
-end
-
-local function eligible(item, kind)
-	local amount = kind == "food" and item.health or item.mana
-	if amount <= 0 or (item.buff and not config.buffFood and not (kind == "food" and extraFood(item.id))) then
-		return false
-	end
-	if item.health > 0 and item.mana > 0 then
-		return config.combined == "BOTH" or config.combined == kind:upper()
-	end
-	return true
-end
-
-local function better(candidate, previous, kind)
-	if not previous then return true end
-	if config[kind .. "Priority"] == "CONJURED" and candidate.conjured ~= previous.conjured then
-		return candidate.conjured
-	end
-	local stat = kind == "food" and "health" or "mana"
-	if candidate[stat] ~= previous[stat] then return candidate[stat] > previous[stat] end
-	if candidate.conjured ~= previous.conjured then return candidate.conjured end
-	return candidate.id < previous.id
-end
-
-local function scanBags()
-	selected, totals, unknown, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}, {}
-	local seen = {}
-	local level = UnitLevel("player")
-	if not number(level) then return "Player level is unavailable; generated actions cleared." end
-	for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS do
-		local slots = C_Container.GetContainerNumSlots(bag)
-		if not number(slots) then return "Bag data is unavailable; generated actions cleared." end
-		for slot = 1, slots do
-			local id = C_Container.GetContainerItemID(bag, slot)
-			if number(id) and not seen[id] then
-				seen[id] = true
-				local name, _, _, _, minimum, _, _, _, _, _, _, class, subclass = C_Item.GetItemInfo(id)
-				if not text(name) and not (ns.BANDAGES and ns.BANDAGES[id]) then
-					if not requested[id] then
-						requested[id] = true
-						C_Item.RequestLoadItemDataByID(id)
-					end
-				end
-				local _, _, _, _, _, instantClass, instantSubclass = C_Item.GetItemInfoInstant(id)
-				if not number(class) then class = instantClass end
-				if not number(subclass) then subclass = instantSubclass end
-				local data = ns.CONSUMABLES[id]
-				if data and data.health > 0 then
-					local count = C_Item.GetItemCount(id, false, false, false, false)
-					if number(count) and count > 0 and count < math.huge then
-						foodInventory[id] = { name = text(name) and name or ("item:" .. id), count = count }
-					end
-				end
-				if number(class) and number(subclass) and class == CONSUMABLE_CLASS
-					and subclass == FOOD_DRINK_SUBCLASS and not data then
-					unknown[#unknown + 1] = { id = id, name = text(name) and name or ("item:" .. id) }
-				elseif data and text(name) and number(minimum) and minimum <= level
-					and number(class) and number(subclass) and class == CONSUMABLE_CLASS and subclass == FOOD_DRINK_SUBCLASS then
-					local usable = C_Item.IsUsableItem(id)
-					local count = C_Item.GetItemCount(id, false, false, false, false)
-					if public(usable) and usable == true and number(count) and count > 0 then
-						local candidate = { id = id, name = name, count = count,
-							health = data.health, mana = data.mana, conjured = data.conjured, buff = data.buff }
-						for _, kind in ipairs(kinds) do
-							if eligible(candidate, kind) then
-								totals[kind] = (totals[kind] or 0) + count
-								if better(candidate, selected[kind], kind) then selected[kind] = candidate end
-							end
-						end
-					end
-				end
-			end
-		end
-	end
-	table.sort(unknown, function(a, b) return a.id < b.id end)
-end
-
-refreshInventory = function()
-	local readable, failure = pcall(scanBags)
-	if not readable then failure = "Item data query failed; generated actions cleared: " .. tostring(failure) end
-	scanProblem = failure
-	if failure then
-		selected, totals, foodInventory = { bandage = selected.bandage }, { bandage = totals.bandage }, {}
-	else
-		for _, kind in ipairs(kinds) do remember(kind, selected[kind]) end
-	end
-end
-
-function ns.SetExtraFoodSelected(id, value)
-	if not config or not supportedFood(id) or type(value) ~= "boolean" then return false end
-	if not InCombatLockdown() then refreshInventory() end
-	for index, current in ipairs(config.extraFoods) do
-		if current == id then
-			if not value then table.remove(config.extraFoods, index) end
-			ns.RefreshSmartConsumables()
-			return true
-		end
-	end
-	if not value or InCombatLockdown() or not foodInventory[id] then return false end
-	config.extraFoods[#config.extraFoods + 1] = id
-	ns.RefreshSmartConsumables()
-	return true
-end
-
-local function foodMenu(frame, root)
-	ns.RefreshSmartConsumables()
-	root:CreateTitle("Best Food — additional choices")
-	root:CreateTitle("Adds to automatic choices; selected buff foods bypass Include buff foods.")
-	root:CreateTitle("Saved choices (uncheck to remove, including absent foods)")
-	local seen = {}
-	local function row(id, item)
-		seen[id] = true
-		local name = item and item.name
-		if not name then
-			local ok, result = pcall(C_Item.GetItemInfo, id)
-			if ok then name = result end
-		end
-		if not text(name) then name = "item:" .. id end
-		root:CreateCheckbox(name .. " x" .. (item and item.count or 0),
-			function() return extraFood(id) end,
-			function() ns.SetExtraFoodSelected(id, not extraFood(id)) end)
-	end
-	for _, id in ipairs(config.extraFoods) do row(id, foodInventory[id]) end
-	root:CreateTitle("Add from bags (supported restorative foods)")
-	local ids = {}
-	for id in pairs(foodInventory) do if not seen[id] then ids[#ids + 1] = id end end
-	table.sort(ids)
-	for _, id in ipairs(ids) do row(id, foodInventory[id]) end
-	if not next(foodInventory) then root:CreateTitle("No supported restorative foods in bags.") end
-	if InCombatLockdown() then root:CreateTitle("Inventory refresh pending until combat ends.") end
-	if scanProblem then root:CreateTitle(scanProblem) end
-	root:CreateButton("All consumable settings", function() ns.ShowBrokerMenu(frame) end)
-end
-
-function ns.ShowFoodChoiceMenu(frame)
-	if not config then ns.InitializeSmartConsumables() end
-	MenuUtil.CreateContextMenu(frame, foodMenu)
 end
 
 -- Keep offsets into the original bytes; never reserialize the user's lines.
@@ -402,6 +232,12 @@ end
 
 local function plan(entry, counts, reserved)
 	local marker = #entry.markers == 1 and entry.markers[1] or nil
+	local saved = entry.tokens[1] and config.records[entry.tokens[1]]
+	-- Retain moved helpers byte-for-byte, including stale or edited ownership.
+	for _, helper in ipairs(entry.markers) do
+		if not ownedKinds[helper.kind] then return end
+	end
+	if type(saved) == "table" and (saved.kind == "food" or saved.kind == "water") then return end
 	local markerProblem = #entry.markers > 1 and "Use only one food/water/bandage helper per macro." or nil
 	if entry.malformed or #entry.endings ~= #entry.tokens
 		or (#entry.tokens == 1 and entry.endings[1] ~= entry.tokens[1]) then
@@ -469,8 +305,6 @@ end
 
 local function maintain()
 	problems = {}
-	refreshInventory()
-	if scanProblem then problems[#problems + 1] = scanProblem end
 	if ns.ScanBandages then
 		local skipped = refreshBandages()
 		if bandageProblem then problems[#problems + 1] = bandageProblem
@@ -480,10 +314,11 @@ local function maintain()
 	end
 	local entries, counts, reserved = macros()
 	for token in pairs(config.records) do
-		if not counts[token] then config.records[token] = nil end
+		local record = config.records[token]
+		if type(record) == "table" and ownedKinds[record.kind] and not counts[token] then config.records[token] = nil end
 	end
 	for kind, token in pairs(config.entries) do
-		if not counts[token] then config.entries[kind] = nil end
+		if ownedKinds[kind] and not counts[token] then config.entries[kind] = nil end
 	end
 	local blocked = editorBlocked()
 	for _, entry in ipairs(entries) do
@@ -537,8 +372,8 @@ local function entryIndex(kind)
 	return found
 end
 
-local function uniqueName(kind)
-	local base = kind == "bandage" and "FMM Bandage" or (kind == "food" and "FMM Food" or "FMM Water")
+local function uniqueName()
+	local base = "FMM Bandage"
 	local used = {}
 	local account, character = GetNumMacros()
 	local function add(index)
@@ -553,7 +388,7 @@ local function uniqueName(kind)
 end
 
 function ns.PickupSmartConsumable(kind)
-	if not config or (kind ~= "food" and kind ~= "water" and kind ~= "bandage") then return end
+	if not config or not ownedKinds[kind] then return end
 	if InCombatLockdown() then notice("Cannot create or pick up a managed macro in combat."); return end
 	local blocked = editorBlocked()
 	if blocked then notice(blocked); return end
@@ -569,7 +404,7 @@ function ns.PickupSmartConsumable(kind)
 		if GetNumMacros() >= Constants.MacroConsts.MAX_ACCOUNT_MACROS then notice("Shared macro storage is full."); return end
 		-- The returned index, not its name or an assumed appended slot, is authoritative.
 		local ok
-		local name = uniqueName(kind)
+		local name = uniqueName()
 		busy = true
 		ok, index = pcall(CreateMacro, name, QUESTION_MARK,
 			"/fmm-smart-tooltip\n/fmm-best-" .. kind, false)
@@ -592,7 +427,7 @@ function ns.SmartConsumableDisplayIcon(index, automatic)
 	if not text(body) then return automatic end
 	local entry = parse(body)
 	local marker = #entry.markers == 1 and entry.markers[1]
-	if marker and config[marker.kind .. "Icon"] == "MACRO" then
+	if marker and ownedKinds[marker.kind] and config[marker.kind .. "Icon"] == "MACRO" then
 		local icon = C_Macro.GetSelectedMacroIcon(index)
 		if public(icon) then return icon or automatic end
 	end
@@ -612,18 +447,12 @@ function ns.SmartConsumableEntryVisual(kind)
 end
 
 function ns.SmartConsumableState()
-	local lines = { "Catalogue r" .. ns.CONSUMABLE_CATALOGUE_REVISION .. ": "
-		.. ns.CONSUMABLE_CATALOGUE_SIZE .. " supported items; not every food/drink." }
-	for _, kind in ipairs({ "food", "water", "bandage" }) do
+	local lines = { "Best Bandage — supported First Aid bandages, outside combat only." }
+	for _, kind in ipairs({ "bandage" }) do
 		local item = selected[kind]
 		lines[#lines + 1] = kind .. ": " .. (enabled(kind)
 			and (item and (item.name .. " (" .. item.id .. ") x" .. item.count) or "No eligible supported item.")
 			or "Disabled; owned actions are removed when safe.")
-	end
-	if #unknown == 0 then lines[#lines + 1] = "Unknown carried food/drink: none."
-	else
-		lines[#lines + 1] = "Skipped unknown carried food/drink (report IDs for catalogue updates):"
-		for _, item in ipairs(unknown) do lines[#lines + 1] = item.name .. " (" .. item.id .. ")" end
 	end
 	for _, problem in ipairs(problems) do lines[#lines + 1] = problem end
 	return table.concat(lines, "\n")
@@ -639,12 +468,8 @@ local function attachEditor()
 	if MacroFrameText then MacroFrameText:HookScript("OnTextChanged", request) end
 end
 
-SLASH_FOREVERMACROMANAGERBESTFOOD1 = "/fmm-best-food"
-SLASH_FOREVERMACROMANAGERBESTWATER1 = "/fmm-best-water"
 SLASH_FOREVERMACROMANAGERBESTBANDAGE1 = "/fmm-best-bandage"
 -- Refresh only. The native macro's following /use owns all item execution.
-SlashCmdList.FOREVERMACROMANAGERBESTFOOD = ns.RefreshSmartConsumables
-SlashCmdList.FOREVERMACROMANAGERBESTWATER = ns.RefreshSmartConsumables
 SlashCmdList.FOREVERMACROMANAGERBESTBANDAGE = ns.RefreshSmartConsumables
 for _, event in ipairs({
 	"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "UPDATE_MACROS",
@@ -652,7 +477,6 @@ for _, event in ipairs({
 	"PLAYER_LEVEL_UP", "ADDON_LOADED", "SKILL_LINES_CHANGED", "ITEM_LOCK_CHANGED", "ZONE_CHANGED_NEW_AREA",
 }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event)
-	if event == "BAG_UPDATE_DELAYED" then requested = {} end
 	if event == "BAG_UPDATE_DELAYED" and ns.ResetBandageRequests then ns.ResetBandageRequests() end
 	if event == "ADDON_LOADED" or event == "PLAYER_LOGIN" then attachEditor() end
 	if event == "PLAYER_REGEN_DISABLED" then

@@ -92,16 +92,14 @@ Arm a success-only cast announcement; put it immediately before /cast.
 /fmm-smart-tooltip
 Display the first owned /use item or /cast spell in macro order; empty bags show the first applicable item with 0.
 Native conditions choose one branch per line. Display only; macro execution is unchanged.
-/fmm-best-food
-/fmm-best-water
 /fmm-best-bandage
-In a Shared macro, maintain a supported carried food/water/bandage /use line outside combat.
+In a Shared macro, maintain a supported carried bandage /use line outside combat.
 Best Bandage defaults to self; settings can choose living friendly target, otherwise self. Requires First Aid.
 Cooldown, Recently Bandaged and range remain native checks. No combat use or automatic retries.
 Put /fmm-smart-tooltip first for item counts/tooltips. Refreshes on press; item changes may need a second press.
-Drag Food/Water from Smart Consumables above to create/reuse their Shared macros.
+Food/Water helpers moved to Doctor's Titan Extensions. Open /dte there to create/reuse their Shared macros.
 Disable/settings changes wait for combat and unsaved editor/picker work. Edited generated blocks are preserved with a warning.
-Supported catalogue only; unknown carried food/drink IDs are listed in settings.
+Supported catalogue only; unknown carried bandage IDs are listed in settings.
 /fmm settings
 Open the same announcement and Smart Consumables preferences in Blizzard Settings.]],
 	},

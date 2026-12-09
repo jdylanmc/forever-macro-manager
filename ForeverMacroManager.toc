@@ -10,19 +10,14 @@
 
 Themes.lua
 Settings.lua
-ConsumableCatalog.lua
 BandageCatalog.lua
 Bandages.lua
 SmartConsumables.lua
-FoodBuffCatalog.lua
-FoodBuffs.lua
-SpecGear.lua
 Announcements.lua
 Recruitment.lua
 RecruitmentUI.lua
 SmartTooltip.lua
 Broker.lua
-SpecGearBroker.lua
 TitanConsumables.lua
 Changelog.lua
 Reference.lua
