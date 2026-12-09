@@ -473,6 +473,10 @@ compatibility still need manual verification. Nothing here installs into a clien
 Node 22 or newer and npm are required for release tooling. Lua 5.1/LuaJIT,
 LuaRocks, luacheck, and busted are required for Lua validation.
 
+Pull-request CI retains `ForeverMacroManager-<commit>` candidate artifacts from
+the tooling job for in-game acceptance. Download the addon ZIP from the artifact;
+this build does not create a release or upload to CurseForge.
+
 ```text
 npm ci
 npm run test:scripts

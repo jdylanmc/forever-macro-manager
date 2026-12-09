@@ -83,6 +83,19 @@ test('release uses actual Changesets action v2 inputs/output and custom generato
   assert.doesNotMatch(workflow, /--approve|pr merge/);
 });
 
+test('pull requests retain candidate ZIPs without release publishing', () => {
+  const workflow = read('.github/workflows/ci.yml');
+  assert.match(workflow, /pull_request:/);
+  assert.match(workflow, /uses: BigWigsMods\/packager@v2/);
+  assert.match(workflow, /args: -d -u/);
+  assert.match(workflow, /uses: actions\/upload-artifact@v7/);
+  assert.match(workflow, /name: ForeverMacroManager-\$\{\{ github.sha \}\}/);
+  assert.match(workflow, /path: \.release\/ForeverMacroManager-\*\.zip/);
+  assert.match(workflow, /if-no-files-found: error/);
+  assert.match(workflow, /include-hidden-files: true/);
+  assert.doesNotMatch(workflow, /CF_API_TOKEN|GH_API_TOKEN|contents: write/);
+});
+
 test('package retains macro tools and legacy saved variables without moved utilities', () => {
   const toc = read('ForeverMacroManager.toc');
   assert.match(toc, /## Interface: 16001/);
