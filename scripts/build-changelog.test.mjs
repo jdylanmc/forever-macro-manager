@@ -42,6 +42,26 @@ test('escapes Lua, control characters, and game markup without Markdown', () => 
   assert.doesNotMatch(lua, /6cb6f11/);
 });
 
+test('preserves Changesets paragraphs across indented blank lines', () => {
+  const markdown = `## 0.1.0
+
+### Minor Changes
+
+- abc1234: First paragraph.
+${'  '}
+  Second paragraph.
+${'  '}
+  Final paragraph.
+- Next entry.
+
+  Not part of the previous entry.
+`;
+  assert.deepEqual(parseChangelog(markdown)[0].sections[0].entries, [
+    'First paragraph. Second paragraph. Final paragraph.',
+    'Next entry.',
+  ]);
+});
+
 test('generated addon data matches the canonical changelog', () => {
   assert.equal(
     readFileSync(new URL('Changelog.lua', root), 'utf8'),

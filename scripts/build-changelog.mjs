@@ -34,7 +34,7 @@ export function parseChangelog(markdown) {
       section.entries.push(entry);
     } else if (entry !== undefined && /^\s+\S/.test(line)) {
       section.entries[section.entries.length - 1] += ' ' + line.trim();
-    } else if (line.trim() === '') {
+    } else if (line === '') {
       entry = undefined;
     }
   }
