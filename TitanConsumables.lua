@@ -1,12 +1,6 @@
 local _, ns = ...
 local ICON = 134400
 local entries = {
-	{ kind = "food", name = "ForeverMacroManagerFood", label = "FMM Food",
-		frameName = "TitanPanelForeverMacroManagerFoodButton" },
-	{ kind = "water", name = "ForeverMacroManagerWater", label = "FMM Water",
-		frameName = "TitanPanelForeverMacroManagerWaterButton" },
-	{ kind = "foodBuffs", name = "ForeverMacroManagerFoodBuffs", label = "Food Buffs",
-		frameName = "TitanPanelForeverMacroManagerFoodBuffsButton" },
 	{ kind = "bandage", name = "ForeverMacroManagerBandage", label = "FMM Best Bandage",
 		frameName = "TitanPanelForeverMacroManagerBandageButton" },
 }
@@ -22,7 +16,6 @@ local function number(value)
 end
 
 local function snapshot(entry, immediate)
-	if entry.kind == "foodBuffs" then return ns.FoodBuffSnapshot(immediate) end
 	return ns.SmartConsumableSnapshot(entry.kind, immediate)
 end
 
@@ -36,19 +29,8 @@ local function selection(entry, immediate)
 	return state
 end
 
-local function menu(entry, frame)
-	if entry.kind == "foodBuffs" then ns.ShowFoodBuffMenu(frame)
-	elseif entry.kind == "food" then ns.ShowFoodChoiceMenu(frame)
-	elseif entry.kind == "bandage" then ns.ShowBandageMenu(frame)
-	else ns.ShowBrokerMenu(frame) end
-end
-
-local function buffText(state)
-	if not state or not state.auraAvailable then return "Unavailable" end
-	local remaining = state and state.remaining or 0
-	if remaining <= 0 then return "No buff" end
-	local seconds = math.ceil(remaining)
-	return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
+local function menu(_, frame)
+	ns.ShowBandageMenu(frame)
 end
 
 local function tooltip(tip, entry)
@@ -69,25 +51,11 @@ local function tooltip(tip, entry)
 			tip:AddLine("Remembered display only; no consume action.", 1, 1, 1, true)
 		end
 	end
-	if entry.kind == "foodBuffs" then
-		local state = snapshot(entry)
-		tip:AddLine("Selected-food Well Fed: " .. buffText(state), 1, 1, 1)
-		tip:AddLine("Total counts only selected foods. Right-click: selection, priority and buff protection.", 1, 1, 1, true)
-		if state and state.blocked then tip:AddLine("Prevent use while buffed: use blocked.", 1, 1, 1) end
-		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
-	end
 	if entry.kind == "bandage" then
 		local state = snapshot(entry)
 		tip:AddLine(state and state.targetMode == "TARGET" and "Target: living friendly target, otherwise self." or "Target: always self.", 1, 1, 1, true)
 		tip:AddLine("Strongest supported unlocked bandage; requires First Aid. Outside combat only.", 1, 1, 1, true)
 		tip:AddLine("Target is resolved natively on click. Cooldown, Recently Bandaged and range may reject use; no retry.", 1, 1, 1, true)
-		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
-	end
-	if entry.kind == "food" or entry.kind == "water" then
-		local state = snapshot(entry)
-		if entry.kind == "food" then
-			tip:AddLine("Right-click: add or remove individual restorative foods, including buff foods.", 1, 1, 1, true)
-		end
 		if state and state.problem then tip:AddLine(state.problem, 1, 1, 1, true) end
 	end
 	tip:AddLine("Titan left-click: consume outside combat. Right-click: settings.", 1, 1, 1, true)
@@ -112,12 +80,6 @@ local function project(entry)
 	entry.object.icon = number(icon) and icon > 0 and icon % 1 == 0 and icon or ICON
 	local text = item and ("x" .. item.count .. " (" .. item.totalCount .. ")") or status
 	if status == "none" then text = "x0" end
-	if entry.kind == "foodBuffs" then
-		if item or status == "none" or status == "pending (combat)" then
-			text = "x" .. (state and state.count or 0) .. " (" .. (state and state.totalCount or 0) .. ")"
-		end
-		text = text .. " [" .. buffText(state) .. "]"
-	end
 	entry.object.text = text
 end
 
@@ -271,7 +233,7 @@ end
 
 local function sync()
 	local combat = InCombatLockdown()
-	local active = (not combat and hasFrames()) or hasFrame(entries[3])
+	local active = not combat and hasFrames()
 	if active ~= tracking then
 		tracking, elapsed = active, 0
 		events:SetScript("OnUpdate", active and update or nil)
@@ -318,7 +280,6 @@ update = function(_, delta)
 	if elapsed < TRACK_INTERVAL then return end
 	elapsed = 0
 	sync()
-	if tracking then project(entries[3]) end
 end
 
 local function discover()
@@ -337,7 +298,6 @@ local function changed()
 	end
 end
 ns.WatchSmartConsumables(changed)
-ns.WatchFoodBuffs(changed)
 for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_ENABLED",
 	"PLAYER_REGEN_DISABLED" }) do events:RegisterEvent(event) end
 events:SetScript("OnEvent", function(_, event)
@@ -345,7 +305,7 @@ events:SetScript("OnEvent", function(_, event)
 	sync()
 	-- Titan creates existing broker frames in its login handler, which may run after ours.
 	if not tracking and not discoveryQueued and not InCombatLockdown()
-		and (entries[1].object or entries[2].object or entries[3].object or entries[4].object)
+		and entries[1].object
 		and (event == "ADDON_LOADED" or event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD") then
 		discoveryQueued = true
 		C_Timer.After(0, discover)

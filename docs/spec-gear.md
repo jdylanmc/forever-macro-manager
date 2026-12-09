@@ -1,5 +1,10 @@
 # Spec / Gear
 
+**Moved:** this feature now belongs to
+[Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions/blob/main/docs/spec-gear.md).
+The evidence below describes the original implementation. For current setup,
+see [migration](titan-migration.md); Macro Manager no longer registers this entry.
+
 This independent Titan entry toggles Forever's two native talent groups,
 **Primary** and **Secondary**. It does not edit talents, manage retail loadouts,
 invent custom pair labels or replace the macro launcher.

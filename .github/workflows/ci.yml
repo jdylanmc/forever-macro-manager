@@ -43,6 +43,17 @@ jobs:
         run: npm run test:scripts
       - name: Changelog.lua matches CHANGELOG.md
         run: npm run changelog:check
+      - name: Build candidate package without publishing
+        uses: BigWigsMods/packager@v2
+        with:
+          args: -d -u
+      - name: Retain candidate ZIP for in-game acceptance
+        uses: actions/upload-artifact@v7
+        with:
+          name: ForeverMacroManager-${{ github.sha }}
+          path: .release/ForeverMacroManager-*.zip
+          if-no-files-found: error
+          include-hidden-files: true
       - name: Pull request has a changeset
         if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
         run: npx changeset status --since=origin/${{ github.base_ref }}

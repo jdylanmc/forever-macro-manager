@@ -83,7 +83,20 @@ test('release uses actual Changesets action v2 inputs/output and custom generato
   assert.doesNotMatch(workflow, /--approve|pr merge/);
 });
 
-test('package loads standalone modules with account preferences and character spec/gear mappings', () => {
+test('pull requests retain candidate ZIPs without release publishing', () => {
+  const workflow = read('.github/workflows/ci.yml');
+  assert.match(workflow, /pull_request:/);
+  assert.match(workflow, /uses: BigWigsMods\/packager@v2/);
+  assert.match(workflow, /args: -d -u/);
+  assert.match(workflow, /uses: actions\/upload-artifact@v7/);
+  assert.match(workflow, /name: ForeverMacroManager-\$\{\{ github.sha \}\}/);
+  assert.match(workflow, /path: \.release\/ForeverMacroManager-\*\.zip/);
+  assert.match(workflow, /if-no-files-found: error/);
+  assert.match(workflow, /include-hidden-files: true/);
+  assert.doesNotMatch(workflow, /CF_API_TOKEN|GH_API_TOKEN|contents: write/);
+});
+
+test('package retains macro tools and legacy saved variables without moved utilities', () => {
   const toc = read('ForeverMacroManager.toc');
   assert.match(toc, /## Interface: 16001/);
   assert.match(toc, /## Version: @project-version@/);
@@ -93,7 +106,7 @@ test('package loads standalone modules with account preferences and character sp
   assert.match(toc, /^## OptionalDeps: ForeverThemes, Titan$/m);
   const modules = toc.split(/\r?\n/).filter(line => line && !line.startsWith('#'));
   assert.deepEqual(modules, [
-    'Themes.lua', 'Settings.lua', 'ConsumableCatalog.lua', 'BandageCatalog.lua', 'Bandages.lua', 'SmartConsumables.lua', 'FoodBuffCatalog.lua', 'FoodBuffs.lua', 'SpecGear.lua', 'Announcements.lua', 'Recruitment.lua', 'RecruitmentUI.lua', 'SmartTooltip.lua', 'Broker.lua', 'SpecGearBroker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
+    'Themes.lua', 'Settings.lua', 'BandageCatalog.lua', 'Bandages.lua', 'SmartConsumables.lua', 'Announcements.lua', 'Recruitment.lua', 'RecruitmentUI.lua', 'SmartTooltip.lua', 'Broker.lua', 'TitanConsumables.lua', 'Changelog.lua', 'Reference.lua', 'OriginalRecipes.lua', 'MacroLibrary.lua', 'Panel.lua',
     'IconKeywords.lua', 'IconMetadata.lua', 'IconCatalog.lua', 'IconPicker.lua', 'MacroTransfer.lua', 'Core.lua',
   ]);
   for (const module of modules) assert.ok(read(module).length > 0);

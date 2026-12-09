@@ -26,6 +26,7 @@ read_globals = {
 }
 
 globals = {
+	"DoctorsTitanTooltip",
 	"ForeverMacroManagerDB", "SlashCmdList", "SLASH_FOREVERMACROMANAGERANNOUNCE1",
 	"SLASH_FOREVERMACROMANAGER1",
 	"SLASH_FOREVERMACROMANAGERSMARTTOOLTIP1",

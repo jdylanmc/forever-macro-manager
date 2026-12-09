@@ -1,5 +1,10 @@
 # Food Buffs: selection and source evidence
 
+**Moved:** this feature now belongs to
+[Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions/blob/main/docs/food-buffs.md).
+The evidence below describes the original implementation. For current setup,
+see [migration](titan-migration.md); Macro Manager no longer registers this entry.
+
 Food Buffs is an independent Titan entry, not another Best Food/Water policy.
 Right-click it to select multiple supported foods from bags. Selection appends
 to the priority list; each selected row has **Move up**, **Move down** and

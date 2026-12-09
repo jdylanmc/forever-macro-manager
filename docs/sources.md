@@ -129,6 +129,11 @@ transitions, modal overlap and taint behavior still require native acceptance.
 
 ## Smart Consumables catalogue and maintenance
 
+The food/water implementation, catalogue JSON and generator moved to
+[Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions).
+The following is retained provenance for that port; run catalogue update
+commands in the new repository, not Macro Manager.
+
 `docs/smart-consumables-catalogue.json` revision 1 records the reviewed
 2026-12-02 factual item IDs, names, total health/mana restoration, conjured and
 buff-food flags for 136 supported items. Each SHA-256 hashes the exact JSON
