@@ -155,7 +155,7 @@ describe("optional Titan / LibDataBroker entry", function()
 		assert.equals("FMM Water", world.objects.ForeverMacroManagerWater.label)
 		assert.equals("Food Buffs", world.objects.ForeverMacroManagerFoodBuffs.label)
 		assert.equals("Spec / Gear", world.objects.ForeverMacroManagerSpecGear.label)
-		assert.equals("Best Bandage", world.objects.ForeverMacroManagerBandage.label)
+		assert.equals("FMM Best Bandage", world.objects.ForeverMacroManagerBandage.label)
 		for _ = 1, 3 do
 			world:event("PLAYER_LOGIN")
 			world:event("PLAYER_ENTERING_WORLD")
