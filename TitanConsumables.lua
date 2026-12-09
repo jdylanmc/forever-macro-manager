@@ -7,7 +7,7 @@ local entries = {
 		frameName = "TitanPanelForeverMacroManagerWaterButton" },
 	{ kind = "foodBuffs", name = "ForeverMacroManagerFoodBuffs", label = "Food Buffs",
 		frameName = "TitanPanelForeverMacroManagerFoodBuffsButton" },
-	{ kind = "bandage", name = "ForeverMacroManagerBandage", label = "Best Bandage",
+	{ kind = "bandage", name = "ForeverMacroManagerBandage", label = "FMM Best Bandage",
 		frameName = "TitanPanelForeverMacroManagerBandageButton" },
 }
 local root

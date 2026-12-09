@@ -1,6 +1,6 @@
 # Best Bandage
 
-Show **Best Bandage** independently in Titan's plugin configuration. Left-click
+Show **FMM Best Bandage** independently in Titan's plugin configuration. Left-click
 the whole entry outside combat. Right-click for its enable switch, target mode
 and Shared macro pickup. `/fmm` settings and Custom expose the same choices.
 The Food / Water enable switch does not disable bandages.
