@@ -14,7 +14,7 @@ Open Blizzard's standard macro editor (`/macro`). The companion has four tabs:
   Mining, Skinning, Tailoring, Cooking, First Aid and Fishing, plus Forever's
   Camping system. Fishing also includes Find Fish/Bait and Tackle; Skinning
   includes Tanning.
-- **Custom:** announcement and Smart Consumables settings and addon-command help, then **162 original
+- **Custom:** announcement settings and addon-command help, then **162 original
   cards**: 14 general, 141 class-specific and seven profession/camping cards.
   The class selector is shared with Class Specific; only the chosen class's
   originals appear. General and profession groups remain available for every
@@ -46,8 +46,8 @@ views rather than creating more controls on every switch.
 Insertion changes only the current native draft. Blizzard's **Save** button saves
 the draft, and its normal editor also saves when closing or switching macros/tabs.
 Review your changes before those actions; insertion does not add a separate
-save/confirmation step. The macro editor stays native. Announcement and Smart
-Consumables preferences/ownership records are saved account-wide.
+save/confirmation step. The macro editor stays native. Announcement preferences are saved account-wide.
+Legacy consumable preferences/ownership records are retained for migration.
 
 Insertion reports an error without changing the draft/cursor/selection if no
 editable macro is selected, the name/icon picker is open, text composition is
@@ -59,7 +59,7 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides three
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides two
 independent LibDataBroker entries:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
@@ -68,67 +68,27 @@ independent LibDataBroker entries:
   `/fmmrecruit` in a hardware-invoked macro shares its shuffle state.
   No timer, retry, named-channel search/fallback or delivery confirmation.
   See [configuration, restrictions and in-game acceptance](docs/recruitment.md).
-- **FMM Best Bandage:** strongest supported usable carried bandage, native item
-  tooltip and `xN (Y)` counts. Left-click uses it **outside combat only**.
-  Right-click chooses **Always self** (default) or **Living friendly target,
-  otherwise self**; native conditions choose the unit on the hardware click.
-  Settings and Custom also
-  offer a draggable Shared macro using `/fmm-best-bandage`.
-  Counts exclude locked stacks, unsupported items and insufficient First Aid.
-  Native cooldown, Recently Bandaged and range failures do not retry or select
-  another patient. See [catalogue, security tradeoff and client checks](docs/bandages.md).
-
-**Best Food, Best Water, Food Buffs and Spec Swapping moved to
+**Best Food, Best Water, Best Bandage, Food Buffs and Spec Swapping moved to
 [Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions).**
 Update Macro Manager and enable both addons once to import preferences.
-Legacy settings, character gear mappings and macro text are retained.
+Legacy settings, character gear mappings and macro text are retained. Existing
+`/fmm-best-*` and `/fmm-spec-swap` macros remain supported by Doctor's; Macro
+Manager alone leaves their bytes unchanged, without dynamic item maintenance.
 See [migration steps and limits](docs/titan-migration.md).
 
 Show, hide and position **each entry independently** in Titan's plugin/bar
-configuration. Each consumable works even if FMM or the other consumable entries are
-hidden or absent. Their full-entry secure targets reserve mouse input: use
-Titan's configuration (bar selection and shift left/right), not drag gestures,
-to move them. Titan also controls labels, icons and text visibility.
+configuration. Titan controls labels, icons and text visibility.
 
-- **Hover Best Bandage:** see the selected item's native tooltip.
-- **Right-click FMM:** open the macro window or all addon settings; toggle Best
-  Bandage, cast announcements and SAY
+- **Right-click FMM:** open the macro window or all addon settings; toggle cast announcements and SAY
   fallback; select existing announcement output; preview the template locally.
   Preview never sends chat, regardless of output or SAY fallback.
-- **/fmm** settings and the macro window's **Custom** tab retain bandage and
+- **/fmm** settings and the macro window's **Custom** tab retain
   announcement controls. Announcement status is not shown on the bar.
 
-Best Bandage shows **`xN (Y)`**: selected usable unlocked units and total supported
-usable unlocked units in bags. Disabled, empty or hidden entries have no consume
-action. Empty bags show `x0` and the last matching real item icon, remembered
-account-wide; a question mark appears before the first selection. Display memory
-never supplies stock or an action. Combat and query failures show pending or
-unavailable, not an ordinary stockout. Right-click never consumes.
-
-Targets follow each matching native Titan frame's full bounds, visibility,
-scale and position outside combat. Custom labels, colors, fonts and hidden text
-need no text parsing or measurement. Periodic layout tracking runs at most five
-times per second, only while matching Titan entry frames exist. Lifecycle and
-selection changes refresh immediately; every click rechecks the actual target
-without waiting for a tracking tick. Missing Titan entries have no idle tracking
-loop. Secure buttons inherit an independent
-`FULLSCREEN_DIALOG` layer, rather than Titan's layer; their small root does not
-capture mouse input. Only the exact consumable rectangles reserve input. This
-puts those rectangles above lower-layer windows too: close an overlapping
-window or hide the entry in Titan when its controls need that space.
-Missing/invalid entry geometry or overlapping consumable entries disable the
-affected consume targets; tooltips explain unavailability. An unavailable
-consume click shows a local error, not an insecure fallback. A click during a
-layout/selection transition can be rejected; click again once the entry has
-settled. Successful secure clicks do not add status messages.
-
-Combat hides secure targets. Bandages show pending status instead of stale
-inventory; their updates resume after combat.
-No libraries are bundled or required. Without
-Titan, the addon works normally; other LibDataBroker displays provide these
-entries' status/settings but not secure consumption. Existing action-bar helpers
-remain independent. Live secure-engine/taint and layout behavior still require
-installed-client verification after an addon update.
+Generic `/fmm-smart-tooltip` macros remain supported. Consumable helper
+tooltips and all secure consume targets belong to Doctor's Titan Extensions.
+No libraries are bundled or required. Without Titan, the editor, library,
+announcements and recruitment work normally.
 
 ## Copy or move a character macro to Shared
 
@@ -210,85 +170,15 @@ Typing searches the existing index, not item/spell ID spaces. Closing and
 reopening resets search, filter and sort. The picker saves no settings or metadata
 and downloads no external catalogue; the client owns its normal data cache.
 
-## Best Bandage macros
+## Legacy consumable macros
 
-Open **Custom → Best Bandage** in `/macro`, or `/fmm`.
-Click or drag **Best Bandage** onto a Blizzard action-bar slot.
-Each entry creates or reuses its **Shared/account-wide native macro**; it never
-uses character-specific slots. Repeated drags reuse the same embedded identity,
-even after a rename or macro-index shift. The initial names are unique across
-both native scopes. Action-bar placement remains character-specific.
-
-Alternatively, save this in a **Shared** macro:
-
-```text
-/fmm-smart-tooltip
-/fmm-best-bandage
-```
-
-Use one helper per macro. The addon inserts a numeric ordinary action such as
-`/use [@player,nocombat] item:1251` immediately after the helper, inside a
-`#fmm-sc:<identity>` / `#fmm-end:<identity>` ownership block. Do not edit that
-block. Unrelated text/actions, blank lines, line endings and custom native icon
-choices are preserved. Macro names are not ownership keys. Multiple manually
-opted-in Shared macros can be maintained; if the draggable entry cannot identify
-one unambiguously, drag the intended macro from the native editor instead.
-Character-scope helper text is not maintained.
-
-The options include:
-
-- Enable Best Bandage independently.
-- Always self, or living friendly target with self fallback. Native conditions
-  resolve the unit when clicked. Ranking uses supported total healing, then item ID.
-- Automatic selected-item icons, or the macro's native picker choice. For a
-  custom icon, select the Shared macro in `/macro`, choose **Edit**, then pick
-  an icon. Switch that helper's icon option to **Custom**. Counts and hover
-  tooltips still describe the selected item, not the chosen artwork.
-
-Selection scans **current carried bags**, native usability and First Aid rank.
-It refreshes on login/world entry, bag/item-data/level changes, settings edits,
-macro saves and each helper press. Unavailable metadata loads asynchronously.
-Empty bags or no eligible supported item remove the owned action, leaving the
-helper/identity ready for later inventory. With automatic icons, the options
-entry shows count **0** and the remembered matching item icon when no usable
-selection remains. **Custom** icon mode keeps the native picker choice.
-A native macro without a generated action retains its native empty display.
-The `/fmm-smart-tooltip` option below
-supplies matching native action-bar item counts/tooltips when an action exists.
-Its existing **unique-name requirement for legacy resolved actions** still
-applies; Smart Consumables ownership itself does not depend on names.
-
-**No custom slash handler consumes an item.** The helper only edits the saved
-macro outside combat. Native `/use` executes on the user's hardware-triggered
-macro press. The prefix through the helper is not moved when refreshing.
-Whether Forever reads the rewritten later line on that same press is
-**unverified**: a client that snapshots the body will use the previously selected
-line and need another press after a change. Tests cover both read-timing models,
-not the native engine. Login/bag refresh keeps the idle selection current.
-
-**Disable cleanup is deferred in combat or while a native draft/picker is open.**
-The options show the reason. Generated actions include `[nocombat]`, so stale
-generated lines cannot execute in combat. After combat, saving/cancelling the
-draft or closing the picker allows cleanup. Removing the helper also removes
-its unchanged owned block. A modified block, copied identity or unrecognized
-ownership record is preserved with a visible warning instead of risking user
-text/actions; remove that block and its action manually to resume management.
-Malformed or orphan ownership comments also block regeneration, even after
-reload or disable. Their observed identities remain reserved so newly managed
-macros cannot reuse them.
-If local ownership data is lost (for example, on another PC), an exact generated
-block directly after a single helper can rebuild its record when its identity
-is unique. Existing local records still protect edited blocks; recovery never
-replaces a present record or adopts a malformed, moved or ambiguous block.
-Disable does not remove unrelated or user-edited `/use` lines. If a generated
-block cannot fit the **255-byte** native limit, the entire saved macro remains
-unchanged and settings report the problem; nothing is truncated.
-
-### Supported bandages
-
-See the [bandage catalogue and native restrictions](docs/bandages.md).
-Food/water catalogues and policies moved with their implementations to Doctor's
-Titan Extensions; Macro Manager no longer scans or manages those actions.
+Best Food, Best Water and Best Bandage are configured in `/dte`, not Custom or
+`/fmm`. Doctor's Titan Extensions reuses existing Shared helpers and their
+ownership identities without deleting or renaming macros, moving action-bar
+slots or changing bindings. Only unchanged owned blocks are maintained; edited,
+copied, mixed or unknown blocks remain for manual resolution.
+See [migration steps](docs/titan-migration.md) and
+[bandage selection and targeting](https://github.com/jdylanmc/forever-titan-extensions/blob/main/docs/bandages.md).
 
 ## Inventory-aware macro tooltips
 
@@ -484,7 +374,6 @@ npm run changelog:check
 node scripts/build-icon-keywords.mjs --check --require-native
 npm run library:check
 npm run recipes:check
-node scripts/build-bandages.mjs --check
 luacheck .
 busted
 ```

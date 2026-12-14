@@ -1,7 +1,7 @@
 local _, ns = ...
 local scope = "remaining"
-local function displayIcon(index, automatic)
-	return ns.SmartConsumableDisplayIcon and ns.SmartConsumableDisplayIcon(index, automatic) or automatic
+local function displayIcon(_, automatic)
+	return automatic
 end
 if DoctorsTitanTooltip then
 	DoctorsTitanTooltip.providers[scope] = displayIcon
@@ -32,14 +32,13 @@ end
 
 local function readMacro(body)
 	if not text(body) then return end
-	local moved, bandage = false, false
+	local moved, helpers = false, 0
 	for line in body:gmatch("[^\r\n]+") do
 		local kind = line:lower():match("^%s*/fmm%-best%-(%a+)%s*$")
-		if kind == "bandage" then bandage = true end
-		if kind == "food" or kind == "water" then moved = true end
+		if kind == "food" or kind == "water" or kind == "bandage" then moved, helpers = true, helpers + 1 end
 	end
-	if moved and bandage then return end
-	local provider = shared.providers[moved and "foodWater" or "remaining"]
+	if helpers > 1 then return end
+	local provider = shared.providers[moved and "consumables" or "remaining"]
 	if not provider then return end
 	local opted, lines = false, {}
 	lines.displayIcon = provider
