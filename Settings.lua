@@ -105,75 +105,14 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 	items[#items + 1] = { object = preview, maxWidth = 180 }
 	preview:SetText("Preview template locally")
 	preview:SetScript("OnClick", function() save(template); ns.PreviewAnnouncement() end)
-	local smart, smartControls, smartStatus
-	if ns.InitializeSmartConsumables then
-		smart = ns.InitializeSmartConsumables()
-		smartControls = {}
-		label("Best Bandage — Shared macro")
-		label("Click or drag Best Bandage onto a Blizzard action bar. Uses a Shared macro, never character slots.\n"
-			.. "Food, Water, Food Buffs and Spec Swapping now live in Doctor's Titan Extensions.\n"
-			.. "Enable both addons once to import legacy preferences. Existing macros and saved data are retained.")
-		local function check(suffix, caption, key)
-			smartControls[key] = checkbox("Smart" .. suffix, caption, key, ns.SetSmartConsumableSetting)
-		end
-		local function dropdown(suffix, caption, key, options)
-			label(caption)
-			local control = CreateFrame("DropdownButton", prefix .. "Smart" .. suffix, panel, "WowStyle1DropdownTemplate")
-			control:SetSize(340, 26)
-			items[#items + 1] = { object = control, maxWidth = 340 }
-			control:SetupMenu(function(_, root)
-				for _, option in ipairs(options) do
-					local value, title = option[1], option[2]
-					root:CreateRadio(title, function() return smart[key] == value end, function()
-						ns.SetSmartConsumableSetting(key, value)
-					end)
-				end
-			end)
-			smartControls[key] = { control = control, options = options }
-		end
-		local icons = { { "AUTO", "Automatic: selected item's icon" }, { "MACRO", "Custom: native macro picker choice" } }
-		label("Best Bandage — outside combat only")
-		check("BandageEnabled", "Enable Best Bandage", "bandageEnabled")
-		dropdown("BandageTarget", "Bandage target (native conditions at click)", "bandageTarget", {
-			{ "SELF", "Always self" }, { "TARGET", "Living friendly target, otherwise self" },
-		})
-		dropdown("BandageIcon", "Bandage macro icon", "bandageIcon", icons)
-		label("For Custom icons, select the Shared macro in /macro, then Edit and choose an icon in the native picker.\n"
-			.. "Keep /fmm-smart-tooltip for matching item counts/tooltips; legacy resolved actions need unique macro names.")
-		for _, kind in ipairs({ "bandage" }) do
-			local button = CreateFrame("Button", prefix .. "Smart" .. kind, panel, "UIPanelButtonTemplate")
-			button:SetSize(300, 30)
-			button:SetText("Best Bandage — drag/click")
-			button:RegisterForDrag("LeftButton")
-			local function pickup() ns.PickupSmartConsumable(kind) end
-			button:SetScript("OnDragStart", pickup)
-			button:SetScript("OnClick", pickup)
-			button.Icon = button:CreateTexture(nil, "ARTWORK")
-			button.Icon:SetSize(24, 24)
-			button.Icon:SetPoint("LEFT", button, "LEFT", 4, 0)
-			button.Count = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-			button.Count:SetPoint("BOTTOMRIGHT", button.Icon, "BOTTOMRIGHT", 0, 0)
-			items[#items + 1] = { object = button, maxWidth = 300 }
-			smartControls[kind] = button
-		end
-		label("Bandages: highest supported total healing, then lower item ID; unlocked carried units only, at your First Aid rank.\n"
-			.. "Default target is self. Target mode falls back for absent, hostile or dead targets, not range/cooldown failures.\n"
-			.. "Cooldown and Recently Bandaged remain native checks. Unsupported bandages are skipped and listed below.")
-		label("Disable removes only unchanged addon-owned generated actions, outside combat. Combat and unsaved editor/picker work defer maintenance.\n"
-			.. "Generated actions include [nocombat]. Do not edit the #fmm-sc/#fmm-end block; edited/copied blocks are preserved with a warning.\n"
-			.. "Press refreshes the saved macro, never directly uses an item. A changed item may require a second press: live engine timing is not proven.")
-		smartStatus = label("")
-		ns.WatchSmartConsumables(function()
-			panel:Refresh("smart")
-			if panel:GetWidth() > 0 then panel:Layout(panel:GetWidth()) end
-		end)
-	end
+	label("Best Food, Best Water, Best Bandage, Food Buffs and Spec Swapping live in Doctor's Titan Extensions.\n"
+		.. "Enable both updated addons once to import legacy preferences. Existing macros and saved data are retained.\n"
+		.. "Macro Manager alone leaves these helpers unchanged; install Doctor's for dynamic maintenance.")
 	if ns.ShowBrokerMenu then
 		label("Titan Panel entries")
-		label("FMM opens macros/settings. FMM Best Bandage shows selected-item icons and counts.\n"
-			.. "Show, hide and position each independently in Titan's plugin/bar configuration; hiding one does not disable another.\n"
-			.. "Click a whole consumable entry outside combat to consume; hover for its native item tooltip. Right-click for settings.\n"
-			.. "Combat hides consume targets. Other LibDataBroker displays provide status and settings only.")
+		label("FMM opens macros/settings. Guild Recruitment has its own entry.\n"
+			.. "Show, hide and position each independently in Titan's plugin/bar configuration.\n"
+			.. "Consumable and Spec Swapping entries belong to Doctor's Titan Extensions.")
 	end
 	function panel:Refresh(key)
 		if not key or key == "enabled" then enabled:SetChecked(config.enabled) end
@@ -183,20 +122,6 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 			for _, option in ipairs(OUTPUTS) do
 				if option[1] == config.output then output:OverrideText(option[2]) end
 			end
-		end
-		if smart and (not key or key == "smart") then
-			for setting, control in pairs(smartControls) do
-				if control.options then
-					for _, option in ipairs(control.options) do
-						if option[1] == smart[setting] then control.control:OverrideText(option[2]) end
-					end
-				elseif setting == "bandage" then
-					local icon, count = ns.SmartConsumableEntryVisual(setting)
-					control.Icon:SetTexture(icon)
-					control.Count:SetText(count)
-				else control:SetChecked(smart[setting]) end
-			end
-			smartStatus:SetText(ns.SmartConsumableState())
 		end
 	end
 	function panel:Layout(width)

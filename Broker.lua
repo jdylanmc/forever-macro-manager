@@ -18,15 +18,10 @@ local function openSettings()
 	end
 end
 
-local function menu(frame, root)
+local function menu(_, root)
 	root:CreateTitle("Forever Macro Manager")
 	root:CreateButton("Open macro window", openMacros)
 	root:CreateButton("All settings", openSettings)
-	root:CreateDivider()
-	local smart = ns.InitializeSmartConsumables()
-	root:CreateCheckbox("Enable Best Bandage", function() return smart.bandageEnabled end,
-		function() ns.SetSmartConsumableSetting("bandageEnabled", not smart.bandageEnabled) end)
-	root:CreateButton("Best Bandage — target and settings", function() ns.ShowBandageMenu(frame) end)
 	root:CreateDivider()
 	for _, option in ipairs({
 		{ "enabled", "Enable cast announcements" }, { "sayFallback", "Best-effort SAY fallback" },
@@ -51,8 +46,8 @@ end
 local function tooltip(tip)
 	tip:AddLine("Forever Macro Manager")
 	tip:AddLine("Left-click: macro window. Right-click: settings and common toggles.", 1, 1, 1, true)
-	tip:AddLine("FMM Best Bandage and Guild Recruitment are independent Titan entries.", 1, 1, 1, true)
-	tip:AddLine("Food, Water, Food Buffs and Spec Swapping moved to Doctor's Titan Extensions.", 1, 1, 1, true)
+	tip:AddLine("Guild Recruitment is an independent Titan entry.", 1, 1, 1, true)
+	tip:AddLine("Food, Water, Bandages, Food Buffs and Spec Swapping live in Doctor's Titan Extensions.", 1, 1, 1, true)
 	if InCombatLockdown() then tip:AddLine("Macro window unavailable in combat.", 1, 1, 1, true) end
 end
 

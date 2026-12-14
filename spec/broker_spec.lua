@@ -70,17 +70,54 @@ local function setup(libraryState, saved)
 end
 
 describe("remaining Macro Manager broker", function()
-	it("persists the bandage target and independent enable switch across reload", function()
-		local world, db = setup("ready")
-		world.namespace.ShowBandageMenu(world.env.UIParent)
-		assert.is_true(entry(world.menu, "Always self").selected())
-		entry(world.menu, "Living friendly target, otherwise self").action()
-		entry(world.menu, "Enable Best Bandage (independent of food/water)").action()
-		assert.is_false(db.smartConsumables.bandageEnabled)
-		local reload = setup("ready", db)
-		reload.namespace.ShowBandageMenu(reload.env.UIParent)
-		assert.is_true(entry(reload.menu, "Living friendly target, otherwise self").selected())
-		assert.is_false(entry(reload.menu, "Enable Best Bandage (independent of food/water)").selected())
+	it("never maintains legacy helper bytes, indices or saved ownership when running alone", function()
+		local world = Wow.new()
+		local saved = { smartConsumables = { bandageEnabled = false, bandageTarget = "TARGET",
+			lastBandage = 14530, records = { ["42"] = { kind = "bandage", fragment = "user-edited" } },
+			entries = { bandage = "42" } }, foodBuffs = { selected = { 13932 } } }
+		world.env.ForeverMacroManagerDB = saved
+		local bodies = {
+			"/fmm-best-bandage\r\n#fmm-sc:42\r\n/use [@player,nocombat] item:1251\r\n#fmm-end:42\r\n/say user",
+			"/fmm-best-food\n#fmm-sc:17\n/use item:117\n#fmm-end:17\n/fmm-best-water",
+			"/fmm-best-water\n/say no block",
+		}
+		world.env.GetNumMacros = function() return #bodies, 0 end
+		world.env.GetMacroInfo = function(index) return "User " .. index, 777, bodies[index] end
+		for _, name in ipairs({ "EditMacro", "CreateMacro", "DeleteMacro", "PickupMacro", "PlaceAction",
+			"PickupAction", "SetBinding", "SetMacroItem", "SetMacroSpell" }) do
+			world.env[name] = function() error("Migration must not mutate native state: " .. name) end
+		end
+		for line in io.lines("ForeverMacroManager.toc") do
+			if line:match("%.lua$") then world:load(line) end
+		end
+		world:event("ADDON_LOADED", "ForeverMacroManager")
+		world:event("PLAYER_LOGIN")
+		world:event("BAG_UPDATE_DELAYED")
+		world:event("UPDATE_MACROS")
+		world:tick()
+		assert.equals(saved.smartConsumables, world.env.ForeverMacroManagerDB.smartConsumables)
+		assert.equals("user-edited", saved.smartConsumables.records["42"].fragment)
+		assert.equals("42", saved.smartConsumables.entries.bandage)
+		for index, body in ipairs(bodies) do
+			local name, icon, actual = world.env.GetMacroInfo(index)
+			assert.equals("User " .. index, name)
+			assert.equals(777, icon)
+			assert.equals(body, actual)
+		end
+		assert.is_nil(world.namespace.RefreshSmartConsumables)
+		assert.is_nil(world.env.SlashCmdList.FOREVERMACROMANAGERBESTBANDAGE)
+	end)
+
+	it("retains legacy bandage data without registering an action or settings control", function()
+		local saved = { smartConsumables = { bandageEnabled = false, bandageTarget = "TARGET",
+			bandageIcon = "MACRO", lastBandage = 1251,
+			records = { ["42"] = { kind = "bandage", fragment = "preserved" } }, entries = { bandage = "42" } } }
+		local world, db = setup("ready", saved)
+		assert.same(saved.smartConsumables, db.smartConsumables)
+		assert.is_nil(world.namespace.InitializeSmartConsumables)
+		assert.is_nil(world.namespace.ShowBandageMenu)
+		assert.is_nil(world.env.SlashCmdList.FOREVERMACROMANAGERBESTBANDAGE)
+		assert.is_nil(world.named.ForeverMacroManagerAnnounceSmartBandageEnabled)
 	end)
 
 	it("keeps settings and previews usable with no optional libraries", function()
@@ -102,9 +139,9 @@ describe("remaining Macro Manager broker", function()
 			world:event("PLAYER_LOGIN")
 			world:event("PLAYER_ENTERING_WORLD")
 		end
-		assert.equals(3, world.creations)
+		assert.equals(2, world.creations)
 		assert.equals("FMM", world:object().label)
-		assert.is_truthy(world.objects.ForeverMacroManagerBandage)
+		assert.is_nil(world.objects.ForeverMacroManagerBandage)
 		assert.is_truthy(world.objects.ForeverMacroManagerRecruitment)
 		for _, suffix in ipairs({ "Food", "Water", "FoodBuffs", "SpecGear" }) do
 			assert.is_nil(world.objects["ForeverMacroManager" .. suffix])
@@ -114,11 +151,7 @@ describe("remaining Macro Manager broker", function()
 	it("synchronizes remaining toggles with native settings and the Custom form", function()
 		local world, db = setup("ready")
 		world.namespace.CreateAnnouncementSettings(world.env.UIParent, db, "BrokerCustom")
-		entry(world:context(), "Enable Best Bandage").action()
-		assert.is_false(world.named.BrokerCustomSmartBandageEnabled:GetChecked())
-		assert.is_false(world.named.ForeverMacroManagerAnnounceSmartBandageEnabled:GetChecked())
-		world.named.BrokerCustomSmartBandageEnabled:Click()
-		assert.is_true(entry(world:context(), "Enable Best Bandage").selected())
+		assert.is_nil(world.named.BrokerCustomSmartBandageEnabled)
 		entry(world:context(), "Enable cast announcements").action()
 		assert.is_false(world.named.BrokerCustomEnabled:GetChecked())
 		assert.is_false(world.named.ForeverMacroManagerAnnounceEnabled:GetChecked())
@@ -172,12 +205,12 @@ describe("remaining Macro Manager broker", function()
 		assert.same({}, world.chat)
 	end)
 
-	it("does not scan or mutate macros in combat; retained toggles defer maintenance", function()
+	it("does not scan or mutate macros in combat", function()
 		local world = setup("ready")
 		world.combat = true
 		local scans, macros = world.bagScans, world.macroScans
 		world:event("PLAYER_REGEN_DISABLED")
-		entry(world:context(), "Enable Best Bandage").action()
+		entry(world:context(), "Enable cast announcements").action()
 		world:object().OnClick(world.env.UIParent, "LeftButton")
 		entry(world:context(), "Open macro window").action()
 		assert.is_nil(world.macroOpens)
@@ -186,6 +219,6 @@ describe("remaining Macro Manager broker", function()
 		world.combat = false
 		world:event("PLAYER_REGEN_ENABLED")
 		world:tick()
-		assert.equals("off", world.objects.ForeverMacroManagerBandage.text)
+		assert.is_nil(world.objects.ForeverMacroManagerBandage)
 	end)
 end)
