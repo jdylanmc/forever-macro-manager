@@ -59,15 +59,16 @@ its selection would fit. Otherwise native selection replacement is preserved.
 
 ## Optional Titan Panel entries
 
-With Titan Panel installed, **Forever Macro Manager (FMM)** provides two
-independent LibDataBroker entries:
+With Titan Panel installed, **Forever Macro Manager (FMM)** provides one
+LibDataBroker entry:
 
 - **FMM:** left-click to open Blizzard's macro window outside combat.
-- **Recruitment:** left-click to attempt one random guild recruitment message
-  to literal **channel 1**; right-click to edit the account-wide message pool.
-  `/fmmrecruit` in a hardware-invoked macro shares its shuffle state.
-  No timer, retry, named-channel search/fallback or delivery confirmation.
-  See [configuration, restrictions and in-game acceptance](docs/recruitment.md).
+
+The Recruitment Titan entry has been removed. `/fmmrecruit` still attempts one
+random message to literal **channel 1** when invoked manually; `/fmmrecruit settings`
+still opens the account-wide message editor. Existing messages are retained.
+See [configuration, restrictions and in-game acceptance](docs/recruitment.md).
+
 **Best Food, Best Water, Best Bandage, Food Buffs and Spec Swapping moved to
 [Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions).**
 Update Macro Manager and enable both addons once to import preferences.
@@ -76,7 +77,7 @@ Legacy settings, character gear mappings and macro text are retained. Existing
 Manager alone leaves their bytes unchanged, without dynamic item maintenance.
 See [migration steps and limits](docs/titan-migration.md).
 
-Show, hide and position **each entry independently** in Titan's plugin/bar
+Show, hide and position **FMM** in Titan's plugin/bar
 configuration. Titan controls labels, icons and text visibility.
 
 - **Right-click FMM:** open the macro window or all addon settings; toggle cast announcements and SAY

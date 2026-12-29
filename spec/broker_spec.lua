@@ -131,7 +131,7 @@ describe("remaining Macro Manager broker", function()
 		assert.same({}, world.chat)
 	end)
 
-	it("registers remaining brokers once when the library arrives late", function()
+	it("registers only the FMM broker once when the library arrives late", function()
 		local world = setup()
 		world:library("ready")
 		for _ = 1, 3 do
@@ -139,10 +139,10 @@ describe("remaining Macro Manager broker", function()
 			world:event("PLAYER_LOGIN")
 			world:event("PLAYER_ENTERING_WORLD")
 		end
-		assert.equals(2, world.creations)
+		assert.equals(1, world.creations)
 		assert.equals("FMM", world:object().label)
 		assert.is_nil(world.objects.ForeverMacroManagerBandage)
-		assert.is_truthy(world.objects.ForeverMacroManagerRecruitment)
+		assert.is_nil(world.objects.ForeverMacroManagerRecruitment)
 		for _, suffix in ipairs({ "Food", "Water", "FoodBuffs", "SpecGear" }) do
 			assert.is_nil(world.objects["ForeverMacroManager" .. suffix])
 		end

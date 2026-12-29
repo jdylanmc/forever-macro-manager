@@ -1,5 +1,4 @@
 local _, ns = ...
-local events = CreateFrame("Frame")
 local category
 
 function ns.OpenRecruitmentSettings()
@@ -176,24 +175,3 @@ function ns.RegisterRecruitmentSettings()
 	category = Settings.RegisterCanvasLayoutCategory(panel, "FMM Recruitment")
 	Settings.RegisterAddOnCategory(category)
 end
-
-local function register()
-	if not LibStub then return end
-	local broker = LibStub("LibDataBroker-1.1", true)
-	if not broker or broker:GetDataObjectByName("ForeverMacroManagerRecruitment") then return end
-	broker:NewDataObject("ForeverMacroManagerRecruitment", {
-		type = "data source", label = "Recruitment", text = "Channel 1", icon = 134149,
-		OnClick = function(_, button)
-			if button == "LeftButton" then ns.SendRecruitment()
-			elseif button == "RightButton" then ns.OpenRecruitmentSettings() end
-		end,
-		OnTooltipShow = function(tip)
-			tip:AddLine("Guild Recruitment")
-			tip:AddLine("Left-click: one random message to channel 1. Right-click: edit account-wide messages.", 1, 1, 1, true)
-			tip:AddLine("Uses every entry before reshuffling. Native chat restrictions apply; no delivery confirmation or retry.", 1, 1, 1, true)
-		end,
-	})
-end
-
-for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD" }) do events:RegisterEvent(event) end
-events:SetScript("OnEvent", register)

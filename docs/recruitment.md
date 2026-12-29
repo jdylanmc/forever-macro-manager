@@ -2,8 +2,7 @@
 
 ## Send once
 
-Click the independent **Recruitment** Titan Panel entry with the left mouse
-button. Or save this short macro on an action bar and press it yourself:
+Save this short macro on an action bar and press it yourself:
 
 ```text
 /fmmrecruit
@@ -14,7 +13,7 @@ channel **1**, whatever its current name. Check `/chatlist` before using it.
 This feature does not search for General, join channels, or fall back to another
 destination. An absent channel or API produces an explicit local error.
 
-The Titan entry and slash command share a session-local shuffled bag. Every
+The slash command uses a session-local shuffled bag. Every
 configured entry gets one attempt before the next shuffle. Identical entries
 are separate slots and may produce identical text within a cycle; the last
 message of one cycle can also be the first of the next. Reloading starts a new
@@ -23,7 +22,7 @@ there is no retry or queue. Missing channels/APIs do not consume a slot.
 
 ## Edit messages
 
-- Right-click **Recruitment**, use `/fmmrecruit settings`, or open
+- Use `/fmmrecruit settings`, or open
   **FMM Recruitment** in the game's AddOns settings.
 - `/fmm` and the macro window's **Custom** tab also have a
   **Guild Recruitment — edit messages** button.
@@ -57,8 +56,10 @@ validated and detected before the next attempt.
 
 Chat requires a real hardware activation. Do not invoke this from timers,
 events or automated macros. There are no automatic broadcasts, splitting,
-truncation, retries or delayed sends. Titan is optional: settings and the macro
-entry remain available without it.
+truncation, retries or delayed sends. The Recruitment Titan entry has been
+removed; settings and the macro entry remain available, with or without Titan.
+An old Recruitment entry may remain in Titan's saved plugin configuration;
+it no longer registers or sends. This update does not edit Titan's saved settings.
 
 The native chat API is restricted and has **no documented delivery result**.
 The local “submitted” notice means only that the call returned without a
@@ -87,10 +88,11 @@ server-delivery proof.
 
 ## In-game acceptance still required
 
-1. With Titan installed, enable/position Recruitment independently. Confirm
-   left-click sends exactly one complete message to channel 1, indoors and
-   outdoors; confirm right-click only opens settings.
-2. Press the short macro between Titan clicks. With three distinct edited
+1. With Titan installed, reload and confirm no active Recruitment entry is
+   registered. Confirm `/fmmrecruit settings` opens the editor without sending.
+   Press the short macro indoors and outdoors; confirm one complete message
+   goes to channel 1 per activation.
+2. Press the short macro yourself. With three distinct edited
    messages, observe all three once before a new cycle. Confirm no automatic
    sends after saving, zoning, events or reload.
 3. Join or reorder channels so channel 1 has a different name. Confirm only
