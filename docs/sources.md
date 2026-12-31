@@ -1,5 +1,14 @@
 # Source notes
 
+Consumable and spec features described below are **historical port
+provenance**, not current Macro Manager ownership. Best Food, Best Water, Best
+Bandage, Food Buffs and Spec Swapping now live in
+[Doctor's Titan Extensions](https://github.com/jdylanmc/forever-titan-extensions).
+Their catalogues and generators run there. Macro Manager retains the launcher,
+recruitment, announcements, editor/library and generic smart-tooltip provider.
+See [migration](titan-migration.md); bandage-specific source hashes and native
+contracts moved to Doctor's `docs/bandages.md` and `docs/bandages-catalogue.json`.
+
 ## Food Buffs
 
 [Food Buffs evidence](food-buffs.md) records the verified item/use/granted-aura

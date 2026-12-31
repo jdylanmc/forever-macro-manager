@@ -10,15 +10,11 @@
 
 Themes.lua
 Settings.lua
-BandageCatalog.lua
-Bandages.lua
-SmartConsumables.lua
 Announcements.lua
 Recruitment.lua
 RecruitmentUI.lua
 SmartTooltip.lua
 Broker.lua
-TitanConsumables.lua
 Changelog.lua
 Reference.lua
 OriginalRecipes.lua
