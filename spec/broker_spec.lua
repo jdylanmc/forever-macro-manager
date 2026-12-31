@@ -162,6 +162,40 @@ describe("remaining Macro Manager broker", function()
 		assert.is_nil(world.named.BrokerCustomSpecGear2)
 	end)
 
+	it("points tooltip recruitment guidance to the retained settings command", function()
+		local world = setup("ready")
+		local lines = {}
+		world:object().OnTooltipShow({ AddLine = function(_, text) lines[#lines + 1] = text end })
+		local text = table.concat(lines, "\n")
+		assert.matches("Macro Manager's only Titan entry", text, 1, true)
+		assert.is_nil(text:find("independent Titan entry", 1, true))
+		local command = assert(text:match("/fmmrecruit (settings)"))
+		local recruitment = world.named.ForeverMacroManagerRecruitmentSettings
+		recruitment:Hide()
+		world.env.SlashCmdList.FOREVERMACROMANAGERRECRUIT(command)
+		assert.is_true(recruitment:IsShown())
+		assert.same({}, world.chat)
+	end)
+
+	it("points Custom settings guidance to recruitment settings without promising a second entry", function()
+		local world, db = setup("ready")
+		local panel = world.namespace.CreateAnnouncementSettings(world.env.UIParent, db, "BrokerCustom")
+		local lines = {}
+		for _, child in ipairs(panel.children) do
+			if child.kind == "FontString" then lines[#lines + 1] = child:GetText() end
+		end
+		local text = table.concat(lines, "\n")
+		assert.matches("Macro Manager's only Titan entry", text, 1, true)
+		assert.is_nil(text:find("Guild Recruitment has its own entry", 1, true))
+		assert.is_nil(text:find("position each independently", 1, true))
+		local command = assert(text:match("/fmmrecruit (settings)"))
+		local recruitment = world.named.ForeverMacroManagerRecruitmentSettings
+		recruitment:Hide()
+		world.env.SlashCmdList.FOREVERMACROMANAGERRECRUIT(command)
+		assert.is_true(recruitment:IsShown())
+		assert.same({}, world.chat)
+	end)
+
 	it("preserves obsolete display and all moved settings without exposing them", function()
 		local saved = { broker = { icon = "NONE", showFood = false },
 			foodBuffs = { selected = { 13932 } },

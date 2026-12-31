@@ -110,8 +110,9 @@ function ns.CreateAnnouncementSettings(parent, config, prefix)
 		.. "Macro Manager alone leaves these helpers unchanged; install Doctor's for dynamic maintenance.")
 	if ns.ShowBrokerMenu then
 		label("Titan Panel entries")
-		label("FMM opens macros/settings. Guild Recruitment has its own entry.\n"
-			.. "Show, hide and position each independently in Titan's plugin/bar configuration.\n"
+		label("FMM is Macro Manager's only Titan entry and opens macros/settings.\n"
+			.. "Guild Recruitment settings: /fmmrecruit settings.\n"
+			.. "Show, hide and position FMM in Titan's plugin/bar configuration.\n"
 			.. "Consumable and Spec Swapping entries belong to Doctor's Titan Extensions.")
 	end
 	function panel:Refresh(key)

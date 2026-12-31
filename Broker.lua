@@ -46,7 +46,7 @@ end
 local function tooltip(tip)
 	tip:AddLine("Forever Macro Manager")
 	tip:AddLine("Left-click: macro window. Right-click: settings and common toggles.", 1, 1, 1, true)
-	tip:AddLine("Guild Recruitment is an independent Titan entry.", 1, 1, 1, true)
+	tip:AddLine("FMM is Macro Manager's only Titan entry. Guild Recruitment settings: /fmmrecruit settings.", 1, 1, 1, true)
 	tip:AddLine("Food, Water, Bandages, Food Buffs and Spec Swapping live in Doctor's Titan Extensions.", 1, 1, 1, true)
 	if InCombatLockdown() then tip:AddLine("Macro window unavailable in combat.", 1, 1, 1, true) end
 end
